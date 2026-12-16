@@ -1,0 +1,19 @@
+{
+  "name": "صيدلية برو — إدارة الصلاحية والمخزون",
+  "short_name": "صيدلية برو",
+  "description": "نظام إدارة تواريخ الصلاحية والجرد والمطابقة للصيدليات",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Ctext x='96' y='125' font-size='96' text-anchor='middle'%3E%F0%9F%92%8A%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
