@@ -1004,12 +1004,79 @@
             <button type="button" data-sub-target="settings" data-sub="dropdowns" class="settings-sub-btn subpill-active px-3.5 py-2 rounded-xl border border-slate-300 text-xs md:text-sm font-bold transition">
               ⚙️ قسم إعدادات القوائم المنسدلة
             </button>
+            <button type="button" data-sub-target="settings" data-sub="autobackup" class="settings-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">
+              💾 قسم النسخ الاحتياطي التلقائي
+            </button>
           </div>
         </div>
       </div>
 
       <div id="settings-sub-dropdowns" class="settings-sub-panel">
         <div id="settings-container-main"></div>
+      </div>
+
+      <div id="settings-sub-autobackup" class="settings-sub-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="border-b border-slate-100 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base md:text-lg font-extrabold text-slate-800">💾 قسم النسخ الاحتياطي التلقائي</h2>
+              <p class="text-xs text-slate-500 mt-1">حفظ نسخ احتياطية تلقائية للبيانات داخل المتصفح مع إمكانية التنزيل التلقائي لملف JSON.</p>
+            </div>
+            <button id="autobackup-run-now-btn" type="button" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition self-start md:self-auto">
+              ⚡ أخذ نسخة تلقائية الآن
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-800">تفعيل النسخ التلقائي</div>
+                <div class="text-xs text-slate-500">حفظ لقطة احتياطية دوريًا</div>
+              </div>
+              <input id="autobackup-enabled" type="checkbox" class="w-5 h-5 accent-teal-700 cursor-pointer" />
+            </div>
+
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">معدل النسخ التلقائي</label>
+              <select id="autobackup-interval" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                <option value="on_change">عند كل تعديل أو إضافة</option>
+                <option value="daily">يوميًا (كل 24 ساعة)</option>
+                <option value="weekly">أسبوعيًا (كل 7 أيام)</option>
+              </select>
+            </div>
+
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-slate-800">تنزيل ملف JSON تلقائيًا</div>
+                <div class="text-xs text-slate-500">عند حلول موعد النسخ الدوري</div>
+              </div>
+              <input id="autobackup-autodownload" type="checkbox" class="w-5 h-5 accent-teal-700 cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-teal-900">
+            <span id="autobackup-last-status">آخر نسخة تلقائية: لا توجد بعد</span>
+            <span id="autobackup-count-status">النسخ المحفوظة: 0 / 5</span>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-sm font-extrabold text-slate-800">النسخ التلقائية المحفوظة (آخر 5 نسخ)</h3>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-sm text-right border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
+                    <th class="p-3 font-bold">التاريخ والوقت</th>
+                    <th class="p-3 font-bold">الرصيد الفعلي</th>
+                    <th class="p-3 font-bold">رصيد السيستم</th>
+                    <th class="p-3 font-bold">الأرشيف</th>
+                    <th class="p-3 font-bold text-center">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="autobackup-list-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1123,10 +1190,138 @@
       return seed;
     }
 
+    const AUTOBACKUP_KEY = 'pharmacy_expiry_autobackup_v1';
+
+    function loadAutoBackupConfig() {
+      try {
+        const raw = localStorage.getItem(AUTOBACKUP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.snapshots)) return parsed;
+        }
+      } catch (e) {}
+      return { enabled: true, interval: 'daily', autoDownload: false, lastBackupAt: 0, snapshots: [] };
+    }
+
+    function saveAutoBackupConfig(cfg) {
+      try {
+        localStorage.setItem(AUTOBACKUP_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function createAutoBackupSnapshot(triggerDownload = false) {
+      const cfg = loadAutoBackupConfig();
+      const now = Date.now();
+      const snapshot = {
+        id: `bk_${now}`,
+        createdAt: now,
+        actualCount: state.actual.length,
+        systemCount: state.system.length,
+        archiveCount: (state.archive || []).length,
+        data: JSON.parse(JSON.stringify(state))
+      };
+      cfg.snapshots = [snapshot, ...(cfg.snapshots || [])].slice(0, 5);
+      cfg.lastBackupAt = now;
+      saveAutoBackupConfig(cfg);
+
+      if (triggerDownload) {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `pharmacy_auto_backup_${toLocalDateStr(now)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      renderAutoBackupSection();
+    }
+
+    function checkScheduledAutoBackup() {
+      const cfg = loadAutoBackupConfig();
+      if (!cfg.enabled) return;
+      const now = Date.now();
+      const diffHours = (now - (cfg.lastBackupAt || 0)) / (1000 * 60 * 60);
+      if (cfg.interval === 'daily' && diffHours >= 24) {
+        createAutoBackupSnapshot(cfg.autoDownload);
+      } else if (cfg.interval === 'weekly' && diffHours >= 168) {
+        createAutoBackupSnapshot(cfg.autoDownload);
+      }
+    }
+
+    function renderAutoBackupSection() {
+      const tbody = document.getElementById('autobackup-list-tbody');
+      if (!tbody) return;
+      const cfg = loadAutoBackupConfig();
+      document.getElementById('autobackup-enabled').checked = !!cfg.enabled;
+      document.getElementById('autobackup-interval').value = cfg.interval || 'daily';
+      document.getElementById('autobackup-autodownload').checked = !!cfg.autoDownload;
+
+      document.getElementById('autobackup-last-status').textContent = cfg.lastBackupAt
+        ? `آخر نسخة تلقائية: ${new Date(cfg.lastBackupAt).toLocaleString('ar-EG')}`
+        : 'آخر نسخة تلقائية: لا توجد بعد';
+      document.getElementById('autobackup-count-status').textContent = `النسخ المحفوظة: ${(cfg.snapshots || []).length} / 5`;
+
+      if (!cfg.snapshots || cfg.snapshots.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400">لا توجد نسخ تلقائية محفوظة بعد</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = cfg.snapshots.map(snap => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 text-xs font-bold text-slate-800">${new Date(snap.createdAt).toLocaleString('ar-EG')}</td>
+          <td class="p-3 font-bold text-teal-700">${snap.actualCount}</td>
+          <td class="p-3 font-bold text-sky-700">${snap.systemCount}</td>
+          <td class="p-3 font-bold text-indigo-700">${snap.archiveCount}</td>
+          <td class="p-3 text-center">
+            <div class="inline-flex gap-1.5">
+              <button type="button" data-snap-restore="${snap.id}" class="snap-restore-btn px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold">↩️ استعادة</button>
+              <button type="button" data-snap-dl="${snap.id}" class="snap-dl-btn px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold">⬇️ تنزيل</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.snap-restore-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const snap = cfg.snapshots.find(x => x.id === btn.dataset.snapRestore);
+          if (!snap) return;
+          openConfirmModal('استعادة نسخة تلقائية', 'سيتم استبدال البيانات الحالية بهذه النسخة الاحتياطية. هل تريد المتابعة؟', () => {
+            state = JSON.parse(JSON.stringify(snap.data));
+            if (!Array.isArray(state.archive)) state.archive = [];
+            saveState();
+            refreshAll();
+            showToast('تمت استعادة النسخة الاحتياطية بنجاح');
+          });
+        });
+      });
+
+      tbody.querySelectorAll('.snap-dl-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const snap = cfg.snapshots.find(x => x.id === btn.dataset.snapDl);
+          if (!snap) return;
+          const blob = new Blob([JSON.stringify(snap.data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `pharmacy_backup_${toLocalDateStr(snap.createdAt)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('تم تنزيل النسخة الاحتياطية');
+        });
+      });
+    }
+
     function saveState(next = state) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch (e) {}
+      const cfg = loadAutoBackupConfig();
+      if (cfg.enabled && cfg.interval === 'on_change') {
+        const now = Date.now();
+        if (now - (cfg.lastBackupAt || 0) > 2000) {
+          createAutoBackupSnapshot(false);
+        }
+      }
     }
 
     function valToText(val) {
@@ -2461,6 +2656,7 @@
       renderDropdownFields('actual');
       renderDropdownFields('system');
       renderDropdownSettings();
+      renderAutoBackupSection();
       renderStockTable('actual');
       renderStockTable('system');
       updateKPIs();
@@ -2722,6 +2918,30 @@
         });
       });
 
+      document.getElementById('autobackup-enabled').addEventListener('change', (e) => {
+        const cfg = loadAutoBackupConfig();
+        cfg.enabled = e.target.checked;
+        saveAutoBackupConfig(cfg);
+        showToast(cfg.enabled ? 'تم تفعيل النسخ الاحتياطي التلقائي' : 'تم إيقاف النسخ الاحتياطي التلقائي', 'info');
+      });
+      document.getElementById('autobackup-interval').addEventListener('change', (e) => {
+        const cfg = loadAutoBackupConfig();
+        cfg.interval = e.target.value;
+        saveAutoBackupConfig(cfg);
+        showToast('تم تحديث معدل النسخ التلقائي');
+      });
+      document.getElementById('autobackup-autodownload').addEventListener('change', (e) => {
+        const cfg = loadAutoBackupConfig();
+        cfg.autoDownload = e.target.checked;
+        saveAutoBackupConfig(cfg);
+      });
+      document.getElementById('autobackup-run-now-btn').addEventListener('click', () => {
+        const cfg = loadAutoBackupConfig();
+        createAutoBackupSnapshot(cfg.autoDownload);
+        showToast('تم أخذ نسخة احتياطية تلقائية بنجاح');
+      });
+
+      checkScheduledAutoBackup();
       refreshAll();
     });
   </script>
