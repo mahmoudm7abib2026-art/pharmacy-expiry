@@ -311,6 +311,9 @@
             <button type="button" data-sub-target="actual" data-sub="export" class="actual-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">
               📤 قسم تصدير البيانات
             </button>
+            <button type="button" data-sub-target="actual" data-sub="rasd" class="actual-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">
+              🧬 باركود رصد (GS1)
+            </button>
           </div>
         </div>
       </div>
@@ -449,6 +452,76 @@
           </div>
         </div>
       </div>
+
+      <!-- Sub-section 4: باركود رصد (GS1 DataMatrix) -->
+      <div id="actual-sub-rasd" class="actual-sub-panel hidden space-y-5">
+        <form id="actual-rasd-form" class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base md:text-lg font-extrabold text-slate-800">🧬 إضافة عبر باركود رصد (GS1 DataMatrix) — الرصيد الفعلي</h2>
+              <p class="text-xs text-slate-500 mt-0.5">امسح باركود الدواء السعودي بقارئ 2D أو بالكاميرا أو الصق النص هنا لاستخراج GTIN وتاريخ الانتهاء والتشغيلة والرقم التسلسلي تلقائيًا.</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 self-start md:self-auto">يدعم (01) (17) (10) (21)</span>
+          </div>
+
+          <div class="bg-teal-50/50 border border-teal-200 rounded-2xl p-4 space-y-3">
+            <label class="block text-xs font-bold text-teal-900">امسح أو الصق كود رصد (GS1 DataMatrix)</label>
+            <div class="flex gap-2">
+              <input id="actual-rasd-raw" type="text" autocomplete="off" placeholder="مثال: (01)06281000012345(17)270800(10)B123(21)SN998877" class="flex-1 px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" dir="ltr" />
+              <button type="button" data-scan-for="actual-rasd-raw" class="open-scanner-btn px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shrink-0" title="مسح بالكاميرا">📷</button>
+              <button id="actual-rasd-parse-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">تحليل</button>
+            </div>
+            <div id="actual-rasd-status" class="text-xs font-semibold text-slate-600">بانتظار مسح أو لصق باركود رصد...</div>
+            <div id="actual-rasd-dup-alert" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">GTIN / الباركود (01) <span class="text-rose-600">*</span></label>
+              <input id="actual-rasd-gtin" type="text" required placeholder="14 رقمًا" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">تاريخ الصلاحية (17) <span class="text-rose-600">*</span></label>
+              <input id="actual-rasd-expiry" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الكمية <span class="text-rose-600">*</span></label>
+              <input id="actual-rasd-qty" type="number" min="1" step="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم التشغيلة / الباتش (10)</label>
+              <input id="actual-rasd-batch" type="text" dir="ltr" placeholder="Batch / Lot" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الرقم التسلسلي (21)</label>
+              <input id="actual-rasd-serial" type="text" dir="ltr" placeholder="Serial Number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم الصنف <span class="text-[11px] font-normal text-slate-400">(تلقائي إن وُجد أو يدوي)</span></label>
+              <input id="actual-rasd-name" type="text" placeholder="اسم الدواء..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 space-y-3">
+            <div class="text-xs font-bold text-slate-500">تصنيفات اختيارية (قوائم منسدلة):</div>
+            <div id="actual-rasd-dropdown-fields" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm shadow-sm transition">
+              💾 حفظ صنف رصد في الرصيد الفعلي
+            </button>
+            <button id="actual-rasd-reset" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+              تفريغ الحقول
+            </button>
+          </div>
+        </form>
+
+        <div id="actual-rasd-recent-wrap" class="hidden bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-800">آخر العبوات المضافة عبر رصد في هذه الجلسة</h3>
+          <div id="actual-rasd-recent-list" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 2: رصيد السيستم ==================== -->
@@ -467,6 +540,9 @@
             </button>
             <button type="button" data-sub-target="system" data-sub="export" class="system-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">
               📤 قسم تصدير البيانات
+            </button>
+            <button type="button" data-sub-target="system" data-sub="rasd" class="system-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">
+              🧬 باركود رصد (GS1)
             </button>
           </div>
         </div>
@@ -602,6 +678,76 @@
               <span class="text-xs text-rose-700">تقرير جاهز للطباعة والحفظ بصيغة PDF</span>
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Sub-section 4: باركود رصد (GS1 DataMatrix) -->
+      <div id="system-sub-rasd" class="system-sub-panel hidden space-y-5">
+        <form id="system-rasd-form" class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base md:text-lg font-extrabold text-slate-800">🧬 إضافة عبر باركود رصد (GS1 DataMatrix) — رصيد السيستم</h2>
+              <p class="text-xs text-slate-500 mt-0.5">امسح باركود الدواء السعودي بقارئ 2D أو بالكاميرا أو الصق النص هنا لاستخراج GTIN وتاريخ الانتهاء والتشغيلة والرقم التسلسلي تلقائيًا.</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 self-start md:self-auto">يدعم (01) (17) (10) (21)</span>
+          </div>
+
+          <div class="bg-sky-50/50 border border-sky-200 rounded-2xl p-4 space-y-3">
+            <label class="block text-xs font-bold text-sky-900">امسح أو الصق كود رصد (GS1 DataMatrix)</label>
+            <div class="flex gap-2">
+              <input id="system-rasd-raw" type="text" autocomplete="off" placeholder="مثال: (01)06281000012345(17)270800(10)B123(21)SN998877" class="flex-1 px-3.5 py-2.5 rounded-xl border border-sky-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" dir="ltr" />
+              <button type="button" data-scan-for="system-rasd-raw" class="open-scanner-btn px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shrink-0" title="مسح بالكاميرا">📷</button>
+              <button id="system-rasd-parse-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">تحليل</button>
+            </div>
+            <div id="system-rasd-status" class="text-xs font-semibold text-slate-600">بانتظار مسح أو لصق باركود رصد...</div>
+            <div id="system-rasd-dup-alert" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">GTIN / الباركود (01) <span class="text-rose-600">*</span></label>
+              <input id="system-rasd-gtin" type="text" required placeholder="14 رقمًا" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">تاريخ الصلاحية (17) <span class="text-rose-600">*</span></label>
+              <input id="system-rasd-expiry" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الكمية <span class="text-rose-600">*</span></label>
+              <input id="system-rasd-qty" type="number" min="1" step="1" value="1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم التشغيلة / الباتش (10)</label>
+              <input id="system-rasd-batch" type="text" dir="ltr" placeholder="Batch / Lot" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الرقم التسلسلي (21)</label>
+              <input id="system-rasd-serial" type="text" dir="ltr" placeholder="Serial Number" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم الصنف <span class="text-[11px] font-normal text-slate-400">(تلقائي إن وُجد أو يدوي)</span></label>
+              <input id="system-rasd-name" type="text" placeholder="اسم الدواء..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 space-y-3">
+            <div class="text-xs font-bold text-slate-500">تصنيفات اختيارية (قوائم منسدلة):</div>
+            <div id="system-rasd-dropdown-fields" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold text-sm shadow-sm transition">
+              💾 حفظ صنف رصد في رصيد السيستم
+            </button>
+            <button id="system-rasd-reset" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+              تفريغ الحقول
+            </button>
+          </div>
+        </form>
+
+        <div id="system-rasd-recent-wrap" class="hidden bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-sm font-extrabold text-slate-800">آخر العبوات المضافة عبر رصد في هذه الجلسة</h3>
+          <div id="system-rasd-recent-list" class="space-y-1.5 text-xs"></div>
         </div>
       </div>
     </section>
@@ -1444,6 +1590,7 @@
         ['الأيام المتبقية', days < 0 ? `منتهي منذ ${Math.abs(days)} يوم` : `${days} يوم`],
         ['تاريخ الإدخال', item.createdAt ? toLocalDateStr(item.createdAt) : '—'],
         ['رقم الباتش', item.batch || '—'],
+        ...(item.serial ? [['الرقم التسلسلي (رصد)', item.serial]] : []),
         ['الوحدة', valToText(item.units) || '—'],
         ['المكان بالصيدلية', valToText(item.locations) || '—'],
         ['الشكل', valToText(item.forms) || '—'],
@@ -1972,6 +2119,7 @@
         'الكمية': r.qty,
         'تاريخ الصلاحية': r.expiryDate,
         'رقم الباتش': r.batch || '',
+        'الرقم التسلسلي': r.serial || '',
         'الوحدة': valToText(r.units),
         'المكان بالصيدلية': valToText(r.locations),
         'الشكل': valToText(r.forms),
@@ -2608,7 +2756,14 @@
         status.textContent = 'الكاميرا تعمل... وجّهها نحو الباركود.';
 
         if ('BarcodeDetector' in window) {
-          const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code'] });
+          let detectorFormats = ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code', 'data_matrix'];
+          if (typeof BarcodeDetector.getSupportedFormats === 'function') {
+            try {
+              const supported = await BarcodeDetector.getSupportedFormats();
+              detectorFormats = detectorFormats.filter(f => supported.includes(f));
+            } catch (e) {}
+          }
+          const detector = new BarcodeDetector(detectorFormats.length ? { formats: detectorFormats } : undefined);
           const scanLoop = async () => {
             if (!activeScannerStream) return;
             try {
@@ -2634,6 +2789,285 @@
       }
     }
 
+    // ==================== GS1 DATAMATRIX / RASD (رصد) ====================
+    const rasdRecent = { actual: [], system: [] };
+
+    function parseGS1ExpiryYYMMDD(yymmdd) {
+      if (!/^\d{6}$/.test(yymmdd)) return null;
+      const yy = parseInt(yymmdd.slice(0, 2), 10);
+      const mm = parseInt(yymmdd.slice(2, 4), 10);
+      let dd = parseInt(yymmdd.slice(4, 6), 10);
+      if (mm < 1 || mm > 12) return null;
+      const year = 2000 + yy;
+      const lastDay = new Date(year, mm, 0).getDate();
+      if (dd === 0) dd = lastDay;
+      if (dd < 1 || dd > lastDay) return null;
+      return {
+        year,
+        month: mm,
+        expiryDate: `${year}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`
+      };
+    }
+
+    function parseGS1Rasd(rawInput) {
+      if (!rawInput) return { ok: false, error: 'الحقل فارغ' };
+      let str = String(rawInput).trim();
+      // Strip common GS1 symbology prefixes (]d2, ]Q3, ]C1, etc.)
+      str = str.replace(/^\][A-Za-z]\d/, '');
+      // Normalize textual <GS> markers to ASCII 29 ()
+      str = str.replace(/<GS>|\[GS\]|\u001d/gi, '\x1d');
+
+      const out = { gtin: '', expiry: '', year: 0, month: 0, batch: '', serial: '', ok: false };
+
+      // Case 1: Parenthesized human-readable format e.g. (01)...(17)...(10)...(21)...
+      if (/\(\d{2}\)/.test(str)) {
+        const regex = /\((\d{2})\)([^()\x1d]+)/g;
+        let m;
+        while ((m = regex.exec(str)) !== null) {
+          const ai = m[1];
+          const val = m[2].trim();
+          if (ai === '01') out.gtin = val;
+          else if (ai === '17') {
+            const exp = parseGS1ExpiryYYMMDD(val);
+            if (exp) { out.expiry = exp.expiryDate; out.year = exp.year; out.month = exp.month; }
+          } else if (ai === '10') out.batch = val;
+          else if (ai === '21') out.serial = val;
+        }
+        out.ok = !!(out.gtin || out.expiry || out.batch || out.serial);
+        return out;
+      }
+
+      // Case 2: Raw GS1 stream with or without  delimiters
+      const GS = '\x1d';
+      const chunks = str.split(GS).filter(Boolean);
+      const parseUnsep = (s) => {
+        let i = 0;
+        while (i < s.length) {
+          if (s.startsWith('01', i) && /^\d{14}/.test(s.slice(i + 2, i + 16))) {
+            out.gtin = s.slice(i + 2, i + 16);
+            i += 16;
+          } else if (s.startsWith('17', i) && /^\d{6}/.test(s.slice(i + 2, i + 8))) {
+            const exp = parseGS1ExpiryYYMMDD(s.slice(i + 2, i + 8));
+            if (exp) { out.expiry = exp.expiryDate; out.year = exp.year; out.month = exp.month; }
+            i += 8;
+          } else if (s.startsWith('11', i) && /^\d{6}/.test(s.slice(i + 2, i + 8))) {
+            // Production date (skip)
+            i += 8;
+          } else if (s.startsWith('10', i)) {
+            const rest = s.slice(i + 2);
+            const nextAi = rest.search(/(?:21|17|01)(?=\S)/);
+            if (chunks.length > 1) {
+              out.batch = rest;
+              i = s.length;
+            } else if (nextAi > 0) {
+              // Heuristic when USB scanner stripped <GS>
+              const candidate21 = rest.indexOf('21');
+              const candidate17 = rest.search(/17\d{6}/);
+              let cut = -1;
+              if (candidate17 > 0 && (candidate21 === -1 || candidate17 < candidate21)) cut = candidate17;
+              else if (candidate21 > 0) cut = candidate21;
+              if (cut > 0) { out.batch = rest.slice(0, cut); i += 2 + cut; }
+              else { out.batch = rest; i = s.length; }
+            } else {
+              out.batch = rest;
+              i = s.length;
+            }
+          } else if (s.startsWith('21', i)) {
+            const rest = s.slice(i + 2);
+            if (chunks.length > 1) {
+              out.serial = rest;
+              i = s.length;
+            } else {
+              const candidate17 = rest.search(/17\d{6}/);
+              const candidate10 = rest.search(/10[A-Za-z0-9\-_]{2,}/);
+              let cut = -1;
+              if (candidate17 > 0 && (candidate10 === -1 || candidate17 < candidate10)) cut = candidate17;
+              else if (candidate10 > 0) cut = candidate10;
+              if (cut > 0) { out.serial = rest.slice(0, cut); i += 2 + cut; }
+              else { out.serial = rest; i = s.length; }
+            }
+          } else {
+            break;
+          }
+        }
+      };
+
+      chunks.forEach(c => parseUnsep(c));
+      out.ok = !!(out.gtin || out.expiry || out.batch || out.serial);
+      return out;
+    }
+
+    function renderRasdDropdownFields(prefix) {
+      const container = document.getElementById(`${prefix}-rasd-dropdown-fields`);
+      if (!container) return;
+      container.innerHTML = '';
+      FIELD_META.forEach(meta => {
+        const wrap = document.createElement('div');
+        const options = state.dropdowns[meta.key] || [];
+        const optsHtml = options.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
+        wrap.innerHTML = `
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">${meta.label} <span class="text-[11px] font-normal text-slate-400">(اختياري)</span></label>
+          <select data-dd-key="${meta.key}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="">-- اختر ${meta.label} --</option>
+            ${optsHtml}
+          </select>
+        `;
+        container.appendChild(wrap);
+      });
+    }
+
+    function checkRasdDuplicateSerial(type, serial, gtin) {
+      const alertEl = document.getElementById(`${type}-rasd-dup-alert`);
+      if (!alertEl) return false;
+      const sTrim = (serial || '').trim();
+      if (!sTrim) { alertEl.classList.add('hidden'); return false; }
+      const dup = state[type].find(item => item.serial && item.serial.trim() === sTrim && (!gtin || item.barcode === gtin));
+      if (dup) {
+        alertEl.textContent = `⚠️ تحذير: الرقم التسلسلي (${sTrim}) مسجل مسبقًا للصنف "${dup.name || dup.barcode}" في ${type === 'actual' ? 'الرصيد الفعلي' : 'رصيد السيستم'}.`;
+        alertEl.classList.remove('hidden');
+        return true;
+      }
+      alertEl.classList.add('hidden');
+      return false;
+    }
+
+    function applyRasdParse(type) {
+      const rawEl = document.getElementById(`${type}-rasd-raw`);
+      const statusEl = document.getElementById(`${type}-rasd-status`);
+      const parsed = parseGS1Rasd(rawEl.value);
+      if (!parsed.ok) {
+        statusEl.textContent = 'لم يتم التعرف على بنية باركود رصد (GS1). تأكد من وجود (01) أو (17) أو (10) أو (21).';
+        statusEl.className = 'text-xs font-bold text-rose-600';
+        return;
+      }
+      if (parsed.gtin) {
+        document.getElementById(`${type}-rasd-gtin`).value = parsed.gtin;
+        const match = state.system.find(x => x.barcode === parsed.gtin) || state.actual.find(x => x.barcode === parsed.gtin);
+        const nameEl = document.getElementById(`${type}-rasd-name`);
+        if (match && match.name && !nameEl.value.trim()) nameEl.value = match.name;
+      }
+      if (parsed.expiry) document.getElementById(`${type}-rasd-expiry`).value = parsed.expiry;
+      if (parsed.batch) document.getElementById(`${type}-rasd-batch`).value = parsed.batch;
+      if (parsed.serial) document.getElementById(`${type}-rasd-serial`).value = parsed.serial;
+
+      const missing = [];
+      if (!parsed.gtin) missing.push('GTIN (01)');
+      if (!parsed.expiry) missing.push('تاريخ الصلاحية (17)');
+      if (missing.length === 0) {
+        statusEl.textContent = `✅ تم تحليل كود رصد بنجاح — GTIN: ${parsed.gtin} | الانتهاء: ${parsed.expiry}` + (parsed.batch ? ` | التشغيلة: ${parsed.batch}` : '');
+        statusEl.className = 'text-xs font-bold text-emerald-700';
+      } else {
+        statusEl.textContent = `⚠️ تم استخراج جزء من البيانات. يرجى إكمال: ${missing.join('، ')}`;
+        statusEl.className = 'text-xs font-bold text-amber-700';
+      }
+      checkRasdDuplicateSerial(type, parsed.serial, parsed.gtin);
+    }
+
+    function renderRasdRecent(type) {
+      const wrap = document.getElementById(`${type}-rasd-recent-wrap`);
+      const listEl = document.getElementById(`${type}-rasd-recent-list`);
+      if (!wrap || !listEl) return;
+      const items = rasdRecent[type] || [];
+      if (items.length === 0) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      listEl.innerHTML = items.map(it => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <div class="font-bold text-slate-800">${escapeHtml(it.name || it.barcode)} <span class="font-mono text-slate-500 font-normal">(${escapeHtml(it.barcode)})</span></div>
+          <div class="flex items-center gap-2 text-[11px] font-semibold">
+            <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800">الكمية: ${it.qty}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800">ينتهي: ${it.expiryDate}</span>
+            ${it.serial ? `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono">SN: ${escapeHtml(it.serial)}</span>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setupRasdHandlers(type) {
+      const rawEl = document.getElementById(`${type}-rasd-raw`);
+      const parseBtn = document.getElementById(`${type}-rasd-parse-btn`);
+      const form = document.getElementById(`${type}-rasd-form`);
+      const resetBtn = document.getElementById(`${type}-rasd-reset`);
+      const serialEl = document.getElementById(`${type}-rasd-serial`);
+      const gtinEl = document.getElementById(`${type}-rasd-gtin`);
+
+      if (!form) return;
+
+      rawEl.addEventListener('input', () => {
+        if (rawEl.value.trim().length >= 16) applyRasdParse(type);
+      });
+      rawEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          applyRasdParse(type);
+        }
+      });
+      parseBtn.addEventListener('click', () => applyRasdParse(type));
+
+      serialEl.addEventListener('input', () => checkRasdDuplicateSerial(type, serialEl.value, gtinEl.value.trim()));
+      gtinEl.addEventListener('input', () => checkRasdDuplicateSerial(type, serialEl.value, gtinEl.value.trim()));
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const barcode = gtinEl.value.trim();
+        const expiryDate = document.getElementById(`${type}-rasd-expiry`).value;
+        const qty = parseInt(document.getElementById(`${type}-rasd-qty`).value, 10) || 1;
+        const batch = document.getElementById(`${type}-rasd-batch`).value.trim();
+        const serial = serialEl.value.trim();
+        const name = document.getElementById(`${type}-rasd-name`).value.trim();
+
+        if (!barcode || !expiryDate) {
+          showToast('يرجى إدخال GTIN وتاريخ الصلاحية', 'error');
+          return;
+        }
+        if (checkRasdDuplicateSerial(type, serial, barcode)) {
+          showToast('لا يمكن إضافة نفس الرقم التسلسلي مرتين!', 'error');
+          return;
+        }
+
+        const [y, m] = expiryDate.split('-').map(Number);
+        const extra = {};
+        document.querySelectorAll(`#${type}-rasd-dropdown-fields [data-dd-key]`).forEach(sel => {
+          extra[sel.dataset.ddKey] = sel.value;
+        });
+
+        const item = {
+          id: `${type[0]}_rsd_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          barcode,
+          name,
+          qty,
+          year: y,
+          month: m,
+          expiryDate,
+          batch,
+          serial,
+          sourceMethod: 'rasd_gs1',
+          createdAt: Date.now(),
+          ...extra
+        };
+
+        state[type].unshift(item);
+        rasdRecent[type] = [item, ...rasdRecent[type]].slice(0, 5);
+        saveState();
+        form.reset();
+        document.getElementById(`${type}-rasd-qty`).value = '1';
+        document.getElementById(`${type}-rasd-status`).textContent = 'بانتظار مسح أو لصق باركود رصد...';
+        document.getElementById(`${type}-rasd-status`).className = 'text-xs font-semibold text-slate-600';
+        document.getElementById(`${type}-rasd-dup-alert`).classList.add('hidden');
+        renderRasdRecent(type);
+        refreshAll();
+        showToast(`تم حفظ عبوة رصد في ${type === 'actual' ? 'الرصيد الفعلي' : 'رصيد السيستم'}`);
+        rawEl.focus();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        document.getElementById(`${type}-rasd-qty`).value = '1';
+        document.getElementById(`${type}-rasd-status`).textContent = 'بانتظار مسح أو لصق باركود رصد...';
+        document.getElementById(`${type}-rasd-status`).className = 'text-xs font-semibold text-slate-600';
+        document.getElementById(`${type}-rasd-dup-alert`).classList.add('hidden');
+      });
+    }
+
     // ==================== KPI & GLOBAL REFRESH ====================
     function updateKPIs() {
       document.getElementById('kpi-actual-count').textContent = state.actual.length;
@@ -2655,6 +3089,8 @@
     function refreshAll() {
       renderDropdownFields('actual');
       renderDropdownFields('system');
+      renderRasdDropdownFields('actual');
+      renderRasdDropdownFields('system');
       renderDropdownSettings();
       renderAutoBackupSection();
       renderStockTable('actual');
@@ -2672,6 +3108,8 @@
       handleFormSubmit('actual');
       handleFormSubmit('system');
       setupBarcodeAutofill();
+      setupRasdHandlers('actual');
+      setupRasdHandlers('system');
 
       document.getElementById('records-daily-date').value = toLocalDateStr();
 
