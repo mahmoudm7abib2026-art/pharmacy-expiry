@@ -80,29 +80,50 @@
 
   <!-- Box Text OCR Modal (GTIN / Batch / EXP / SN) -->
   <div id="ocr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 fade-in max-h-[92vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-5 fade-in max-h-[94vh] overflow-y-auto space-y-3.5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <h3 class="text-base md:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-          <span>📝</span> قراءة النص من علبة الدواء (OCR)
+          <span>📝</span> قراءة النص من علبة الدواء (OCR مطوّر)
         </h3>
         <button id="close-ocr-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
       </div>
 
-      <p class="text-xs text-slate-500">صوّر جانب العلبة المطبوع عليه <strong>GTIN / BN / EXP / SN</strong> بإضاءة جيدة ووضوح، أو اختر صورة من المعرض. سيتم استخراج البيانات تلقائيًا لمراجعتها قبل التعبئة.</p>
+      <p class="text-xs text-slate-500">لأفضل دقة: صوّر النص المطبوع بشكل أفقي وقريب، أو <strong>اسحب مستطيلًا فوق الكلام فقط</strong> (لتجاهل المربع والخلفية) ثم اضغط <strong>اقرأ الجزء المحدد</strong>.</p>
 
       <div class="grid grid-cols-2 gap-2.5">
         <input id="ocr-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
-        <label for="ocr-camera-input" class="cursor-pointer px-3 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs md:text-sm font-bold text-center transition flex items-center justify-center gap-1.5 shadow-sm">
+        <label for="ocr-camera-input" class="cursor-pointer px-3 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs md:text-sm font-bold text-center transition flex items-center justify-center gap-1.5 shadow-sm">
           <span>📸</span> تصوير بالكاميرا
         </label>
         <input id="ocr-gallery-input" type="file" accept="image/*" class="hidden" />
-        <label for="ocr-gallery-input" class="cursor-pointer px-3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs md:text-sm font-bold text-center transition flex items-center justify-center gap-1.5 border border-slate-300">
+        <label for="ocr-gallery-input" class="cursor-pointer px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs md:text-sm font-bold text-center transition flex items-center justify-center gap-1.5 border border-slate-300">
           <span>🖼️</span> اختيار صورة
         </label>
       </div>
 
-      <div id="ocr-preview-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-50 text-center p-2">
-        <img id="ocr-preview-img" src="" alt="معاينة صورة العلبة" class="max-h-48 mx-auto rounded-lg object-contain" />
+      <!-- Interactive Crop & Rotate Preview -->
+      <div id="ocr-preview-wrap" class="hidden space-y-2.5">
+        <div class="relative rounded-xl overflow-hidden border-2 border-slate-200 bg-slate-900/5 text-center p-1 select-none">
+          <canvas id="ocr-crop-canvas" class="max-h-64 max-w-full mx-auto rounded-lg cursor-crosshair touch-none"></canvas>
+          <div class="text-[11px] text-slate-500 mt-1">✋ اسحب بإصبعك أو الماوس لتحديد مربع حول النص فقط (اختياري)</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+          <select id="ocr-mode-select" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="auto">✨ تلقائي ذكي (محاولتان — موصى به)</option>
+            <option value="adaptive">🖤 أبيض وأسود تكيفي (للخط الباهت)</option>
+            <option value="invert">🌙 عكس الألوان (نص فاتح / خلفية داكنة)</option>
+            <option value="raw">🖼️ الصورة الأصلية بدون تعديل</option>
+          </select>
+          <div class="flex gap-1.5">
+            <button id="ocr-rotate-btn" type="button" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300">🔄 تدوير 90°</button>
+            <button id="ocr-reset-crop-btn" type="button" class="flex-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300">⬜ تحديد الكل</button>
+          </div>
+        </div>
+
+        <button id="ocr-rerun-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs md:text-sm font-extrabold shadow-sm transition">
+          🔍 إعادة قراءة الجزء المحدد الآن
+        </button>
       </div>
 
       <div id="ocr-progress-wrap" class="hidden space-y-1.5">
@@ -116,7 +137,7 @@
       </div>
 
       <div id="ocr-fields-wrap" class="hidden space-y-3 border-t border-slate-100 pt-3">
-        <div class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+        <div id="ocr-result-hint" class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
           ✅ راجع البيانات المستخرجة وعدّلها إن لزم قبل الضغط على تعبئة الحقول:
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -137,8 +158,9 @@
             <input id="ocr-res-serial" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
-        <details class="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-200">
-          <summary class="cursor-pointer font-bold text-slate-700">عرض النص الخام المقروء من الصورة</summary>
+        <details class="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-200 space-y-2">
+          <summary class="cursor-pointer font-bold text-slate-700">عرض النص الخام والصورة المعالجة (للتدقيق)</summary>
+          <canvas id="ocr-debug-canvas" class="max-h-36 max-w-full mx-auto rounded border border-slate-200 bg-white mt-2"></canvas>
           <pre id="ocr-raw-text" dir="ltr" class="mt-2 whitespace-pre-wrap break-words font-mono text-[11px] text-slate-600 max-h-32 overflow-y-auto"></pre>
         </details>
       </div>
@@ -3821,45 +3843,178 @@
       showToast('تم تصدير القاموس بنجاح');
     }
 
-    // ==================== BOX TEXT OCR (TESSERACT.JS) ====================
-    function preprocessImageForOcr(img) {
-      const maxDim = 1600;
-      let w = img.naturalWidth || img.width;
-      let h = img.naturalHeight || img.height;
-      if (w > maxDim || h > maxDim) {
-        const scale = maxDim / Math.max(w, h);
-        w = Math.round(w * scale);
-        h = Math.round(h * scale);
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
+    // ==================== BOX TEXT OCR (ADVANCED MULTI-PASS + CROP/ROTATE) ====================
+    let ocrSourceImg = null;
+    let ocrRotation = 0; // 0, 90, 180, 270
+    let ocrCropRect = null; // normalized {x, y, w, h} in [0..1]
+    let ocrDragging = false;
+    let ocrDragStart = null;
+    let ocrWorkerPromise = null;
+    let ocrIsRunning = false;
+
+    function getRotatedBaseCanvas() {
+      if (!ocrSourceImg) return null;
+      const iw = ocrSourceImg.naturalWidth || ocrSourceImg.width;
+      const ih = ocrSourceImg.naturalHeight || ocrSourceImg.height;
+      const rot = ((ocrRotation % 360) + 360) % 360;
+      const swap = rot === 90 || rot === 270;
+      const bw = swap ? ih : iw;
+      const bh = swap ? iw : ih;
+      const c = document.createElement('canvas');
+      c.width = bw;
+      c.height = bh;
+      const ctx = c.getContext('2d');
+      ctx.translate(bw / 2, bh / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(ocrSourceImg, -iw / 2, -ih / 2);
+      return c;
+    }
+
+    function drawOcrCropCanvas() {
+      const canvas = document.getElementById('ocr-crop-canvas');
+      if (!canvas || !ocrSourceImg) return;
+      const base = getRotatedBaseCanvas();
+      const maxW = 540;
+      const maxH = 260;
+      const scale = Math.min(1, maxW / base.width, maxH / base.height);
+      canvas.width = Math.max(1, Math.round(base.width * scale));
+      canvas.height = Math.max(1, Math.round(base.height * scale));
       const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      try {
-        const imageData = ctx.getImageData(0, 0, w, h);
-        const d = imageData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          g = (g - 128) * 1.45 + 128;
-          g = Math.max(0, Math.min(255, g));
-          d[i] = d[i + 1] = d[i + 2] = g;
+      ctx.drawImage(base, 0, 0, canvas.width, canvas.height);
+
+      if (ocrCropRect && ocrCropRect.w > 0.02 && ocrCropRect.h > 0.02) {
+        const rx = ocrCropRect.x * canvas.width;
+        const ry = ocrCropRect.y * canvas.height;
+        const rw = ocrCropRect.w * canvas.width;
+        const rh = ocrCropRect.h * canvas.height;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(
+          base,
+          ocrCropRect.x * base.width, ocrCropRect.y * base.height,
+          ocrCropRect.w * base.width, ocrCropRect.h * base.height,
+          rx, ry, rw, rh
+        );
+        ctx.strokeStyle = '#14b8a6';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(rx, ry, rw, rh);
+      }
+    }
+
+    function buildOcrCropCanvas(mode) {
+      const base = getRotatedBaseCanvas();
+      if (!base) return null;
+      const rect = (ocrCropRect && ocrCropRect.w > 0.03 && ocrCropRect.h > 0.03)
+        ? ocrCropRect
+        : { x: 0, y: 0, w: 1, h: 1 };
+
+      const sx = Math.max(0, Math.round(rect.x * base.width));
+      const sy = Math.max(0, Math.round(rect.y * base.height));
+      const sw = Math.max(1, Math.round(rect.w * base.width));
+      const sh = Math.max(1, Math.round(rect.h * base.height));
+
+      // Upscale small crops so dot-matrix glyphs are crisp for Tesseract (~30px+ cap height)
+      let targetW = sw;
+      let targetH = sh;
+      if (Math.max(targetW, targetH) < 1000) {
+        const up = Math.min(2.5, 1200 / Math.max(targetW, targetH));
+        targetW = Math.round(targetW * up);
+        targetH = Math.round(targetH * up);
+      } else if (Math.max(targetW, targetH) > 1800) {
+        const down = 1800 / Math.max(targetW, targetH);
+        targetW = Math.round(targetW * down);
+        targetH = Math.round(targetH * down);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(base, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+      if (mode === 'raw') return canvas;
+
+      const imgData = ctx.getImageData(0, 0, targetW, targetH);
+      const d = imgData.data;
+      const total = targetW * targetH;
+      const gray = new Uint8ClampedArray(total);
+      let minG = 255, maxG = 0;
+
+      for (let i = 0; i < total; i++) {
+        const p = i * 4;
+        const g = Math.round(0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]);
+        gray[i] = g;
+        if (g < minG) minG = g;
+        if (g > maxG) maxG = g;
+      }
+
+      if (mode === 'gentle') {
+        // Auto-level stretch without clipping faint dot-matrix ink
+        const span = Math.max(30, maxG - minG);
+        for (let i = 0; i < total; i++) {
+          let v = Math.round(((gray[i] - minG) * 255) / span);
+          v = Math.max(0, Math.min(255, v));
+          const p = i * 4;
+          d[p] = d[p + 1] = d[p + 2] = v;
         }
-        ctx.putImageData(imageData, 0, 0);
-      } catch (e) {}
+      } else if (mode === 'adaptive' || mode === 'invert') {
+        // Integral-image local adaptive threshold (handles shadows & glare)
+        const integral = new Float64Array((targetW + 1) * (targetH + 1));
+        for (let y = 0; y < targetH; y++) {
+          let rowSum = 0;
+          const yOff = (y + 1) * (targetW + 1);
+          const pyOff = y * targetW;
+          const prevYOff = y * (targetW + 1);
+          for (let x = 0; x < targetW; x++) {
+            const gVal = mode === 'invert' ? (255 - gray[pyOff + x]) : gray[pyOff + x];
+            rowSum += gVal;
+            integral[yOff + x + 1] = integral[prevYOff + x + 1] + rowSum;
+          }
+        }
+        const half = Math.max(10, Math.min(28, Math.round(Math.min(targetW, targetH) / 28)));
+        const C = 11;
+        for (let y = 0; y < targetH; y++) {
+          const y0 = Math.max(0, y - half);
+          const y1 = Math.min(targetH - 1, y + half);
+          for (let x = 0; x < targetW; x++) {
+            const x0 = Math.max(0, x - half);
+            const x1 = Math.min(targetW - 1, x + half);
+            const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+            const sum = integral[(y1 + 1) * (targetW + 1) + (x1 + 1)]
+              - integral[y0 * (targetW + 1) + (x1 + 1)]
+              - integral[(y1 + 1) * (targetW + 1) + x0]
+              + integral[y0 * (targetW + 1) + x0];
+            const mean = sum / area;
+            const gVal = mode === 'invert' ? (255 - gray[y * targetW + x]) : gray[y * targetW + x];
+            const out = gVal < (mean - C) ? 0 : 255;
+            const p = (y * targetW + x) * 4;
+            d[p] = d[p + 1] = d[p + 2] = out;
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
       return canvas;
     }
 
     function fixOcrDigits(str) {
       return String(str || '')
-        .replace(/[OoQq]/g, '0')
-        .replace(/[Il|]/g, '1')
+        .replace(/[OoQqDd]/g, '0')
+        .replace(/[Il|!]/g, '1')
+        .replace(/[Zz]/g, '2')
+        .replace(/[Ss]/g, '5')
+        .replace(/[Bb]/g, '8')
         .replace(/[^0-9]/g, '');
     }
 
     function parseExpiryToken(raw) {
       if (!raw) return '';
-      const m = String(raw).trim().match(/(\d{1,2})\s*[\/\-\.]\s*(\d{2,4})/);
+      const norm = String(raw).replace(/[Oo]/g, '0').replace(/[Il|]/g, '1');
+      const m = norm.match(/(\d{1,2})\s*[\/\-\.\s]\s*(\d{2,4})/);
       if (!m) return '';
       const month = parseInt(m[1], 10);
       let year = parseInt(m[2], 10);
@@ -3870,34 +4025,48 @@
     }
 
     function parseBoxOcrText(rawText) {
-      const text = String(rawText || '');
+      const text = String(rawText || '').replace(/[“”’‘`]/g, '');
       const result = { gtin: '', batch: '', expiry: '', serial: '' };
 
-      const gtinLabel = text.match(/G\s*T\s*I\s*N[:\s\-]*([0-9OoIl|]{12,15})/i);
+      // 1. GTIN (tolerant to dot-matrix OCR glitches: GT1N, CTIN, G7IN, spaces inside digits)
+      const gtinLabel = text.match(/(?:G|C|6)\s*[T7]\s*[I1L|]\s*[NM][:\s\-\.]*([0-9OoIl|QqSsBbZz\s\-]{12,22})/i);
       if (gtinLabel) {
         const cleaned = fixOcrDigits(gtinLabel[1]);
-        if (cleaned.length >= 12 && cleaned.length <= 14) result.gtin = cleaned;
+        if (cleaned.length >= 13 && cleaned.length <= 14) result.gtin = cleaned;
+        else if (cleaned.length > 14) result.gtin = cleaned.slice(0, 14);
       }
       if (!result.gtin) {
-        const standalone = text.match(/\b(0\d{13}|\d{13,14})\b/);
-        if (standalone) result.gtin = standalone[1];
+        // Standalone 13-14 digit code (allowing internal spaces like "0622 3002 1460 24")
+        const candidates = text.match(/(?:0[\s\-]?\d(?:[\s\-]?\d){12}|\d(?:[\s\-]?\d){12,13})/g) || [];
+        for (const c of candidates) {
+          const digits = c.replace(/[^0-9]/g, '');
+          if (digits.length === 14 || digits.length === 13) {
+            result.gtin = digits;
+            break;
+          }
+        }
       }
 
-      const batchLabel = text.match(/(?:B\s*\.?\s*N\.?|B\s*\/\s*N|BATCH(?:\s*NO\.?)?|LOT(?:\s*NO\.?)?|CH\.)[:\s#\-]*([A-Za-z0-9][A-Za-z0-9\-_\/]{2,19})/i);
-      if (batchLabel && !/^(MFG|EXP|SN|GTIN|PRICE|DATE|NO)$/i.test(batchLabel[1])) {
+      // 2. Batch / Lot / BN (tolerant to BN, B.N, B/N, BH, 8N, RN, LOT, BATCH)
+      const batchLabel = text.match(/(?:\b(?:B|8|R)\s*\.?\s*\/??\s*(?:N|H)\.?|\bBATCH(?:\s*NO\.?)?|\bLOT(?:\s*NO\.?)?|\bCH\.)[:\s#\-]*([A-Za-z0-9][A-Za-z0-9\-_\/]{2,19})/i);
+      if (batchLabel && !/^(MFG|MFD|EXP|EXF|SN|GTIN|PRICE|DATE|NO|BOX)$/i.test(batchLabel[1])) {
         result.batch = batchLabel[1].trim();
       }
 
-      const expLabel = text.match(/(?:EXP(?:IRY)?(?:\s*DATE)?|E\.?D\.?)[:\s\-]*(\d{1,2}\s*[\/\-\.]\s*\d{2,4})/i);
+      // 3. EXP (never confuse with MFG)
+      const expLabel = text.match(/(?:EXP(?:IRY)?(?:\s*DATE)?|EXF|E\.?P\.?|E\.?D\.?)[:\s\-]*([0-9OoIl]{1,2}\s*[\/\-\.\s]\s*[0-9OoIl]{2,4})/i);
       if (expLabel) result.expiry = parseExpiryToken(expLabel[1]);
 
-      const snLabel = text.match(/(?:S\s*\.?\s*N\.?|S\s*\/\s*N|SER(?:IAL)?(?:\s*NO\.?)?)[:\s#\-]*([A-Za-z0-9][A-Za-z0-9\-_]{3,23})/i);
-      if (snLabel && !/^(PRICE|BOX|MFG|EXP|GTIN|BN|LOT)$/i.test(snLabel[1])) {
+      // 4. SN / Serial
+      const snLabel = text.match(/(?:\b(?:S|5)\s*\.?\s*\/??\s*N\.?|\bSER(?:IAL)?(?:\s*NO\.?)?)[:\s#\-]*([A-Za-z0-9][A-Za-z0-9\-_]{3,23})/i);
+      if (snLabel && !/^(PRICE|BOX|MFG|EXP|GTIN|BN|LOT|DATE)$/i.test(snLabel[1])) {
         result.serial = snLabel[1].trim();
       }
 
+      // 5. Fallback for two-column printed dates (latest MM/YY or MM/YYYY is usually EXP)
       if (!result.expiry) {
-        const dates = Array.from(text.matchAll(/\b(0?[1-9]|1[0-2])\s*[\/\-]\s*(2\d|202\d|203\d)\b/g)).map(m => parseExpiryToken(m[0])).filter(Boolean);
+        const dates = Array.from(text.matchAll(/\b(0?[1-9]|1[0-2])\s*[\/\-\.]\s*(2\d|3\d|202\d|203\d)\b/g))
+          .map(m => parseExpiryToken(m[0])).filter(Boolean);
         if (dates.length >= 2) {
           dates.sort();
           result.expiry = dates[dates.length - 1];
@@ -3906,20 +4075,52 @@
         }
       }
 
+      // 6. Fallback for batch code on its own line (e.g. N19107, AUG-26A)
       if (!result.batch) {
         const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
         for (const l of lines) {
-          if (/^(GTIN|BN|MFG|EXP|SN|PRICE)/i.test(l)) continue;
+          if (/^(GTIN|BN|MFG|MFD|EXP|SN|PRICE|LE|SAR|BOX)/i.test(l)) continue;
           const m = l.match(/^([A-Z]{1,4}[\-_]?\d{3,10}[A-Z0-9]*)$/i);
-          if (m && m[1] !== result.serial) { result.batch = m[1]; break; }
+          if (m && m[1] !== result.serial && m[1] !== result.gtin) {
+            result.batch = m[1];
+            break;
+          }
         }
       }
 
       return result;
     }
 
+    function mergeOcrParsed(a, b) {
+      return {
+        gtin: a.gtin || b.gtin || '',
+        batch: a.batch || b.batch || '',
+        expiry: a.expiry || b.expiry || '',
+        serial: a.serial || b.serial || ''
+      };
+    }
+
+    async function getOcrWorker(onProgress) {
+      if (!ocrWorkerPromise) {
+        ocrWorkerPromise = (async () => {
+          const w = await Tesseract.createWorker('eng', 1, {
+            logger: (m) => { if (typeof onProgress === 'function') onProgress(m); }
+          });
+          await w.setParameters({ preserve_interword_spaces: '1' });
+          return w;
+        })().catch(err => {
+          ocrWorkerPromise = null;
+          throw err;
+        });
+      }
+      return ocrWorkerPromise;
+    }
+
     function openOcrModal(targetKey) {
       activeOcrTarget = targetKey;
+      ocrSourceImg = null;
+      ocrRotation = 0;
+      ocrCropRect = null;
       document.getElementById('ocr-camera-input').value = '';
       document.getElementById('ocr-gallery-input').value = '';
       document.getElementById('ocr-preview-wrap').classList.add('hidden');
@@ -3931,6 +4132,7 @@
       document.getElementById('ocr-res-expiry').value = '';
       document.getElementById('ocr-res-serial').value = '';
       document.getElementById('ocr-raw-text').textContent = '';
+      document.getElementById('ocr-mode-select').value = 'auto';
       document.getElementById('ocr-modal').classList.remove('hidden');
     }
 
@@ -3941,15 +4143,6 @@
 
     async function handleOcrFile(file) {
       if (!file) return;
-      const previewWrap = document.getElementById('ocr-preview-wrap');
-      const previewImg = document.getElementById('ocr-preview-img');
-      const progWrap = document.getElementById('ocr-progress-wrap');
-      const statusText = document.getElementById('ocr-status-text');
-      const pctText = document.getElementById('ocr-progress-pct');
-      const bar = document.getElementById('ocr-progress-bar');
-      const fieldsWrap = document.getElementById('ocr-fields-wrap');
-      const applyBtn = document.getElementById('ocr-apply-btn');
-
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
@@ -3957,61 +4150,188 @@
         reader.readAsDataURL(file);
       });
 
-      previewImg.src = dataUrl;
-      previewWrap.classList.remove('hidden');
+      const img = new Image();
+      img.onload = () => {
+        ocrSourceImg = img;
+        ocrRotation = 0;
+        ocrCropRect = null;
+        document.getElementById('ocr-preview-wrap').classList.remove('hidden');
+        drawOcrCropCanvas();
+        runOcrOnCurrentSelection();
+      };
+      img.src = dataUrl;
+    }
+
+    async function runOcrOnCurrentSelection() {
+      if (!ocrSourceImg || ocrIsRunning) return;
+      ocrIsRunning = true;
+
+      const progWrap = document.getElementById('ocr-progress-wrap');
+      const statusText = document.getElementById('ocr-status-text');
+      const pctText = document.getElementById('ocr-progress-pct');
+      const bar = document.getElementById('ocr-progress-bar');
+      const fieldsWrap = document.getElementById('ocr-fields-wrap');
+      const applyBtn = document.getElementById('ocr-apply-btn');
+      const hintEl = document.getElementById('ocr-result-hint');
+      const mode = document.getElementById('ocr-mode-select').value || 'auto';
+
       progWrap.classList.remove('hidden');
-      fieldsWrap.classList.add('hidden');
-      applyBtn.classList.add('hidden');
-      statusText.textContent = 'جارٍ تجهيز الصورة...';
+      statusText.textContent = 'جارٍ تهيئة محرك القراءة (OCR)...';
       pctText.textContent = '5%';
       bar.style.width = '5%';
 
       if (typeof Tesseract === 'undefined') {
-        statusText.textContent = 'تعذر تحميل مكتبة القراءة (OCR). تأكد من الاتصال بالإنترنت.';
+        statusText.textContent = 'تعذر تحميل مكتبة OCR. تأكد من الاتصال بالإنترنت.';
         bar.style.width = '0%';
+        ocrIsRunning = false;
         return;
       }
 
       try {
-        await new Promise(r => { previewImg.onload = r; if (previewImg.complete) r(); });
-        const processed = preprocessImageForOcr(previewImg);
-
-        const res = await Tesseract.recognize(processed, 'eng', {
-          logger: (m) => {
-            if (m && typeof m.progress === 'number') {
-              const p = Math.round(m.progress * 100);
-              pctText.textContent = `${p}%`;
-              bar.style.width = `${Math.max(8, p)}%`;
-            }
-            if (m && m.status === 'loading language traineddata') {
-              statusText.textContent = 'جارٍ تحميل بيانات القراءة (لأول مرة)...';
-            } else if (m && m.status === 'recognizing text') {
-              statusText.textContent = 'جارٍ استخراج GTIN و Batch من الصورة...';
-            }
+        const worker = await getOcrWorker((m) => {
+          if (m && typeof m.progress === 'number') {
+            const p = Math.round(m.progress * 100);
+            pctText.textContent = `${p}%`;
+            bar.style.width = `${Math.max(8, p)}%`;
+          }
+          if (m && m.status === 'loading language traineddata') {
+            statusText.textContent = 'جارٍ تحميل بيانات القراءة لأول مرة...';
           }
         });
 
-        const text = res && res.data && res.data.text ? res.data.text : '';
-        const parsed = parseBoxOcrText(text);
+        const drawDebug = (canvas) => {
+          const dbg = document.getElementById('ocr-debug-canvas');
+          if (!dbg || !canvas) return;
+          const sc = Math.min(1, 480 / canvas.width, 160 / canvas.height);
+          dbg.width = Math.max(1, Math.round(canvas.width * sc));
+          dbg.height = Math.max(1, Math.round(canvas.height * sc));
+          dbg.getContext('2d').drawImage(canvas, 0, 0, dbg.width, dbg.height);
+        };
 
-        document.getElementById('ocr-res-gtin').value = parsed.gtin;
-        document.getElementById('ocr-res-batch').value = parsed.batch;
-        document.getElementById('ocr-res-expiry').value = parsed.expiry;
-        document.getElementById('ocr-res-serial').value = parsed.serial;
-        document.getElementById('ocr-raw-text').textContent = text || '(لم يُكتشف نص واضح)';
+        let merged = { gtin: '', batch: '', expiry: '', serial: '' };
+        let combinedText = '';
 
-        statusText.textContent = (parsed.gtin || parsed.batch || parsed.expiry)
-          ? 'اكتملت القراءة بنجاح!'
-          : 'اكتملت القراءة — لم يتم التعرف على GTIN أو Batch بوضوح، يمكنك التعديل يدويًا.';
+        if (mode === 'auto') {
+          // Pass 1: Gentle auto-level + PSM 11 (sparse text near DataMatrix)
+          statusText.textContent = 'المحاولة 1/2: قراءة النص المتفرق (GTIN / BN / EXP)...';
+          pctText.textContent = '30%';
+          bar.style.width = '30%';
+          const c1 = buildOcrCropCanvas('gentle');
+          drawDebug(c1);
+          await worker.setParameters({ tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' });
+          const r1 = await worker.recognize(c1);
+          const t1 = r1?.data?.text || '';
+          combinedText = `--- Pass 1 (Gentle + Sparse) ---\n${t1}`;
+          merged = parseBoxOcrText(t1);
+
+          // Pass 2: Adaptive threshold + PSM 6 (only if anything key is missing)
+          if (!merged.gtin || !merged.batch || !merged.expiry) {
+            statusText.textContent = 'المحاولة 2/2: تحسين التباين للخط الباهت وإعادة القراءة...';
+            pctText.textContent = '70%';
+            bar.style.width = '70%';
+            const c2 = buildOcrCropCanvas('adaptive');
+            drawDebug(c2);
+            await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' });
+            const r2 = await worker.recognize(c2);
+            const t2 = r2?.data?.text || '';
+            combinedText += `\n\n--- Pass 2 (Adaptive B&W + Block) ---\n${t2}`;
+            merged = mergeOcrParsed(merged, parseBoxOcrText(t2));
+          }
+        } else {
+          statusText.textContent = 'جارٍ قراءة الصورة بالوضع المحدد...';
+          pctText.textContent = '45%';
+          bar.style.width = '45%';
+          const c = buildOcrCropCanvas(mode);
+          drawDebug(c);
+          await worker.setParameters({ tessedit_pageseg_mode: mode === 'raw' ? '11' : '6', preserve_interword_spaces: '1' });
+          const r = await worker.recognize(c);
+          combinedText = r?.data?.text || '';
+          merged = parseBoxOcrText(combinedText);
+        }
+
+        document.getElementById('ocr-res-gtin').value = merged.gtin;
+        document.getElementById('ocr-res-batch').value = merged.batch;
+        document.getElementById('ocr-res-expiry').value = merged.expiry;
+        document.getElementById('ocr-res-serial').value = merged.serial;
+        document.getElementById('ocr-raw-text').textContent = combinedText || '(لم يُكتشف نص واضح)';
+
+        const foundCount = [merged.gtin, merged.batch, merged.expiry, merged.serial].filter(Boolean).length;
         pctText.textContent = '100%';
         bar.style.width = '100%';
+        if (foundCount >= 2) {
+          statusText.textContent = `✅ تم استخراج ${foundCount} حقول بنجاح!`;
+          hintEl.className = 'text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+          hintEl.textContent = '✅ راجع البيانات المستخرجة وعدّلها إن لزم قبل الضغط على تعبئة الحقول:';
+        } else if (foundCount === 1) {
+          statusText.textContent = '⚠️ تم استخراج جزء فقط — جرّب تحديد مربع حول النص أو التدوير.';
+          hintEl.className = 'text-xs font-extrabold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2';
+          hintEl.textContent = '⚠️ لم تُقرأ كل الحقول: اسحب مربعًا فوق الكلام فقط أو غيّر الوضع ثم اضغط إعادة قراءة.';
+        } else {
+          statusText.textContent = '⚠️ لم يُعثر على GTIN أو Batch — جرّب القص حول النص أو تغيير الوضع.';
+          hintEl.className = 'text-xs font-extrabold text-rose-800 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2';
+          hintEl.textContent = '⚠️ جرّب: (1) تدوير الصورة 90° إن كانت مائلة، (2) سحب مربع حول الكلام فقط، (3) اختيار «أبيض وأسود تكيفي» أو «عكس الألوان».';
+        }
+
         fieldsWrap.classList.remove('hidden');
         applyBtn.classList.remove('hidden');
       } catch (err) {
-        statusText.textContent = 'حدث خطأ أثناء قراءة الصورة. جرب إضاءة أوضح وصورة أقرب.';
+        statusText.textContent = 'حدث خطأ أثناء قراءة الصورة — جرب صورة أقرب أو تحقق من الاتصال بالإنترنت.';
         pctText.textContent = '0%';
         bar.style.width = '0%';
+      } finally {
+        ocrIsRunning = false;
       }
+    }
+
+    function setupOcrCropInteractions() {
+      const canvas = document.getElementById('ocr-crop-canvas');
+      if (!canvas) return;
+
+      const getNormPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches && e.touches[0] ? e.touches[0] : (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e);
+        return {
+          x: Math.max(0, Math.min(1, (pt.clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (pt.clientY - rect.top) / rect.height))
+        };
+      };
+
+      const start = (e) => {
+        if (!ocrSourceImg) return;
+        e.preventDefault();
+        ocrDragging = true;
+        ocrDragStart = getNormPos(e);
+        ocrCropRect = { x: ocrDragStart.x, y: ocrDragStart.y, w: 0, h: 0 };
+      };
+
+      const move = (e) => {
+        if (!ocrDragging || !ocrDragStart) return;
+        e.preventDefault();
+        const cur = getNormPos(e);
+        ocrCropRect = {
+          x: Math.min(ocrDragStart.x, cur.x),
+          y: Math.min(ocrDragStart.y, cur.y),
+          w: Math.abs(cur.x - ocrDragStart.x),
+          h: Math.abs(cur.y - ocrDragStart.y)
+        };
+        drawOcrCropCanvas();
+      };
+
+      const end = () => {
+        if (!ocrDragging) return;
+        ocrDragging = false;
+        if (ocrCropRect && (ocrCropRect.w < 0.04 || ocrCropRect.h < 0.04)) {
+          ocrCropRect = null;
+        }
+        drawOcrCropCanvas();
+      };
+
+      canvas.addEventListener('mousedown', start);
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
     }
 
     function applyOcrResult() {
@@ -4786,6 +5106,21 @@
       document.getElementById('ocr-camera-input').addEventListener('change', (e) => handleOcrFile(e.target.files[0]));
       document.getElementById('ocr-gallery-input').addEventListener('change', (e) => handleOcrFile(e.target.files[0]));
       document.getElementById('ocr-apply-btn').addEventListener('click', applyOcrResult);
+      document.getElementById('ocr-rotate-btn').addEventListener('click', () => {
+        if (!ocrSourceImg) return;
+        ocrRotation = (ocrRotation + 90) % 360;
+        ocrCropRect = null;
+        drawOcrCropCanvas();
+      });
+      document.getElementById('ocr-reset-crop-btn').addEventListener('click', () => {
+        ocrCropRect = null;
+        drawOcrCropCanvas();
+      });
+      document.getElementById('ocr-rerun-btn').addEventListener('click', runOcrOnCurrentSelection);
+      document.getElementById('ocr-mode-select').addEventListener('change', () => {
+        if (ocrSourceImg) runOcrOnCurrentSelection();
+      });
+      setupOcrCropInteractions();
 
       // Enhanced Recall listeners
       document.getElementById('recall-check-btn').addEventListener('click', () => runRecallCheck());
