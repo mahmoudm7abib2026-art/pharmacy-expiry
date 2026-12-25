@@ -5566,15 +5566,7 @@
     </div>
   </div>
 
-  <script>window.onload=function(){window.print();};<\/script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
-</body></html>`;
+  <script>window.onload=function(){window.print();};<\/script></body></html>`;
     }
 
     async function deliverExport({ title, fileBase, format, destination, rows, sheets }) {
@@ -6643,6 +6635,14 @@
 
     initSalesBindings();
 
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
