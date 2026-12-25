@@ -78,6 +78,39 @@
     </div>
   </div>
 
+  <!-- Prominent Save Confirmation Banner -->
+  <div id="save-success-banner" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-auto cursor-pointer max-w-sm w-[92%] bg-emerald-700 text-white rounded-2xl shadow-2xl border-2 border-emerald-400 px-5 py-3.5 flex items-center gap-3 fade-in">
+    <span class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-xl shrink-0">✅</span>
+    <div class="min-w-0">
+      <div id="save-success-title" class="text-sm md:text-base font-extrabold leading-tight">تم الحفظ بنجاح</div>
+      <div id="save-success-detail" class="text-xs text-emerald-50 truncate mt-0.5"></div>
+    </div>
+  </div>
+
+  <!-- Duplicate Barcode + Same Expiry Merge Modal -->
+  <div id="dup-merge-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 fade-in space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-amber-800 flex items-center gap-2">
+          <span>⚠️</span> صنف مكرر بنفس تاريخ الصلاحية
+        </h3>
+        <button id="dup-merge-close-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <div id="dup-merge-body" class="text-sm text-slate-700 leading-relaxed bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1"></div>
+      <div class="flex flex-col sm:flex-row gap-2 justify-end pt-1">
+        <button id="dup-merge-confirm-btn" type="button" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition shadow-sm">
+          ➕ نعم، اجمع الكمية
+        </button>
+        <button id="dup-merge-separate-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition border border-slate-300">
+          📄 إضافة كسطر منفصل
+        </button>
+        <button id="dup-merge-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold transition">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Box Text OCR Modal (GTIN / Batch / EXP / SN) -->
   <div id="ocr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-5 fade-in max-h-[94vh] overflow-y-auto space-y-3.5">
@@ -1628,6 +1661,80 @@
               </table>
             </div>
           </div>
+
+          <!-- Cloud Backup & Share (Telegram + Google Drive + Mobile Share) -->
+          <div class="pt-4 border-t border-slate-200 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm md:text-base font-extrabold text-slate-900 flex items-center gap-2">
+                  <span>☁️</span> النسخ الاحتياطي السحابي والإرسال التلقائي (Telegram / Drive / مشاركة الهاتف)
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5">تُحفظ مفاتيح الربط محليًا على جهازك فقط لحماية خصوصيتك، ولا يتم تضمينها داخل ملفات النسخ الاحتياطي.</p>
+              </div>
+              <button id="cloud-share-backup-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+                <span>📤</span> مشاركة النسخة الاحتياطية (واتساب / Drive / تيليجرام)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Telegram Card -->
+              <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-sm font-extrabold text-sky-900 flex items-center gap-1.5"><span>✈️</span> ربط تيليجرام التلقائي</h4>
+                  <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">مجاني وتلقائي</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">أنشئ بوتًا عبر <strong>@BotFather</strong> واحصل على الـ Token، ثم احصل على الـ Chat ID الخاص بك وأرسِل لبوتك أي رسالة مرة واحدة.</p>
+                <div class="space-y-2">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bot Token</label>
+                    <input id="tg-bot-token" type="password" dir="ltr" autocomplete="off" placeholder="123456789:AAH..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Chat ID</label>
+                    <input id="tg-chat-id" type="text" dir="ltr" autocomplete="off" placeholder="مثال: 987654321" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                  </div>
+                  <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
+                    <input id="tg-auto-send" type="checkbox" class="w-4 h-4 accent-sky-600 rounded" />
+                    <span>إرسال ملف النسخة تلقائيًا عند أخذ نسخة احتياطية</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                    <input id="tg-on-change" type="checkbox" class="w-4 h-4 accent-sky-600 rounded" />
+                    <span>إرسال تلقائي مع التعديلات (بفاصل تهدئة 30 ثانية)</span>
+                  </label>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button id="tg-save-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">💾 حفظ الإعدادات</button>
+                  <button id="tg-send-now-btn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">✈️ إرسال نسخة الآن</button>
+                </div>
+                <div id="tg-status-text" class="text-[11px] font-semibold text-slate-600">الحالة: غير مفعّل بعد</div>
+              </div>
+
+              <!-- Google Drive Card -->
+              <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-sm font-extrabold text-amber-900 flex items-center gap-1.5"><span>🗂️</span> ربط Google Drive (Apps Script)</h4>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">مجلد خاص بك</span>
+                </div>
+                <p class="text-[11px] text-slate-600 leading-relaxed">انسخ الكود الجاهز والصقه في <strong>script.google.com</strong> ثم انشره كـ Web App (وصول: Anyone) وضع الرابط هنا ليتم حفظ النسخ تلقائيًا في Drive.</p>
+                <div class="space-y-2">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رابط Google Apps Script Web App</label>
+                    <input id="gdrive-webhook-url" type="url" dir="ltr" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  </div>
+                  <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer pt-1">
+                    <input id="gdrive-auto-send" type="checkbox" class="w-4 h-4 accent-amber-600 rounded" />
+                    <span>رفع النسخة تلقائيًا إلى Google Drive مع النسخ الاحتياطي</span>
+                  </label>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button id="gdrive-save-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">💾 حفظ الرابط</button>
+                  <button id="gdrive-send-now-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">☁️ رفع نسخة الآن</button>
+                  <button id="gdrive-copy-script-btn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition">📋 نسخ كود Apps Script</button>
+                </div>
+                <div id="gdrive-status-text" class="text-[11px] font-semibold text-slate-600">الحالة: غير مفعّل بعد</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1795,6 +1902,13 @@
         URL.revokeObjectURL(url);
       }
       renderAutoBackupSection();
+      const cloudCfg = loadCloudConfig();
+      if (cloudCfg.tgAutoSend && cloudCfg.tgToken && cloudCfg.tgChatId) {
+        sendBackupToTelegram(true);
+      }
+      if (cloudCfg.gdriveAutoSend && cloudCfg.gdriveUrl) {
+        sendBackupToGoogleDrive(true);
+      }
     }
 
     function checkScheduledAutoBackup() {
@@ -1807,6 +1921,193 @@
       } else if (cfg.interval === 'weekly' && diffHours >= 168) {
         createAutoBackupSnapshot(cfg.autoDownload);
       }
+    }
+
+    const CLOUD_BACKUP_KEY = 'pharmacy_expiry_cloud_v1';
+    let tgDebounceTimer = null;
+
+    function loadCloudConfig() {
+      try {
+        const raw = localStorage.getItem(CLOUD_BACKUP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {
+        tgToken: '',
+        tgChatId: '',
+        tgAutoSend: false,
+        tgOnChange: false,
+        tgLastSentAt: 0,
+        gdriveUrl: '',
+        gdriveAutoSend: false,
+        gdriveLastSentAt: 0
+      };
+    }
+
+    function saveCloudConfig(cfg) {
+      try {
+        localStorage.setItem(CLOUD_BACKUP_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function buildBackupSummaryCaption() {
+      return [
+        `💊 *نسخة احتياطية — صيدلية برو*`,
+        `📅 ${new Date().toLocaleString('ar-EG')}`,
+        `• الفعلي: ${(state.actual || []).length} | السيستم: ${(state.system || []).length}`,
+        `• الأرشيف: ${(state.archive || []).length} | القاموس: ${(state.dictionary || []).length} | السحوبات: ${(state.recalls || []).length}`
+      ].join('\n');
+    }
+
+    function buildBackupFileObject() {
+      const filename = `pharmacy_backup_${toLocalDateStr()}.json`;
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      let file = null;
+      try { file = new File([blob], filename, { type: 'application/json' }); } catch (e) {}
+      return { filename, jsonStr, blob, file };
+    }
+
+    async function shareBackupViaMobile() {
+      const { filename, blob, file } = buildBackupFileObject();
+      if (navigator.share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'نسخة احتياطية — صيدلية برو',
+            text: buildBackupSummaryCaption().replace(/\*/g, '')
+          });
+          showToast('تم فتح قائمة المشاركة لإرسال النسخة الاحتياطية');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      // Fallback: download JSON file
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تنزيل ملف النسخة الاحتياطية — يمكنك إرساله عبر واتساب أو Drive أو تيليجرام', 'info');
+    }
+
+    async function sendBackupToTelegram(silent = false) {
+      const cfg = loadCloudConfig();
+      const token = (cfg.tgToken || '').trim();
+      const chatId = (cfg.tgChatId || '').trim();
+      const statusEl = document.getElementById('tg-status-text');
+      if (!token || !chatId) {
+        if (!silent) showToast('يرجى إدخال Bot Token و Chat ID وحفظهما أولًا', 'error');
+        return false;
+      }
+      if (statusEl) statusEl.textContent = 'جارٍ إرسال النسخة إلى تيليجرام...';
+      try {
+        const { filename, blob } = buildBackupFileObject();
+        const fd = new FormData();
+        fd.append('chat_id', chatId);
+        fd.append('document', blob, filename);
+        fd.append('caption', buildBackupSummaryCaption());
+        fd.append('parse_mode', 'Markdown');
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+          method: 'POST',
+          body: fd
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          const msg = data.description || `HTTP ${res.status}`;
+          if (statusEl) statusEl.textContent = `❌ فشل الإرسال: ${msg}`;
+          if (!silent) showToast(`فشل إرسال تيليجرام: ${msg}`, 'error');
+          return false;
+        }
+        cfg.tgLastSentAt = Date.now();
+        saveCloudConfig(cfg);
+        if (statusEl) statusEl.textContent = `✅ آخر إرسال ناجح: ${new Date(cfg.tgLastSentAt).toLocaleString('ar-EG')}`;
+        if (!silent) showToast('تم إرسال النسخة الاحتياطية إلى تيليجرام بنجاح ✈️');
+        return true;
+      } catch (e) {
+        if (statusEl) statusEl.textContent = '❌ تعذر الاتصال بتيليجرام — تحقق من الإنترنت أو صحة الـ Token.';
+        if (!silent) showToast('تعذر الاتصال بخادم تيليجرام', 'error');
+        return false;
+      }
+    }
+
+    async function sendBackupToGoogleDrive(silent = false) {
+      const cfg = loadCloudConfig();
+      const url = (cfg.gdriveUrl || '').trim();
+      const statusEl = document.getElementById('gdrive-status-text');
+      if (!url || !/^https:\/\//i.test(url)) {
+        if (!silent) showToast('يرجى إدخال رابط Google Apps Script الصحيح (https://...) وحفظه أولًا', 'error');
+        return false;
+      }
+      if (statusEl) statusEl.textContent = 'جارٍ رفع النسخة إلى Google Drive...';
+      try {
+        const { filename, jsonStr } = buildBackupFileObject();
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            filename,
+            content: jsonStr,
+            summary: buildBackupSummaryCaption().replace(/\*/g, '')
+          })
+        });
+        cfg.gdriveLastSentAt = Date.now();
+        saveCloudConfig(cfg);
+        if (statusEl) statusEl.textContent = `✅ تم إرسال الطلب بنجاح: ${new Date(cfg.gdriveLastSentAt).toLocaleString('ar-EG')} (تحقق من مجلد Drive)`;
+        if (!silent) showToast('تم إرسال النسخة الاحتياطية إلى Google Drive ☁️');
+        return true;
+      } catch (e) {
+        if (statusEl) statusEl.textContent = '❌ تعذر الإرسال إلى Google Drive — تحقق من الرابط والإنترنت.';
+        if (!silent) showToast('تعذر الاتصال برابط Google Drive', 'error');
+        return false;
+      }
+    }
+
+    function getGoogleAppsScriptTemplate() {
+      return `function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var folderName = "PharmacyPro_Backups";
+  var folders = DriveApp.getFoldersByName(folderName);
+  var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(folderName);
+  var name = data.filename || ("pharmacy_backup_" + new Date().toISOString().slice(0,10) + ".json");
+  var existing = folder.getFilesByName(name);
+  while (existing.hasNext()) { existing.next().setTrashed(true); }
+  folder.createFile(name, data.content, MimeType.PLAIN_TEXT);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+    }
+
+    function renderCloudBackupSection() {
+      const tokenEl = document.getElementById('tg-bot-token');
+      if (!tokenEl) return;
+      const cfg = loadCloudConfig();
+      tokenEl.value = cfg.tgToken || '';
+      document.getElementById('tg-chat-id').value = cfg.tgChatId || '';
+      document.getElementById('tg-auto-send').checked = !!cfg.tgAutoSend;
+      document.getElementById('tg-on-change').checked = !!cfg.tgOnChange;
+      document.getElementById('tg-status-text').textContent = cfg.tgLastSentAt
+        ? `✅ آخر إرسال ناجح: ${new Date(cfg.tgLastSentAt).toLocaleString('ar-EG')}`
+        : (cfg.tgToken && cfg.tgChatId ? 'الحالة: جاهز للإرسال' : 'الحالة: غير مفعّل بعد');
+
+      document.getElementById('gdrive-webhook-url').value = cfg.gdriveUrl || '';
+      document.getElementById('gdrive-auto-send').checked = !!cfg.gdriveAutoSend;
+      document.getElementById('gdrive-status-text').textContent = cfg.gdriveLastSentAt
+        ? `✅ آخر رفع إلى Drive: ${new Date(cfg.gdriveLastSentAt).toLocaleString('ar-EG')}`
+        : (cfg.gdriveUrl ? 'الحالة: جاهز للرفع' : 'الحالة: غير مفعّل بعد');
+    }
+
+    function scheduleTelegramChangeSync() {
+      const cfg = loadCloudConfig();
+      if (!cfg.tgOnChange || !cfg.tgToken || !cfg.tgChatId) return;
+      if (tgDebounceTimer) clearTimeout(tgDebounceTimer);
+      tgDebounceTimer = setTimeout(() => {
+        sendBackupToTelegram(true);
+      }, 30000);
     }
 
     function renderAutoBackupSection() {
@@ -1885,6 +2186,7 @@
           createAutoBackupSnapshot(false);
         }
       }
+      scheduleTelegramChangeSync();
     }
 
     function valToText(val) {
@@ -1912,7 +2214,19 @@
       el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold fade-in ${colors[type] || colors.info}`;
       el.textContent = message;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    let saveBannerTimer = null;
+    function showSaveBanner(title = 'تم الحفظ بنجاح', detail = '') {
+      const el = document.getElementById('save-success-banner');
+      if (!el) return;
+      document.getElementById('save-success-title').textContent = title;
+      document.getElementById('save-success-detail').textContent = detail;
+      el.classList.remove('hidden');
+      el.onclick = () => el.classList.add('hidden');
+      if (saveBannerTimer) clearTimeout(saveBannerTimer);
+      saveBannerTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function openConfirmModal(title, message, onConfirm) {
@@ -2092,20 +2406,79 @@
       updatePreview();
     }
 
+    function ensureDropdownOptionSaved(key, rawValue) {
+      const val = String(rawValue || '').trim();
+      if (!val) return '';
+      if (!Array.isArray(state.dropdowns[key])) state.dropdowns[key] = [];
+      const existing = state.dropdowns[key].find(x => x.trim().toLowerCase() === val.toLowerCase());
+      if (existing) return existing;
+      state.dropdowns[key].push(val);
+      // Sync all matching <select> elements in the DOM without losing current selections
+      document.querySelectorAll(`select[data-dd-key="${key}"], select[data-edit-dd="${key}"]`).forEach(sel => {
+        const hasOpt = Array.from(sel.options).some(o => o.value === val);
+        if (!hasOpt) {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = val;
+          sel.appendChild(opt);
+        }
+      });
+      if (typeof renderDropdownSettings === 'function') renderDropdownSettings();
+      return val;
+    }
+
+    function buildDropdownFieldWithManual(meta) {
+      const wrap = document.createElement('div');
+      wrap.className = 'space-y-1.5';
+      const options = state.dropdowns[meta.key] || [];
+      const optsHtml = options.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
+      wrap.innerHTML = `
+        <label class="block text-xs font-bold text-slate-700">${meta.label} <span class="text-[11px] font-normal text-slate-400">(اختياري)</span></label>
+        <select data-dd-key="${meta.key}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <option value="">-- اختر ${meta.label} --</option>
+          ${optsHtml}
+        </select>
+        <div class="flex gap-1.5">
+          <input type="text" data-dd-manual-key="${meta.key}" placeholder="إدخال يدوي لـ ${meta.label} (يُضاف تلقائيًا للقائمة)" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <button type="button" data-dd-add-key="${meta.key}" class="px-2.5 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold shrink-0">➕</button>
+        </div>
+      `;
+
+      const sel = wrap.querySelector(`select[data-dd-key="${meta.key}"]`);
+      const manualInput = wrap.querySelector(`input[data-dd-manual-key="${meta.key}"]`);
+      const addBtn = wrap.querySelector(`button[data-dd-add-key="${meta.key}"]`);
+
+      const commitManual = () => {
+        const val = manualInput.value.trim();
+        if (!val) return;
+        const savedVal = ensureDropdownOptionSaved(meta.key, val);
+        sel.value = savedVal;
+        manualInput.value = '';
+        saveState();
+        showToast(`✅ تمت إضافة "${savedVal}" وحفظها في قائمة ${meta.label}`);
+      };
+
+      addBtn.addEventListener('click', commitManual);
+      manualInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitManual();
+        }
+      });
+
+      return wrap;
+    }
+
     function renderDropdownFields(prefix) {
       const container = document.getElementById(`${prefix}-dropdown-fields`);
+      if (!container) return;
+      const prevVals = {};
+      container.querySelectorAll('select[data-dd-key]').forEach(s => { prevVals[s.dataset.ddKey] = s.value; });
       container.innerHTML = '';
       FIELD_META.forEach(meta => {
-        const wrap = document.createElement('div');
-        const options = state.dropdowns[meta.key] || [];
-        const optsHtml = options.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
-        wrap.innerHTML = `
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">${meta.label} <span class="text-[11px] font-normal text-slate-400">(اختياري)</span></label>
-          <select data-dd-key="${meta.key}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="">-- اختر ${meta.label} --</option>
-            ${optsHtml}
-          </select>
-        `;
+        const wrap = buildDropdownFieldWithManual(meta);
+        const sel = wrap.querySelector('select[data-dd-key]');
+        if (prevVals[meta.key]) sel.value = prevVals[meta.key];
         container.appendChild(wrap);
       });
     }
@@ -2113,10 +2486,21 @@
     function readDropdownValues(prefix) {
       const result = {};
       const container = document.getElementById(`${prefix}-dropdown-fields`);
+      let addedAny = false;
       FIELD_META.forEach(meta => {
-        const sel = container.querySelector(`[data-dd-key="${meta.key}"]`);
-        result[meta.key] = sel ? sel.value : '';
+        const manualInput = container.querySelector(`input[data-dd-manual-key="${meta.key}"]`);
+        const sel = container.querySelector(`select[data-dd-key="${meta.key}"]`);
+        const manualVal = manualInput ? manualInput.value.trim() : '';
+        if (manualVal) {
+          const savedVal = ensureDropdownOptionSaved(meta.key, manualVal);
+          result[meta.key] = savedVal;
+          manualInput.value = '';
+          addedAny = true;
+        } else {
+          result[meta.key] = sel ? sel.value : '';
+        }
       });
+      if (addedAny) saveState();
       return result;
     }
 
@@ -2293,6 +2677,71 @@
       });
     }
 
+    let pendingDupMerge = null;
+
+    function findDuplicateBarcodeExpiry(type, barcode, expiryDate) {
+      const rawCode = String(barcode || '').trim();
+      const normCode = normalizeBarcodeKey(rawCode);
+      if (!rawCode || !expiryDate) return null;
+      return (state[type] || []).find(existing => {
+        if (!existing || existing.expiryDate !== expiryDate) return false;
+        const exRaw = String(existing.barcode || '').trim();
+        return exRaw === rawCode || (normCode && normalizeBarcodeKey(exRaw) === normCode);
+      }) || null;
+    }
+
+    function openDupMergeModal(existing, newItem, type, onFinalize) {
+      pendingDupMerge = { existing, newItem, type, onFinalize };
+      const label = type === 'actual' ? 'الرصيد الفعلي' : 'رصيد السيستم';
+      const exQty = Number(existing.qty) || 0;
+      const newQty = Number(newItem.qty) || 0;
+      const total = exQty + newQty;
+      const nameTxt = existing.name || newItem.name || newItem.barcode;
+      const body = document.getElementById('dup-merge-body');
+      body.innerHTML = `
+        <div class="font-extrabold text-slate-900">${escapeHtml(nameTxt)}</div>
+        <div class="text-xs font-mono text-slate-600">الباركود: ${escapeHtml(newItem.barcode)} | الانتهاء: ${escapeHtml(newItem.expiryDate)}</div>
+        <div class="pt-1.5 text-sm">
+          هذا الصنف مسجل مسبقًا في <strong>${label}</strong> بكمية: <strong class="text-teal-800">${exQty}</strong>.<br/>
+          هل تريد جمع الكمية الجديدة (<strong class="text-amber-700">${newQty}</strong>) ليصبح الإجمالي: <strong class="text-emerald-700 text-base">${total}</strong>؟
+        </div>
+      `;
+      document.getElementById('dup-merge-modal').classList.remove('hidden');
+    }
+
+    function closeDupMergeModal() {
+      document.getElementById('dup-merge-modal').classList.add('hidden');
+      pendingDupMerge = null;
+    }
+
+    function saveItemWithDuplicateCheck(type, item, onSaved, onMerged) {
+      const existing = findDuplicateBarcodeExpiry(type, item.barcode, item.expiryDate);
+      if (!existing) {
+        onSaved();
+        return;
+      }
+      openDupMergeModal(existing, item, type, (action) => {
+        if (action === 'merge') {
+          existing.qty = (Number(existing.qty) || 0) + (Number(item.qty) || 0);
+          existing.createdAt = Date.now();
+          if (!existing.name && item.name) existing.name = item.name;
+          if (!existing.batch && item.batch) existing.batch = item.batch;
+          if (!existing.serial && item.serial) existing.serial = item.serial;
+          FIELD_META.forEach(m => {
+            if (!existing[m.key] && item[m.key]) existing[m.key] = item[m.key];
+          });
+          saveState();
+          refreshAll();
+          if (typeof onMerged === 'function') onMerged(existing);
+          showSaveBanner('تم الحفظ وجمع الكمية بنجاح', `${existing.name || existing.barcode} — الإجمالي: ${existing.qty}`);
+          showToast(`✅ تم الحفظ وجمع الكمية — الإجمالي الآن: ${existing.qty}`);
+          notifyIfRecalledItem(existing, type);
+        } else if (action === 'separate') {
+          onSaved();
+        }
+      });
+    }
+
     function handleFormSubmit(type) {
       const form = document.getElementById(`${type}-form`);
       form.addEventListener('submit', (e) => {
@@ -2324,14 +2773,28 @@
           ...extra
         };
 
-        state[type].unshift(item);
-        saveState();
-        form.reset();
-        clearDropdownValues(type);
-        initMonthYearSelectors(type);
-        refreshAll();
-        showToast(type === 'actual' ? 'تمت إضافة الصنف إلى الرصيد الفعلي' : 'تمت إضافة الصنف إلى رصيد السيستم');
-        notifyIfRecalledItem(item, type);
+        const resetManualForm = () => {
+          form.reset();
+          clearDropdownValues(type);
+          initMonthYearSelectors(type);
+        };
+        saveItemWithDuplicateCheck(
+          type,
+          item,
+          () => {
+            state[type].unshift(item);
+            saveState();
+            resetManualForm();
+            refreshAll();
+            const srcLbl = type === 'actual' ? 'الرصيد الفعلي' : 'رصيد السيستم';
+            showSaveBanner('تم الحفظ بنجاح', `${item.name || item.barcode} (كمية: ${item.qty}) — ${srcLbl}`);
+            showToast(`✅ تم الحفظ بنجاح في ${srcLbl}`);
+            notifyIfRecalledItem(item, type);
+          },
+          () => {
+            resetManualForm();
+          }
+        );
       });
 
       document.getElementById(`${type}-form-reset`).addEventListener('click', () => {
@@ -3446,18 +3909,13 @@
     function renderRasdDropdownFields(prefix) {
       const container = document.getElementById(`${prefix}-rasd-dropdown-fields`);
       if (!container) return;
+      const prevVals = {};
+      container.querySelectorAll('select[data-dd-key]').forEach(s => { prevVals[s.dataset.ddKey] = s.value; });
       container.innerHTML = '';
       FIELD_META.forEach(meta => {
-        const wrap = document.createElement('div');
-        const options = state.dropdowns[meta.key] || [];
-        const optsHtml = options.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
-        wrap.innerHTML = `
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">${meta.label} <span class="text-[11px] font-normal text-slate-400">(اختياري)</span></label>
-          <select data-dd-key="${meta.key}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="">-- اختر ${meta.label} --</option>
-            ${optsHtml}
-          </select>
-        `;
+        const wrap = buildDropdownFieldWithManual(meta);
+        const sel = wrap.querySelector('select[data-dd-key]');
+        if (prevVals[meta.key]) sel.value = prevVals[meta.key];
         container.appendChild(wrap);
       });
     }
@@ -3574,8 +4032,17 @@
 
         const [y, m] = expiryDate.split('-').map(Number);
         const extra = {};
-        document.querySelectorAll(`#${type}-rasd-dropdown-fields [data-dd-key]`).forEach(sel => {
-          extra[sel.dataset.ddKey] = sel.value;
+        const rasdDdBox = document.getElementById(`${type}-rasd-dropdown-fields`);
+        FIELD_META.forEach(meta => {
+          const mIn = rasdDdBox.querySelector(`input[data-dd-manual-key="${meta.key}"]`);
+          const sel = rasdDdBox.querySelector(`select[data-dd-key="${meta.key}"]`);
+          const mVal = mIn ? mIn.value.trim() : '';
+          if (mVal) {
+            extra[meta.key] = ensureDropdownOptionSaved(meta.key, mVal);
+            mIn.value = '';
+          } else {
+            extra[meta.key] = sel ? sel.value : '';
+          }
         });
 
         const item = {
@@ -3593,19 +4060,33 @@
           ...extra
         };
 
-        state[type].unshift(item);
-        rasdRecent[type] = [item, ...rasdRecent[type]].slice(0, 5);
-        saveState();
-        form.reset();
-        document.getElementById(`${type}-rasd-qty`).value = '1';
-        document.getElementById(`${type}-rasd-status`).textContent = 'بانتظار مسح أو لصق باركود رصد...';
-        document.getElementById(`${type}-rasd-status`).className = 'text-xs font-semibold text-slate-600';
-        document.getElementById(`${type}-rasd-dup-alert`).classList.add('hidden');
-        renderRasdRecent(type);
-        refreshAll();
-        showToast(`تم حفظ عبوة رصد في ${type === 'actual' ? 'الرصيد الفعلي' : 'رصيد السيستم'}`);
-        notifyIfRecalledItem(item, type);
-        rawEl.focus();
+        const resetRasdForm = (recentItem) => {
+          if (recentItem) rasdRecent[type] = [recentItem, ...rasdRecent[type]].slice(0, 5);
+          form.reset();
+          document.getElementById(`${type}-rasd-qty`).value = '1';
+          document.getElementById(`${type}-rasd-status`).textContent = 'بانتظار مسح أو لصق باركود رصد...';
+          document.getElementById(`${type}-rasd-status`).className = 'text-xs font-semibold text-slate-600';
+          document.getElementById(`${type}-rasd-dup-alert`).classList.add('hidden');
+          renderRasdRecent(type);
+          rawEl.focus();
+        };
+        saveItemWithDuplicateCheck(
+          type,
+          item,
+          () => {
+            state[type].unshift(item);
+            saveState();
+            resetRasdForm(item);
+            refreshAll();
+            const srcLbl = type === 'actual' ? 'الرصيد الفعلي' : 'رصيد السيستم';
+            showSaveBanner('تم الحفظ بنجاح', `${item.name || item.barcode} (كمية: ${item.qty}) — ${srcLbl}`);
+            showToast(`✅ تم الحفظ بنجاح في ${srcLbl}`);
+            notifyIfRecalledItem(item, type);
+          },
+          (mergedItem) => {
+            resetRasdForm(mergedItem);
+          }
+        );
       });
 
       resetBtn.addEventListener('click', () => {
@@ -4694,6 +5175,7 @@
       renderRasdDropdownFields('system');
       renderDropdownSettings();
       renderAutoBackupSection();
+      renderCloudBackupSection();
       renderDictionaryTab();
       renderRecallWatchlist();
       updateRecallBadges();
@@ -4898,7 +5380,8 @@
         saveState();
         document.getElementById('edit-modal').classList.add('hidden');
         refreshAll();
-        showToast('تم تحديث بيانات الصنف بنجاح');
+        showSaveBanner('تم حفظ التعديلات بنجاح', `${updated.name || updated.barcode} (كمية: ${updated.qty})`);
+        showToast('✅ تم حفظ التعديلات بنجاح');
       });
 
       // Scanner
@@ -4984,6 +5467,45 @@
         const cfg = loadAutoBackupConfig();
         createAutoBackupSnapshot(cfg.autoDownload);
         showToast('تم أخذ نسخة احتياطية تلقائية بنجاح');
+      });
+
+      // Cloud Backup & Mobile Share listeners
+      document.getElementById('cloud-share-backup-btn').addEventListener('click', shareBackupViaMobile);
+
+      document.getElementById('tg-save-btn').addEventListener('click', () => {
+        const cfg = loadCloudConfig();
+        cfg.tgToken = document.getElementById('tg-bot-token').value.trim();
+        cfg.tgChatId = document.getElementById('tg-chat-id').value.trim();
+        cfg.tgAutoSend = document.getElementById('tg-auto-send').checked;
+        cfg.tgOnChange = document.getElementById('tg-on-change').checked;
+        saveCloudConfig(cfg);
+        renderCloudBackupSection();
+        showToast('تم حفظ إعدادات تيليجرام محليًا على جهازك');
+      });
+      document.getElementById('tg-send-now-btn').addEventListener('click', () => {
+        const cfg = loadCloudConfig();
+        cfg.tgToken = document.getElementById('tg-bot-token').value.trim();
+        cfg.tgChatId = document.getElementById('tg-chat-id').value.trim();
+        saveCloudConfig(cfg);
+        sendBackupToTelegram(false);
+      });
+
+      document.getElementById('gdrive-save-btn').addEventListener('click', () => {
+        const cfg = loadCloudConfig();
+        cfg.gdriveUrl = document.getElementById('gdrive-webhook-url').value.trim();
+        cfg.gdriveAutoSend = document.getElementById('gdrive-auto-send').checked;
+        saveCloudConfig(cfg);
+        renderCloudBackupSection();
+        showToast('تم حفظ رابط Google Drive محليًا على جهازك');
+      });
+      document.getElementById('gdrive-send-now-btn').addEventListener('click', () => {
+        const cfg = loadCloudConfig();
+        cfg.gdriveUrl = document.getElementById('gdrive-webhook-url').value.trim();
+        saveCloudConfig(cfg);
+        sendBackupToGoogleDrive(false);
+      });
+      document.getElementById('gdrive-copy-script-btn').addEventListener('click', () => {
+        copyTextSafe(getGoogleAppsScriptTemplate(), 'تم نسخ كود Google Apps Script — الصقه في script.google.com');
       });
 
 
@@ -5095,6 +5617,22 @@
           renderDictionaryTab();
           showToast('تم مسح القاموس بنجاح');
         });
+      });
+
+      // Duplicate Barcode + Expiry Merge Modal listeners
+      document.getElementById('dup-merge-close-btn').addEventListener('click', closeDupMergeModal);
+      document.getElementById('dup-merge-cancel-btn').addEventListener('click', closeDupMergeModal);
+      document.getElementById('dup-merge-confirm-btn').addEventListener('click', () => {
+        if (!pendingDupMerge) return;
+        const cb = pendingDupMerge.onFinalize;
+        closeDupMergeModal();
+        if (cb) cb('merge');
+      });
+      document.getElementById('dup-merge-separate-btn').addEventListener('click', () => {
+        if (!pendingDupMerge) return;
+        const cb = pendingDupMerge.onFinalize;
+        closeDupMergeModal();
+        if (cb) cb('separate');
       });
 
       // OCR Modal listeners
