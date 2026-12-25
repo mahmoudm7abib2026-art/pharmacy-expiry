@@ -393,6 +393,10 @@
         <button type="button" data-main-tab="system" class="main-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition flex items-center gap-1.5 shrink-0">
           <span>💻</span> رصيد السيستم
         </button>
+        <button type="button" data-main-tab="sales" class="main-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition flex items-center gap-1.5 shrink-0">
+          <span>🛒</span> المبيعات
+          <span id="nav-sales-badge" class="hidden px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
+        </button>
         <button type="button" data-main-tab="expiry" class="main-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition flex items-center gap-1.5 shrink-0">
           <span>⏳</span> الصلاحية
           <span id="nav-expiry-badge" class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-bold">0</span>
@@ -426,6 +430,11 @@
     <button type="button" data-main-tab="system" class="mobile-tab-btn min-w-[70px] flex-1 py-2 px-1 flex flex-col items-center gap-0.5 text-slate-500 font-semibold shrink-0">
       <span class="text-base">💻</span>
       <span class="text-[10px]">السيستم</span>
+    </button>
+    <button type="button" data-main-tab="sales" class="mobile-tab-btn min-w-[70px] flex-1 py-2 px-1 flex flex-col items-center gap-0.5 text-slate-500 font-semibold relative shrink-0">
+      <span class="text-base">🛒</span>
+      <span class="text-[10px]">المبيعات</span>
+      <span id="mobile-sales-badge" class="hidden absolute top-1 right-2 px-1.5 text-[9px] rounded-full bg-amber-600 text-white font-bold">0</span>
     </button>
     <button type="button" data-main-tab="expiry" class="mobile-tab-btn min-w-[70px] flex-1 py-2 px-1 flex flex-col items-center gap-0.5 text-slate-500 font-semibold relative shrink-0">
       <span class="text-base">⏳</span>
@@ -947,6 +956,192 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: SALES ==================== -->
+    <section id="tab-sales" class="main-tab-panel hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-slate-800 flex items-center gap-2 text-base md:text-lg">
+              <span>🛒</span> المبيعات اليومية أثناء الجرد
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              سجّل المبيعات اليومية أو ارفع ملف التقرير اليومي ليتم خصمها تلقائيًا من <strong>رصيد السيستم (بداية الجرد)</strong> في تبويب المطابقة.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-sub-target="sales" data-sub="new" class="sales-sub-btn subpill-active px-3.5 py-2 rounded-xl border border-slate-300 text-xs md:text-sm font-bold transition">➕ إدخال بيع جديد</button>
+            <button type="button" data-sub-target="sales" data-sub="upload" class="sales-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">📤 تحميل ملف المبيعات</button>
+            <button type="button" data-sub-target="sales" data-sub="log" class="sales-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">📋 سجل المبيعات</button>
+            <button type="button" data-sub-target="sales" data-sub="export" class="sales-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">📥 تصدير</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sales KPI strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border border-amber-200">
+          <div class="text-xs text-amber-700 font-semibold">عدد حركات البيع المسجلة</div>
+          <div id="sales-kpi-count" class="text-xl font-extrabold text-amber-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-teal-200">
+          <div class="text-xs text-teal-700 font-semibold">إجمالي القطع المباعة</div>
+          <div id="sales-kpi-qty" class="text-xl font-extrabold text-teal-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-sky-200">
+          <div class="text-xs text-sky-700 font-semibold">عدد الأصناف المباعة</div>
+          <div id="sales-kpi-skus" class="text-xl font-extrabold text-sky-700 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Sub: New Sale -->
+      <div id="sales-sub-new" class="sales-sub-panel bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-sm md:text-base font-extrabold text-slate-800">➕ تسجيل حركة بيع يومية</h3>
+        <form id="form-sales" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الباركود / GTIN <span class="text-rose-500">*</span></label>
+              <div class="flex gap-1.5">
+                <input id="sales-barcode" type="text" required placeholder="امسح أو اكتب الباركود" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono" />
+                <button type="button" data-scan-target="sales-barcode" title="مسح بالكاميرا" class="scan-btn px-2.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shrink-0">📷</button>
+                <button type="button" data-ocr-target="sales-new" title="قراءة نص العلبة (OCR)" class="ocr-open-btn px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0">OCR</button>
+              </div>
+              <p id="sales-dict-hint" class="text-[11px] mt-1 text-emerald-700 font-semibold hidden"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">اسم الصنف</label>
+              <input id="sales-name" type="text" placeholder="يُجلب تلقائيًا إن وُجد" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الكمية المباعة <span class="text-rose-500">*</span></label>
+              <input id="sales-qty" type="number" min="1" step="1" required value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ البيع <span class="text-rose-500">*</span></label>
+              <input id="sales-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+
+          <div id="sales-balance-preview" class="hidden rounded-xl p-3 bg-amber-50 border border-amber-200 text-xs text-amber-900 flex flex-wrap items-center gap-3"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة / رقم الفاتورة (اختياري)</label>
+              <input id="sales-note" type="text" placeholder="مثال: فاتورة رقم 1042 أو شفت مسائي" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="flex flex-wrap gap-2 justify-end">
+              <button type="reset" id="sales-reset-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">مسح الحقول</button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">💾 حفظ البيع</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sub: Upload Daily Sales File -->
+      <div id="sales-sub-upload" class="sales-sub-panel hidden bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm md:text-base font-extrabold text-slate-800">📤 تحميل ملف بالمبيعات اليومية (Excel / CSV)</h3>
+            <p class="text-xs text-slate-500 mt-1">يتعرف البرنامج تلقائيًا على أعمدة: الباركود/GTIN، اسم الصنف، الكمية، تاريخ البيع، وملاحظة.</p>
+          </div>
+          <button type="button" id="sales-template-btn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0 transition">📄 تحميل قالب Excel للمبيعات</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-center">
+          <label class="flex flex-col items-center justify-center p-5 border-2 border-dashed border-amber-300 bg-amber-50/50 rounded-2xl cursor-pointer hover:bg-amber-50 transition">
+            <span class="text-2xl mb-1">📂</span>
+            <span class="text-xs font-bold text-slate-700">اضغط لاختيار ملف المبيعات (.xlsx / .xls / .csv)</span>
+            <input id="sales-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          </label>
+          <div class="space-y-2 text-xs">
+            <div class="font-bold text-slate-700">طريقة استيراد الملف:</div>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="sales-import-mode" value="merge" checked class="accent-teal-600" />
+              <span>➕ <strong>إضافة / دمج</strong> مع المبيعات الحالية (يجمع الكمية عند تطابق الباركود والتاريخ)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="sales-import-mode" value="replace-today" class="accent-amber-600" />
+              <span>🔄 <strong>استبدال مبيعات نفس التواريخ</strong> الموجودة في الملف فقط</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="sales-import-mode" value="replace-all" class="accent-rose-600" />
+              <span>🧹 <strong>استبدال كل</strong> سجل المبيعات الحالي بالكامل</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="sales-upload-preview" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="sales-upload-summary" class="text-xs font-bold text-emerald-700"></div>
+            <div class="flex gap-2">
+              <button type="button" id="sales-upload-cancel-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+              <button type="button" id="sales-upload-confirm-btn" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">✅ تأكيد استيراد المبيعات</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-64 border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-right border-collapse">
+              <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="p-2 font-bold">الباركود</th>
+                  <th class="p-2 font-bold">اسم الصنف</th>
+                  <th class="p-2 font-bold">الكمية</th>
+                  <th class="p-2 font-bold">تاريخ البيع</th>
+                  <th class="p-2 font-bold">ملاحظة</th>
+                </tr>
+              </thead>
+              <tbody id="sales-upload-preview-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub: Sales Log -->
+      <div id="sales-sub-log" class="sales-sub-panel hidden bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <h3 class="text-sm md:text-base font-extrabold text-slate-800">📋 سجل المبيعات اليومية المسجلة</h3>
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="sales-search-input" type="text" placeholder="بحث بالباركود أو اسم الصنف..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input id="sales-filter-date" type="date" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white" />
+            <button type="button" id="sales-filter-reset" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">الكل</button>
+            <button type="button" id="sales-clear-all-btn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">🗑️ تصفير مبيعات الجرد</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
+                <th class="p-2.5 font-bold">تاريخ البيع</th>
+                <th class="p-2.5 font-bold">الباركود</th>
+                <th class="p-2.5 font-bold">اسم الصنف</th>
+                <th class="p-2.5 font-bold">الكمية المباعة</th>
+                <th class="p-2.5 font-bold">ملاحظة</th>
+                <th class="p-2.5 font-bold text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="sales-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub: Export Sales -->
+      <div id="sales-sub-export" class="sales-sub-panel hidden bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-sm md:text-base font-extrabold text-slate-800">📥 تصدير سجل المبيعات اليومية</h3>
+        <p class="text-xs text-slate-500">اختر صيغة الملف ثم اختر الحفظ على الهاتف أو الإرسال المباشر عبر تيليجرام.</p>
+        <div class="inline-flex flex-wrap items-center gap-2">
+          <select id="exp-fmt-sales" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="xlsx">📊 Excel (.xlsx)</option>
+            <option value="csv">📄 CSV (.csv)</option>
+            <option value="pdf">📕 PDF</option>
+          </select>
+          <select id="exp-dst-sales" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="device">📱 تخزين على الهاتف</option>
+            <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+          </select>
+          <button type="button" data-unified-export="sales" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 3: الصلاحية ==================== -->
     <section id="tab-expiry" class="main-tab-panel hidden space-y-5 fade-in">
       <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
@@ -1042,7 +1237,7 @@
       <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <h2 class="text-base md:text-lg font-extrabold text-slate-800">⚖️ مطابقة الرصيد الفعلي مع رصيد السيستم</h2>
-          <p class="text-xs text-slate-500 mt-1">مقارنة تلقائية حسب الباركود لاكتشاف العجز، الزيادة، والأصناف غير المسجلة في السيستم.</p>
+          <p class="text-xs text-slate-500 mt-1">مقارنة تلقائية حسب الباركود: <strong>صافي السيستم = رصيد السيستم (أول الجرد) − المبيعات اليومية</strong>، والفرق = <strong>الفعلي − صافي السيستم</strong>.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <select id="reconcile-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
@@ -1090,6 +1285,8 @@
               <th class="p-3 font-bold">اسم الصنف</th>
               <th class="p-3 font-bold">الرصيد الفعلي</th>
               <th class="p-3 font-bold">رصيد السيستم</th>
+              <th class="p-3 font-bold">المبيعات</th>
+              <th class="p-3 font-bold">صافي السيستم</th>
               <th class="p-3 font-bold">الفرق</th>
               <th class="p-3 font-bold">الحالة</th>
             </tr>
@@ -1894,7 +2091,8 @@
         ],
         archive: [],
         dictionary: [],
-        recalls: []
+        recalls: [],
+        sales: []
       };
     }
 
@@ -1902,6 +2100,8 @@
     let pendingUploadActual = [];
     let pendingUploadSystem = [];
     let pendingUploadDict = [];
+    let pendingUploadSales = [];
+    let editingSaleId = null;
     let lastRecallMatches = [];
     let lastRecallQueries = [];
     let activeOcrTarget = null;
@@ -1922,6 +2122,7 @@
             if (!Array.isArray(parsed.archive)) parsed.archive = [];
             if (!Array.isArray(parsed.dictionary)) parsed.dictionary = [];
             if (!Array.isArray(parsed.recalls)) parsed.recalls = [];
+            if (!Array.isArray(parsed.sales)) parsed.sales = [];
             return parsed;
           }
         }
@@ -2680,6 +2881,7 @@
       });
 
       if (tabName === 'expiry') renderExpiryTab();
+      if (tabName === 'sales') renderSalesTab();
       if (tabName === 'reconcile') renderReconcileTab();
       if (tabName === 'dashboard') renderDashboardTab();
       if (tabName === 'records') renderRecordsTab();
@@ -3211,25 +3413,30 @@
     // ==================== RECONCILIATION TAB ====================
     function buildReconciliationRows() {
       const map = new Map();
-      state.actual.forEach(a => {
-        const key = a.barcode;
-        if (!map.has(key)) map.set(key, { barcode: key, name: a.name || '', actualQty: 0, systemQty: 0 });
+      const getOrCreate = (rawCode, name) => {
+        const code = String(rawCode || '').trim();
+        const key = normalizeBarcodeKey(code) || code;
+        if (!map.has(key)) map.set(key, { barcode: code, name: name || '', actualQty: 0, systemQty: 0, salesQty: 0 });
         const rec = map.get(key);
-        rec.actualQty += Number(a.qty) || 0;
-        if (!rec.name && a.name) rec.name = a.name;
+        if (!rec.name && name) rec.name = name;
+        if (!rec.barcode && code) rec.barcode = code;
+        return rec;
+      };
+      (state.actual || []).forEach(a => {
+        getOrCreate(a.barcode, a.name).actualQty += Number(a.qty) || 0;
       });
-      state.system.forEach(s => {
-        const key = s.barcode;
-        if (!map.has(key)) map.set(key, { barcode: key, name: s.name || '', actualQty: 0, systemQty: 0 });
-        const rec = map.get(key);
-        rec.systemQty += Number(s.qty) || 0;
-        if (!rec.name && s.name) rec.name = s.name;
+      (state.system || []).forEach(s => {
+        getOrCreate(s.barcode, s.name).systemQty += Number(s.qty) || 0;
+      });
+      (state.sales || []).forEach(sl => {
+        getOrCreate(sl.barcode, sl.name).salesQty += Number(sl.qty) || 0;
       });
 
       return Array.from(map.values()).map(r => {
-        const diff = r.actualQty - r.systemQty;
+        const netSystemQty = r.systemQty - r.salesQty;
+        const diff = r.actualQty - netSystemQty;
         const status = diff === 0 ? 'match' : (diff < 0 ? 'shortage' : 'surplus');
-        return { ...r, diff, status };
+        return { ...r, netSystemQty, diff, status };
       });
     }
 
@@ -3256,7 +3463,7 @@
 
       const tbody = document.getElementById('reconcile-table-body');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد بيانات للمطابقة</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">لا توجد بيانات للمطابقة</td></tr>`;
         return;
       }
 
@@ -3272,7 +3479,9 @@
             <td class="p-3 font-mono text-xs font-bold">${escapeHtml(r.barcode)}</td>
             <td class="p-3 font-semibold">${escapeHtml(r.name || 'بدون اسم')}</td>
             <td class="p-3 font-bold text-teal-700">${r.actualQty}</td>
-            <td class="p-3 font-bold text-sky-700">${r.systemQty}</td>
+            <td class="p-3 font-semibold text-slate-600">${r.systemQty}</td>
+            <td class="p-3 font-bold ${r.salesQty > 0 ? 'text-amber-700' : 'text-slate-400'}">${r.salesQty > 0 ? '-' + r.salesQty : '0'}</td>
+            <td class="p-3 font-bold text-sky-700">${r.netSystemQty}</td>
             <td class="p-3 font-extrabold ${r.diff < 0 ? 'text-rose-600' : (r.diff > 0 ? 'text-sky-600' : 'text-emerald-600')}">${diffText}</td>
             <td class="p-3">${badge}</td>
           </tr>
@@ -3290,11 +3499,15 @@
         const st = getExpiryStatus(days);
         return { 'الحالة': st.label, 'الباركود': item.barcode, 'اسم الصنف': item.name || '', 'الكمية': item.qty, 'تاريخ الانتهاء': item.expiryDate, 'الأيام المتبقية': days, 'المكان': valToText(item.locations) };
       });
+      const salesRows = (state.sales || []).map(sl => ({
+        'تاريخ البيع': sl.saleDate || '', 'الباركود': sl.barcode, 'اسم الصنف': sl.name || '', 'الكمية المباعة': sl.qty, 'ملاحظة': sl.note || ''
+      }));
       const recRows = buildReconciliationRows().map(r => ({
-        'الباركود': r.barcode, 'اسم الصنف': r.name, 'الرصيد الفعلي': r.actualQty, 'رصيد السيستم': r.systemQty, 'الفرق': r.diff
+        'الباركود': r.barcode, 'اسم الصنف': r.name, 'الرصيد الفعلي': r.actualQty, 'رصيد السيستم (أول الجرد)': r.systemQty, 'المبيعات اليومية': r.salesQty, 'صافي السيستم': r.netSystemQty, 'الفرق': r.diff
       }));
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(actualRows.length ? actualRows : [{}]), 'الرصيد الفعلي');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(systemRows.length ? systemRows : [{}]), 'رصيد السيستم');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(salesRows.length ? salesRows : [{}]), 'المبيعات اليومية');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(expiryRows.length ? expiryRows : [{}]), 'الصلاحية');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(recRows.length ? recRows : [{}]), 'المطابقة');
       XLSX.writeFile(wb, 'تقرير_الصيدلية_الشامل_4_شيتات.xlsx');
@@ -4942,6 +5155,13 @@
           }
         }
         showToast('تمت تعبئة الحقول من قراءة النص (OCR)');
+      } else if (t === 'sales-new') {
+        if (gtin) {
+          const sEl = document.getElementById('sales-barcode');
+          sEl.value = gtin;
+          sEl.dispatchEvent(new Event('input'));
+        }
+        showToast('تمت تعبئة باركود البيع من قراءة النص (OCR)');
       } else if (t === 'dict-manual') {
         if (gtin) {
           document.getElementById('dict-barcode').value = gtin;
@@ -5301,7 +5521,52 @@
         <style>body{font-family:Cairo,Arial,sans-serif;padding:20px;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:12px}h1{font-size:18px;margin-bottom:4px}</style>
         </head><body><h1>${escapeHtml(title)}</h1><p style="font-size:12px;color:#475569">التاريخ: ${new Date().toLocaleString('ar-EG')} | عدد السجلات: ${safeRows.length}</p>
         <table><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table>
-        <script>window.onload=function(){window.print();};<\/script>
+        <!-- Modal: Edit Sale Qty -->
+  <div id="sales-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-extrabold text-slate-800 text-sm">✏️ تعديل حركة البيع</h3>
+        <button type="button" id="sales-edit-close" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div id="sales-edit-info" class="font-bold text-slate-700"></div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الكمية المباعة</label>
+          <input id="sales-edit-qty" type="number" min="1" step="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">تاريخ البيع</label>
+          <input id="sales-edit-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">ملاحظة</label>
+          <input id="sales-edit-note" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-100 flex justify-end gap-2">
+        <button type="button" id="sales-edit-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+        <button type="button" id="sales-edit-save" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">💾 حفظ التعديل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Clear Sales -->
+  <div id="sales-clear-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-rose-200 overflow-hidden">
+      <div class="p-4 border-b border-rose-100 bg-rose-50">
+        <h3 class="font-extrabold text-rose-800 text-sm">⚠️ تأكيد تصفير سجل المبيعات</h3>
+      </div>
+      <div class="p-4 text-xs text-slate-700 leading-relaxed">
+        هل أنت متأكد من حذف جميع حركات المبيعات اليومية المسجلة للجرد الحالي؟ يُنصح بأخذ نسخة احتياطية أو تصدير المبيعات قبل التصفير.
+      </div>
+      <div class="p-4 border-t border-slate-100 flex justify-end gap-2">
+        <button type="button" id="sales-clear-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+        <button type="button" id="sales-clear-confirm" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🗑️ نعم، صفّر المبيعات</button>
+      </div>
+    </div>
+  </div>
+
+  <script>window.onload=function(){window.print();};<\/script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -5379,22 +5644,31 @@
           'الكمية': r.qty, 'تاريخ الانتهاء': r.expiryDate, 'الأيام المتبقية': r._days, 'المكان': valToText(r.locations)
         }));
         deliverExport({ title: 'تقرير الصلاحية', fileBase: 'تقرير_الصلاحية', format: fmt, destination: dst, rows });
+      } else if (key === 'sales') {
+        const rows = (state.sales || []).map(sl => ({
+          'تاريخ البيع': sl.saleDate || '', 'الباركود': sl.barcode, 'اسم الصنف': sl.name || '', 'الكمية المباعة': sl.qty, 'ملاحظة': sl.note || ''
+        }));
+        deliverExport({ title: 'سجل المبيعات اليومية', fileBase: `المبيعات_اليومية_${toLocalDateStr()}`, format: fmt, destination: dst, rows });
       } else if (key === 'reconcile') {
         const rows = buildReconciliationRows().map(r => ({
           'الباركود': r.barcode, 'اسم الصنف': r.name, 'الرصيد الفعلي': r.actualQty,
-          'رصيد السيستم': r.systemQty, 'الفرق': r.diff
+          'رصيد السيستم (أول الجرد)': r.systemQty, 'المبيعات اليومية': r.salesQty,
+          'صافي السيستم': r.netSystemQty, 'الفرق': r.diff
         }));
-        deliverExport({ title: 'تقرير المطابقة', fileBase: 'تقرير_المطابقة_والجرد', format: fmt, destination: dst, rows });
+        deliverExport({ title: 'تقرير المطابقة (شامل المبيعات)', fileBase: 'تقرير_المطابقة_والجرد', format: fmt, destination: dst, rows });
       } else if (key === 'dashboard') {
         const actualRows = buildExportRows('actual');
         const systemRows = buildExportRows('system');
+        const salesRows = (state.sales || []).map(sl => ({
+          'تاريخ البيع': sl.saleDate || '', 'الباركود': sl.barcode, 'اسم الصنف': sl.name || '', 'الكمية المباعة': sl.qty, 'ملاحظة': sl.note || ''
+        }));
         const expiryRows = state.actual.map(item => {
           const days = getDaysRemaining(item.expiryDate);
           const st = getExpiryStatus(days);
           return { 'الحالة': st.label, 'الباركود': item.barcode, 'اسم الصنف': item.name || '', 'الكمية': item.qty, 'تاريخ الانتهاء': item.expiryDate, 'الأيام المتبقية': days, 'المكان': valToText(item.locations) };
         });
         const recRows = buildReconciliationRows().map(r => ({
-          'الباركود': r.barcode, 'اسم الصنف': r.name, 'الرصيد الفعلي': r.actualQty, 'رصيد السيستم': r.systemQty, 'الفرق': r.diff
+          'الباركود': r.barcode, 'اسم الصنف': r.name, 'الرصيد الفعلي': r.actualQty, 'رصيد السيستم (أول الجرد)': r.systemQty, 'المبيعات اليومية': r.salesQty, 'صافي السيستم': r.netSystemQty, 'الفرق': r.diff
         }));
         deliverExport({
           title: 'تقرير الصيدلية الشامل',
@@ -5405,6 +5679,7 @@
           sheets: [
             { name: 'الرصيد الفعلي', rows: actualRows },
             { name: 'رصيد السيستم', rows: systemRows },
+            { name: 'المبيعات اليومية', rows: salesRows },
             { name: 'الصلاحية', rows: expiryRows },
             { name: 'المطابقة', rows: recRows }
           ]
@@ -5455,6 +5730,7 @@
       renderStockTable('system');
       updateKPIs();
       renderExpiryTab();
+      renderSalesTab();
       renderReconcileTab();
       renderDashboardTab();
       renderRecordsTab();
@@ -5636,6 +5912,7 @@
               if (!Array.isArray(parsed.archive)) parsed.archive = [];
               if (!Array.isArray(parsed.dictionary)) parsed.dictionary = [];
               if (!Array.isArray(parsed.recalls)) parsed.recalls = [];
+            if (!Array.isArray(parsed.sales)) parsed.sales = [];
               state = parsed;
               saveState();
               refreshAll();
@@ -5942,6 +6219,430 @@
       checkScheduledAutoBackup();
       refreshAll();
     });
+
+    // ==================== SALES TAB (DAILY SALES DURING STOCKTAKE) ====================
+    function lookupSalesItemInfo(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return null;
+      const norm = normalizeBarcodeKey(code);
+      const dictHit = typeof lookupDrugName === 'function' ? lookupDrugName(code) : null;
+      let name = dictHit && dictHit.name ? dictHit.name : '';
+      let systemQty = 0;
+      let salesQty = 0;
+      (state.system || []).forEach(s => {
+        if (s.barcode === code || (norm && normalizeBarcodeKey(s.barcode) === norm)) {
+          systemQty += Number(s.qty) || 0;
+          if (!name && s.name) name = s.name;
+        }
+      });
+      (state.actual || []).forEach(a => {
+        if (a.barcode === code || (norm && normalizeBarcodeKey(a.barcode) === norm)) {
+          if (!name && a.name) name = a.name;
+        }
+      });
+      (state.sales || []).forEach(sl => {
+        if (sl.barcode === code || (norm && normalizeBarcodeKey(sl.barcode) === norm)) {
+          salesQty += Number(sl.qty) || 0;
+          if (!name && sl.name) name = sl.name;
+        }
+      });
+      return { name, systemQty, salesQty, netSystemQty: systemQty - salesQty };
+    }
+
+    function updateSalesBadges() {
+      const totalQty = (state.sales || []).reduce((acc, sl) => acc + (Number(sl.qty) || 0), 0);
+      const navB = document.getElementById('nav-sales-badge');
+      const mobB = document.getElementById('mobile-sales-badge');
+      [navB, mobB].forEach(el => {
+        if (!el) return;
+        el.textContent = totalQty;
+        el.classList.toggle('hidden', totalQty === 0);
+      });
+    }
+
+    function renderSalesTab() {
+      if (!Array.isArray(state.sales)) state.sales = [];
+      const dateInput = document.getElementById('sales-date');
+      if (dateInput && !dateInput.value) dateInput.value = toLocalDateStr();
+
+      updateSalesBadges();
+      const totalCount = state.sales.length;
+      const totalQty = state.sales.reduce((acc, sl) => acc + (Number(sl.qty) || 0), 0);
+      const skuSet = new Set(state.sales.map(sl => normalizeBarcodeKey(sl.barcode) || sl.barcode));
+
+      const kpiC = document.getElementById('sales-kpi-count');
+      const kpiQ = document.getElementById('sales-kpi-qty');
+      const kpiS = document.getElementById('sales-kpi-skus');
+      if (kpiC) kpiC.textContent = totalCount;
+      if (kpiQ) kpiQ.textContent = totalQty;
+      if (kpiS) kpiS.textContent = skuSet.size;
+
+      const tbody = document.getElementById('sales-table-body');
+      if (!tbody) return;
+      const q = (document.getElementById('sales-search-input')?.value || '').trim().toLowerCase();
+      const fd = document.getElementById('sales-filter-date')?.value || '';
+
+      const filtered = state.sales
+        .filter(sl => {
+          if (fd && sl.saleDate !== fd) return false;
+          if (!q) return true;
+          return String(sl.barcode || '').toLowerCase().includes(q)
+            || String(sl.name || '').toLowerCase().includes(q)
+            || String(sl.note || '').toLowerCase().includes(q);
+        })
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد مبيعات يومية مسجلة</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(sl => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 text-xs font-mono text-slate-600">${escapeHtml(sl.saleDate || '')}</td>
+          <td class="p-2.5 font-mono text-xs font-bold">${escapeHtml(sl.barcode || '')}</td>
+          <td class="p-2.5 font-semibold text-slate-800">${escapeHtml(sl.name || 'بدون اسم')}</td>
+          <td class="p-2.5 font-extrabold text-amber-700">${Number(sl.qty) || 0}</td>
+          <td class="p-2.5 text-xs text-slate-500">${escapeHtml(sl.note || '')}</td>
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <button type="button" data-sale-edit="${escapeHtml(sl.id)}" title="تعديل" class="sale-edit-btn px-2 py-1 rounded-lg hover:bg-teal-50 text-teal-700 text-xs font-bold">✏️</button>
+            <button type="button" data-sale-del="${escapeHtml(sl.id)}" title="حذف" class="sale-del-btn px-2 py-1 rounded-lg hover:bg-rose-50 text-rose-600 text-xs font-bold">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function commitSaleRecord(newSale, allowMergePrompt = true) {
+      if (!Array.isArray(state.sales)) state.sales = [];
+      const norm = normalizeBarcodeKey(newSale.barcode) || newSale.barcode;
+      const existing = state.sales.find(s =>
+        (normalizeBarcodeKey(s.barcode) || s.barcode) === norm && (s.saleDate || '') === (newSale.saleDate || '')
+      );
+      if (existing && allowMergePrompt) {
+        existing.qty = (Number(existing.qty) || 0) + (Number(newSale.qty) || 0);
+        if (!existing.name && newSale.name) existing.name = newSale.name;
+        if (newSale.note) existing.note = existing.note ? `${existing.note} | ${newSale.note}` : newSale.note;
+        existing.createdAt = Date.now();
+        saveState();
+        renderSalesTab();
+        renderReconcileTab();
+        if (typeof showSaveSuccess === 'function') showSaveSuccess(`تم جمع الكمية المباعة — الإجمالي: ${existing.qty}`);
+        else showToast(`✅ تم دمج الكمية المباعة — الإجمالي: ${existing.qty}`);
+        return;
+      }
+      state.sales.push(newSale);
+      saveState();
+      renderSalesTab();
+      renderReconcileTab();
+      if (typeof showSaveSuccess === 'function') showSaveSuccess('تم حفظ البيع بنجاح');
+      else showToast('✅ تم حفظ البيع بنجاح');
+    }
+
+    function normalizeSalesDateCell(val) {
+      if (!val) return toLocalDateStr();
+      if (val instanceof Date && !isNaN(val)) {
+        const y = val.getFullYear(), m = String(val.getMonth() + 1).padStart(2, '0'), d = String(val.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      if (typeof val === 'number' && val > 20000 && val < 90000 && typeof XLSX !== 'undefined' && XLSX.SSF) {
+        const p = XLSX.SSF.parse_date_code(val);
+        if (p && p.y && p.m && p.d) {
+          return `${p.y}-${String(p.m).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
+        }
+      }
+      const s = String(val).trim();
+      const iso = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+      const dmy = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (dmy) return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      return toLocalDateStr();
+    }
+
+    function parseSalesUploadRows(rawRows) {
+      const pick = (row, keys) => {
+        const rKeys = Object.keys(row || {});
+        for (const k of keys) {
+          const hit = rKeys.find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+          if (hit !== undefined && row[hit] !== undefined && String(row[hit]).trim() !== '') return row[hit];
+        }
+        for (const k of keys) {
+          const hit = rKeys.find(rk => rk.trim().toLowerCase().includes(k.toLowerCase()));
+          if (hit !== undefined && row[hit] !== undefined && String(row[hit]).trim() !== '') return row[hit];
+        }
+        return '';
+      };
+
+      const out = [];
+      (rawRows || []).forEach(r => {
+        const barcode = String(pick(r, ['الباركود', 'باركود', 'barcode', 'gtin', 'كود', 'code', 'ean'])).trim();
+        const qtyRaw = pick(r, ['الكمية المباعة', 'الكمية', 'كمية', 'qty', 'quantity', 'sold', 'عدد']);
+        const qty = parseFloat(String(qtyRaw || '1').replace(/[^0-9.-]/g, ''));
+        if (!barcode || isNaN(qty) || qty <= 0) return;
+        let name = String(pick(r, ['اسم الصنف', 'الصنف', 'اسم الدواء', 'الدواء', 'name', 'item', 'product', 'description'])).trim();
+        if (!name) {
+          const info = lookupSalesItemInfo(barcode);
+          if (info && info.name) name = info.name;
+        }
+        const saleDate = normalizeSalesDateCell(pick(r, ['تاريخ البيع', 'التاريخ', 'تاريخ', 'date', 'sale date']));
+        const note = String(pick(r, ['ملاحظة', 'ملاحظات', 'فاتورة', 'رقم الفاتورة', 'note', 'notes', 'invoice'])).trim();
+        out.push({ barcode, name, qty: Math.round(qty * 100) / 100, saleDate, note });
+      });
+      return out;
+    }
+
+    function initSalesBindings() {
+      const dateInput = document.getElementById('sales-date');
+      if (dateInput && !dateInput.value) dateInput.value = toLocalDateStr();
+
+      const bEl = document.getElementById('sales-barcode');
+      if (bEl) {
+        bEl.addEventListener('input', () => {
+          const code = bEl.value.trim();
+          const hint = document.getElementById('sales-dict-hint');
+          const prev = document.getElementById('sales-balance-preview');
+          if (!code) {
+            hint?.classList.add('hidden');
+            prev?.classList.add('hidden');
+            return;
+          }
+          const info = lookupSalesItemInfo(code);
+          if (info && info.name) {
+            const nameEl = document.getElementById('sales-name');
+            if (nameEl && !nameEl.value.trim()) nameEl.value = info.name;
+            if (hint) {
+              hint.textContent = `✅ تم التعرف على الصنف: ${info.name}`;
+              hint.classList.remove('hidden');
+            }
+          } else {
+            hint?.classList.add('hidden');
+          }
+          if (prev && info && (info.systemQty > 0 || info.salesQty > 0)) {
+            prev.innerHTML = `
+              <span>💻 رصيد السيستم (أول الجرد): <strong>${info.systemQty}</strong></span>
+              <span>🛒 مبيعات مسجلة: <strong class="text-amber-700">${info.salesQty}</strong></span>
+              <span>⚖️ صافي السيستم المتوقع: <strong class="text-teal-800">${info.netSystemQty}</strong></span>
+            `;
+            prev.classList.remove('hidden');
+          } else if (prev) {
+            prev.classList.add('hidden');
+          }
+        });
+      }
+
+      const form = document.getElementById('form-sales');
+      if (form) {
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const barcode = (document.getElementById('sales-barcode')?.value || '').trim();
+          const name = (document.getElementById('sales-name')?.value || '').trim();
+          const qty = Number(document.getElementById('sales-qty')?.value) || 0;
+          const saleDate = document.getElementById('sales-date')?.value || toLocalDateStr();
+          const note = (document.getElementById('sales-note')?.value || '').trim();
+          if (!barcode || qty <= 0) {
+            showToast('أدخل الباركود وكمية مباعة صحيحة', 'error');
+            return;
+          }
+          const resolvedName = name || (lookupSalesItemInfo(barcode)?.name || '');
+          commitSaleRecord({
+            id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            barcode,
+            name: resolvedName,
+            qty,
+            saleDate,
+            note,
+            createdAt: Date.now()
+          }, true);
+          form.reset();
+          const dEl = document.getElementById('sales-date');
+          if (dEl) dEl.value = saleDate;
+          const qEl = document.getElementById('sales-qty');
+          if (qEl) qEl.value = '1';
+          document.getElementById('sales-dict-hint')?.classList.add('hidden');
+          document.getElementById('sales-balance-preview')?.classList.add('hidden');
+        });
+      }
+
+      const tplBtn = document.getElementById('sales-template-btn');
+      if (tplBtn) {
+        tplBtn.addEventListener('click', () => {
+          const today = toLocalDateStr();
+          const sample = [
+            { 'الباركود': '6221000011111', 'اسم الصنف': 'أوجمنتين 1 جم', 'الكمية': 1, 'تاريخ البيع': today, 'ملاحظة': 'فاتورة 101' },
+            { 'الباركود': '6221000022222', 'اسم الصنف': 'بانادول إكسترا', 'الكمية': 2, 'تاريخ البيع': today, 'ملاحظة': '' }
+          ];
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sample), 'المبيعات اليومية');
+          XLSX.writeFile(wb, 'قالب_المبيعات_اليومية.xlsx');
+          showToast('تم تحميل قالب Excel للمبيعات');
+        });
+      }
+
+      const fileInput = document.getElementById('sales-file-input');
+      if (fileInput) {
+        fileInput.addEventListener('change', async e => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            pendingUploadSales = parseSalesUploadRows(rows);
+            if (!pendingUploadSales.length) {
+              showToast('لم يتم العثور على صفوف مبيعات صالحة في الملف', 'error');
+              return;
+            }
+            const totalQ = pendingUploadSales.reduce((a, b) => a + b.qty, 0);
+            document.getElementById('sales-upload-summary').textContent = `تم قراءة ${pendingUploadSales.length} حركة بيع (إجمالي الكمية: ${totalQ})`;
+            document.getElementById('sales-upload-preview-body').innerHTML = pendingUploadSales.slice(0, 50).map(r => `
+              <tr>
+                <td class="p-2 font-mono font-bold">${escapeHtml(r.barcode)}</td>
+                <td class="p-2">${escapeHtml(r.name || '—')}</td>
+                <td class="p-2 font-bold text-amber-700">${r.qty}</td>
+                <td class="p-2 font-mono">${escapeHtml(r.saleDate)}</td>
+                <td class="p-2 text-slate-500">${escapeHtml(r.note || '')}</td>
+              </tr>
+            `).join('');
+            document.getElementById('sales-upload-preview').classList.remove('hidden');
+          } catch (err) {
+            showToast('تعذرت قراءة ملف المبيعات', 'error');
+          } finally {
+            fileInput.value = '';
+          }
+        });
+      }
+
+      document.getElementById('sales-upload-cancel-btn')?.addEventListener('click', () => {
+        pendingUploadSales = [];
+        document.getElementById('sales-upload-preview')?.classList.add('hidden');
+      });
+
+      document.getElementById('sales-upload-confirm-btn')?.addEventListener('click', () => {
+        if (!pendingUploadSales.length) return;
+        const mode = document.querySelector('input[name="sales-import-mode"]:checked')?.value || 'merge';
+        if (!Array.isArray(state.sales)) state.sales = [];
+        if (mode === 'replace-all') {
+          state.sales = [];
+        } else if (mode === 'replace-today') {
+          const datesInFile = new Set(pendingUploadSales.map(r => r.saleDate));
+          state.sales = state.sales.filter(s => !datesInFile.has(s.saleDate));
+        }
+        let added = 0, merged = 0;
+        pendingUploadSales.forEach(r => {
+          const norm = normalizeBarcodeKey(r.barcode) || r.barcode;
+          const existing = state.sales.find(s =>
+            (normalizeBarcodeKey(s.barcode) || s.barcode) === norm && (s.saleDate || '') === (r.saleDate || '')
+          );
+          if (existing) {
+            existing.qty = (Number(existing.qty) || 0) + r.qty;
+            if (!existing.name && r.name) existing.name = r.name;
+            if (r.note) existing.note = existing.note ? `${existing.note} | ${r.note}` : r.note;
+            merged++;
+          } else {
+            state.sales.push({
+              id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              barcode: r.barcode,
+              name: r.name,
+              qty: r.qty,
+              saleDate: r.saleDate,
+              note: r.note,
+              createdAt: Date.now()
+            });
+            added++;
+          }
+        });
+        pendingUploadSales = [];
+        document.getElementById('sales-upload-preview')?.classList.add('hidden');
+        saveState();
+        renderSalesTab();
+        renderReconcileTab();
+        if (typeof showSaveSuccess === 'function') showSaveSuccess(`تم استيراد المبيعات (جديد: ${added} | مدموج: ${merged})`);
+        else showToast(`✅ تم استيراد المبيعات (جديد: ${added} | مدموج: ${merged})`);
+      });
+
+      document.getElementById('sales-search-input')?.addEventListener('input', renderSalesTab);
+      document.getElementById('sales-filter-date')?.addEventListener('change', renderSalesTab);
+      document.getElementById('sales-filter-reset')?.addEventListener('click', () => {
+        const s = document.getElementById('sales-search-input');
+        const d = document.getElementById('sales-filter-date');
+        if (s) s.value = '';
+        if (d) d.value = '';
+        renderSalesTab();
+      });
+
+      document.getElementById('sales-table-body')?.addEventListener('click', e => {
+        const editBtn = e.target.closest('.sale-edit-btn');
+        if (editBtn) {
+          const id = editBtn.dataset.saleEdit;
+          const item = (state.sales || []).find(s => s.id === id);
+          if (!item) return;
+          editingSaleId = id;
+          document.getElementById('sales-edit-info').textContent = `${item.name || 'بدون اسم'} (${item.barcode})`;
+          document.getElementById('sales-edit-qty').value = item.qty;
+          document.getElementById('sales-edit-date').value = item.saleDate || toLocalDateStr();
+          document.getElementById('sales-edit-note').value = item.note || '';
+          document.getElementById('sales-edit-modal').classList.remove('hidden');
+          return;
+        }
+        const delBtn = e.target.closest('.sale-del-btn');
+        if (delBtn) {
+          const id = delBtn.dataset.saleDel;
+          state.sales = (state.sales || []).filter(s => s.id !== id);
+          saveState();
+          renderSalesTab();
+          renderReconcileTab();
+          showToast('تم حذف حركة البيع');
+        }
+      });
+
+      const closeEdit = () => {
+        editingSaleId = null;
+        document.getElementById('sales-edit-modal')?.classList.add('hidden');
+      };
+      document.getElementById('sales-edit-close')?.addEventListener('click', closeEdit);
+      document.getElementById('sales-edit-cancel')?.addEventListener('click', closeEdit);
+      document.getElementById('sales-edit-save')?.addEventListener('click', () => {
+        if (!editingSaleId) return;
+        const item = (state.sales || []).find(s => s.id === editingSaleId);
+        if (!item) return closeEdit();
+        const q = Number(document.getElementById('sales-edit-qty').value) || 0;
+        if (q <= 0) {
+          showToast('الكمية يجب أن تكون أكبر من صفر', 'error');
+          return;
+        }
+        item.qty = q;
+        item.saleDate = document.getElementById('sales-edit-date').value || toLocalDateStr();
+        item.note = document.getElementById('sales-edit-note').value.trim();
+        closeEdit();
+        saveState();
+        renderSalesTab();
+        renderReconcileTab();
+        if (typeof showSaveSuccess === 'function') showSaveSuccess('تم تعديل حركة البيع');
+        else showToast('✅ تم تعديل حركة البيع');
+      });
+
+      document.getElementById('sales-clear-all-btn')?.addEventListener('click', () => {
+        if (!(state.sales || []).length) {
+          showToast('سجل المبيعات فارغ بالفعل');
+          return;
+        }
+        document.getElementById('sales-clear-modal')?.classList.remove('hidden');
+      });
+      document.getElementById('sales-clear-cancel')?.addEventListener('click', () => {
+        document.getElementById('sales-clear-modal')?.classList.add('hidden');
+      });
+      document.getElementById('sales-clear-confirm')?.addEventListener('click', () => {
+        state.sales = [];
+        document.getElementById('sales-clear-modal')?.classList.add('hidden');
+        saveState();
+        renderSalesTab();
+        renderReconcileTab();
+        showToast('تم تصفير سجل المبيعات اليومية');
+      });
+    }
+
+    initSalesBindings();
+
   </script>
 </body>
 </html>
