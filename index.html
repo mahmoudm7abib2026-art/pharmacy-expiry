@@ -10,6 +10,8 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -51,7 +53,10 @@
       }
     }
   </style>
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
@@ -69,6 +74,117 @@
       <div class="flex gap-2 justify-end">
         <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">إلغاء</button>
         <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Box Text OCR Modal (GTIN / Batch / EXP / SN) -->
+  <div id="ocr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-5 fade-in max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base md:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <span>📝</span> قراءة النص من علبة الدواء (OCR)
+        </h3>
+        <button id="close-ocr-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-500">صوّر جانب العلبة المطبوع عليه <strong>GTIN / BN / EXP / SN</strong> بإضاءة جيدة ووضوح، أو اختر صورة من المعرض. سيتم استخراج البيانات تلقائيًا لمراجعتها قبل التعبئة.</p>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="ocr-camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
+        <label for="ocr-camera-input" class="cursor-pointer px-3 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs md:text-sm font-bold text-center transition flex items-center justify-center gap-1.5 shadow-sm">
+          <span>📸</span> تصوير بالكاميرا
+        </label>
+        <input id="ocr-gallery-input" type="file" accept="image/*" class="hidden" />
+        <label for="ocr-gallery-input" class="cursor-pointer px-3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs md:text-sm font-bold text-center transition flex items-center justify-center gap-1.5 border border-slate-300">
+          <span>🖼️</span> اختيار صورة
+        </label>
+      </div>
+
+      <div id="ocr-preview-wrap" class="hidden rounded-xl overflow-hidden border border-slate-200 bg-slate-50 text-center p-2">
+        <img id="ocr-preview-img" src="" alt="معاينة صورة العلبة" class="max-h-48 mx-auto rounded-lg object-contain" />
+      </div>
+
+      <div id="ocr-progress-wrap" class="hidden space-y-1.5">
+        <div class="flex items-center justify-between text-xs font-bold text-teal-800">
+          <span id="ocr-status-text">جارٍ تجهيز القارئ...</span>
+          <span id="ocr-progress-pct">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="ocr-progress-bar" class="h-full bg-teal-600 transition-all duration-200" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div id="ocr-fields-wrap" class="hidden space-y-3 border-t border-slate-100 pt-3">
+        <div class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+          ✅ راجع البيانات المستخرجة وعدّلها إن لزم قبل الضغط على تعبئة الحقول:
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">GTIN / الباركود</label>
+            <input id="ocr-res-gtin" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم التشغيلة (Batch / BN)</label>
+            <input id="ocr-res-batch" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الانتهاء (EXP)</label>
+            <input id="ocr-res-expiry" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الرقم التسلسلي (SN)</label>
+            <input id="ocr-res-serial" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <details class="text-xs text-slate-500 bg-slate-50 rounded-xl p-2.5 border border-slate-200">
+          <summary class="cursor-pointer font-bold text-slate-700">عرض النص الخام المقروء من الصورة</summary>
+          <pre id="ocr-raw-text" dir="ltr" class="mt-2 whitespace-pre-wrap break-words font-mono text-[11px] text-slate-600 max-h-32 overflow-y-auto"></pre>
+        </details>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button id="ocr-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">إغلاق</button>
+        <button id="ocr-apply-btn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm">✅ تعبئة الحقول تلقائيًا</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Summary Modal -->
+  <div id="whatsapp-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-5 md:p-6 fade-in max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base md:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <span>📲</span> مشاركة ملخص سريع عبر واتساب
+        </h3>
+        <button id="close-whatsapp-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <div class="flex flex-wrap gap-3 text-xs font-bold text-slate-700 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input id="wa-inc-expired" type="checkbox" checked class="w-4 h-4 accent-rose-600 rounded" />
+          <span>المنتهية الصلاحية</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input id="wa-inc-critical" type="checkbox" checked class="w-4 h-4 accent-amber-600 rounded" />
+          <span>الحرجة (≤ 30 يوم)</span>
+        </label>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+          <input id="wa-inc-warning" type="checkbox" checked class="w-4 h-4 accent-teal-600 rounded" />
+          <span>القريبة (31–90 يوم)</span>
+        </label>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1.5">نص الرسالة الجاهزة (يمكنك تعديلها قبل الإرسال)</label>
+        <textarea id="whatsapp-message-preview" rows="11" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-xs md:text-sm leading-relaxed font-sans bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+        <button id="wa-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">إغلاق</button>
+        <button id="wa-copy-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition flex items-center gap-1.5">
+          <span>📋</span> نسخ الرسالة
+        </button>
+        <button id="wa-send-btn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <span>📲</span> فتح في واتساب
+        </button>
       </div>
     </div>
   </div>
@@ -166,13 +282,16 @@
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 fade-in">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-          <span>📷</span> مسح الباركود بالكاميرا
+          <span>📷</span> مسح الباركود / رصد (DataMatrix)
         </h3>
-        <button id="close-scanner-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
+        <div class="flex items-center gap-1.5">
+          <button id="scanner-torch-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold">🔦 فلاش</button>
+          <button id="close-scanner-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
+        </div>
       </div>
-      <div class="relative bg-black rounded-xl overflow-hidden aspect-video mb-3 flex items-center justify-center">
-        <video id="scanner-video" class="w-full h-full object-cover" autoplay playsinline muted></video>
-        <div id="scanner-overlay" class="absolute inset-0 border-2 border-teal-400/70 m-6 rounded-lg pointer-events-none"></div>
+      <div class="relative bg-black rounded-xl overflow-hidden min-h-[240px] mb-3 flex items-center justify-center">
+        <div id="scanner-reader" class="w-full"></div>
+        <video id="scanner-video" class="hidden w-full h-full object-cover" autoplay playsinline muted></video>
       </div>
       <p id="scanner-status" class="text-xs text-slate-600 text-center mb-3">وجّه الكاميرا نحو باركود الصنف...</p>
       <div class="flex gap-2">
@@ -231,6 +350,10 @@
         <button type="button" data-main-tab="records" class="main-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition flex items-center gap-1.5 shrink-0">
           <span>📒</span> السجل
         </button>
+        <button type="button" data-main-tab="dictionary" class="main-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition flex items-center gap-1.5 shrink-0">
+          <span>📚</span> القاموس
+          <span id="nav-recall-badge" class="hidden px-2 py-0.5 text-xs rounded-full bg-rose-600 text-white font-bold">0</span>
+        </button>
         <button type="button" data-main-tab="settings" class="main-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition flex items-center gap-1.5 shrink-0">
           <span>⚙️</span> الإعدادات
         </button>
@@ -264,6 +387,11 @@
     <button type="button" data-main-tab="records" class="mobile-tab-btn min-w-[70px] flex-1 py-2 px-1 flex flex-col items-center gap-0.5 text-slate-500 font-semibold shrink-0">
       <span class="text-base">📒</span>
       <span class="text-[10px]">السجل</span>
+    </button>
+    <button type="button" data-main-tab="dictionary" class="mobile-tab-btn min-w-[70px] flex-1 py-2 px-1 flex flex-col items-center gap-0.5 text-slate-500 font-semibold relative shrink-0">
+      <span class="text-base">📚</span>
+      <span class="text-[10px]">القاموس</span>
+      <span id="mobile-recall-badge" class="hidden absolute top-1 right-2 px-1.5 text-[9px] rounded-full bg-rose-600 text-white font-bold">0</span>
     </button>
     <button type="button" data-main-tab="settings" class="mobile-tab-btn min-w-[70px] flex-1 py-2 px-1 flex flex-col items-center gap-0.5 text-slate-500 font-semibold shrink-0">
       <span class="text-base">⚙️</span>
@@ -332,6 +460,7 @@
               <div class="flex gap-2">
                 <input id="actual-barcode" type="text" required placeholder="امسح أو اكتب الباركود" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
                 <button type="button" data-scan-for="actual-barcode" class="open-scanner-btn px-3 py-2.5 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 text-sm font-bold" title="مسح بالكاميرا">📷</button>
+                <button type="button" data-ocr-target="actual-new" class="open-ocr-btn px-2.5 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold shrink-0" title="قراءة GTIN وBatch من نص العلبة">📝 OCR</button>
               </div>
               <p id="actual-barcode-hint" class="text-[11px] text-teal-600 mt-1 hidden"></p>
             </div>
@@ -469,6 +598,7 @@
             <div class="flex gap-2">
               <input id="actual-rasd-raw" type="text" autocomplete="off" placeholder="مثال: (01)06281000012345(17)270800(10)B123(21)SN998877" class="flex-1 px-3.5 py-2.5 rounded-xl border border-teal-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" dir="ltr" />
               <button type="button" data-scan-for="actual-rasd-raw" class="open-scanner-btn px-3.5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shrink-0" title="مسح بالكاميرا">📷</button>
+              <button type="button" data-ocr-target="actual-rasd" class="open-ocr-btn px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0" title="قراءة النص المطبوع على العلبة (OCR)">📝 OCR</button>
               <button id="actual-rasd-parse-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">تحليل</button>
             </div>
             <div id="actual-rasd-status" class="text-xs font-semibold text-slate-600">بانتظار مسح أو لصق باركود رصد...</div>
@@ -561,8 +691,10 @@
               <label class="block text-sm font-bold text-slate-700 mb-1.5">الباركود <span class="text-rose-600">*</span></label>
               <div class="flex gap-2">
                 <input id="system-barcode" type="text" required placeholder="امسح أو اكتب الباركود" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
-                <button type="button" data-scan-for="system-barcode" class="open-scanner-btn px-3 py-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-sm font-bold">📷</button>
+                <button type="button" data-scan-for="system-barcode" class="open-scanner-btn px-3 py-2.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 text-sm font-bold" title="مسح الباركود">📷</button>
+                <button type="button" data-ocr-target="system-new" class="open-ocr-btn px-2.5 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold shrink-0" title="قراءة GTIN وBatch من نص العلبة">📝 OCR</button>
               </div>
+              <p id="system-barcode-hint" class="text-[11px] text-sky-700 mt-1 hidden"></p>
             </div>
 
             <div>
@@ -697,6 +829,7 @@
             <div class="flex gap-2">
               <input id="system-rasd-raw" type="text" autocomplete="off" placeholder="مثال: (01)06281000012345(17)270800(10)B123(21)SN998877" class="flex-1 px-3.5 py-2.5 rounded-xl border border-sky-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500" dir="ltr" />
               <button type="button" data-scan-for="system-rasd-raw" class="open-scanner-btn px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shrink-0" title="مسح بالكاميرا">📷</button>
+              <button type="button" data-ocr-target="system-rasd" class="open-ocr-btn px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0" title="قراءة النص المطبوع على العلبة (OCR)">📝 OCR</button>
               <button id="system-rasd-parse-btn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">تحليل</button>
             </div>
             <div id="system-rasd-status" class="text-xs font-semibold text-slate-600">بانتظار مسح أو لصق باركود رصد...</div>
@@ -1139,6 +1272,257 @@
       </div>
     </section>
 
+    <!-- ==================== TAB: القاموس (GTIN & Recall) ==================== -->
+    <section id="tab-dictionary" class="main-tab-panel hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="font-bold text-slate-800 flex items-center gap-2 text-sm md:text-base">
+            <span>📂</span> اختر القسم المطلوب عرضه في هذه الصفحة:
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-sub-target="dictionary" data-sub="import" class="dictionary-sub-btn subpill-active px-3.5 py-2 rounded-xl border border-slate-300 text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+              <span>📥</span> استيراد القاموس (Excel)
+            </button>
+            <button type="button" data-sub-target="dictionary" data-sub="manual" class="dictionary-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+              <span>✍️</span> إدخال يدوي وبحث
+            </button>
+            <button type="button" data-sub-target="dictionary" data-sub="recall" class="dictionary-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+              <span>🚨</span> فحص التشغيلات المسحوبة (Recall)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-section 1: Import Dictionary via Excel -->
+      <div id="dictionary-sub-import" class="dictionary-sub-panel space-y-5">
+        <div class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base md:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>📚</span> قاموس الأصناف المحلي (ربط GTIN / الباركود باسم الدواء)
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">ارفع ملف Excel أو CSV مرة واحدة يحتوي على الباركود (GTIN أو EAN) واسم الدواء. بمجرد مسح أي مربع رصد أو باركود عادي في الفعلي أو السيستم سيظهر اسم الصنف تلقائيًا.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="dict-download-template-btn" type="button" class="px-3.5 py-2 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+                <span>📄</span> تحميل قالب Excel
+              </button>
+              <button id="dict-export-excel-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+                <span>📊</span> تصدير القاموس الحالي
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+            <span id="dict-import-count-badge" class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200">إجمالي الأصناف في القاموس: 0</span>
+          </div>
+
+          <div class="border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center bg-slate-50/70 hover:border-teal-500 transition">
+            <input id="dict-upload-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            <label for="dict-upload-input" class="cursor-pointer inline-flex flex-col items-center gap-2">
+              <span class="w-12 h-12 rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl">📥</span>
+              <span class="font-bold text-slate-800 text-sm">اضغط لاختيار ملف Excel (.xlsx / .xls) أو CSV</span>
+              <span class="text-xs text-slate-500">الأعمدة المطلوبة: <strong>الباركود / GTIN</strong> و <strong>اسم الصنف / اسم الدواء</strong></span>
+            </label>
+          </div>
+
+          <div id="dict-upload-preview-wrap" class="hidden space-y-3 pt-2">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 bg-teal-50 border border-teal-200 rounded-xl p-3">
+              <div id="dict-upload-summary" class="text-xs md:text-sm font-bold text-teal-900"></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="dict-confirm-merge-btn" type="button" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">✅ دمج وتحديث القاموس</button>
+                <button id="dict-confirm-replace-btn" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">🔁 استبدال الكل</button>
+                <button id="dict-cancel-upload-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">إلغاء</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-64">
+              <table class="w-full text-sm text-right border-collapse">
+                <thead class="sticky top-0 bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
+                  <tr>
+                    <th class="p-2.5 font-bold">#</th>
+                    <th class="p-2.5 font-bold">الباركود / GTIN</th>
+                    <th class="p-2.5 font-bold">اسم الدواء</th>
+                  </tr>
+                </thead>
+                <tbody id="dict-upload-preview-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-section 2: Manual Entry & Dictionary List -->
+      <div id="dictionary-sub-manual" class="dictionary-sub-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base md:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span>✍️</span> إضافة أو تعديل صنف يدويًا في القاموس
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">أدخل الباركود العادي أو GTIN الخاص برصد مع اسم الدواء، وسيتم التعرف عليه تلقائيًا في كل من الرصيد الفعلي والسيستم.</p>
+          </div>
+          <form id="dict-manual-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">الباركود / GTIN <span class="text-rose-600">*</span></label>
+              <div class="flex gap-2">
+                <input id="dict-barcode" type="text" required placeholder="مثال: 06223002146024" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                <button type="button" data-scan-for="dict-barcode" class="open-scanner-btn px-3 py-2.5 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 text-sm font-bold" title="مسح الباركود">📷</button>
+                <button type="button" data-ocr-target="dict-manual" class="open-ocr-btn px-2.5 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold shrink-0" title="قراءة GTIN من نص العلبة">📝 OCR</button>
+              </div>
+            </div>
+            <div class="md:col-span-5">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم الدواء <span class="text-rose-600">*</span></label>
+              <input id="dict-name" type="text" required placeholder="مثال: أوجمنتين 1 جم أقراص" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="md:col-span-3 flex gap-2">
+              <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold transition">💾 حفظ بالقاموس</button>
+              <button id="dict-manual-reset-btn" type="button" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">مسح</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm md:text-base font-extrabold text-slate-900">الأصناف المسجلة بالقاموس</h3>
+              <span id="dict-list-count-badge" class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 text-xs font-bold">0</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="dict-search-input" type="text" placeholder="ابحث بالباركود أو اسم الدواء..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 w-full md:w-64" />
+              <button id="dict-clear-all-btn" type="button" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-bold transition">🗑️ مسح الكل</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-96">
+            <table class="w-full text-sm text-right border-collapse">
+              <thead class="sticky top-0 bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
+                <tr>
+                  <th class="p-3 font-bold">الباركود / GTIN</th>
+                  <th class="p-3 font-bold">اسم الدواء</th>
+                  <th class="p-3 font-bold text-center">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="dict-list-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-section 3: Recall Batch Check (Enhanced) -->
+      <div id="dictionary-sub-recall" class="dictionary-sub-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base md:text-lg font-extrabold text-rose-800 flex items-center gap-2">
+                <span>🚨</span> نظام فحص وإدارة التشغيلات المسحوبة (Recall)
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">افحص التشغيلات بلصقها يدويًا، أو برفع تعميم Excel/CSV، أو بتصوير العلبة (OCR). يمكنك أيضًا حفظها في قائمة السحوبات النشطة ليتم تنبيهك تلقائيًا عند إضافة أي صنف جديد مطابق!</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-ocr-target="recall" class="open-ocr-btn px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <span>📝</span> تصوير Batch (OCR)
+              </button>
+              <input id="recall-upload-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              <label for="recall-upload-input" class="cursor-pointer px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition flex items-center gap-1.5">
+                <span>📥</span> استيراد تعميم Excel
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-8 space-y-2">
+              <label class="block text-xs font-bold text-slate-700">أرقام التشغيلات (Batch / Lot) أو الباركودات المراد فحصها</label>
+              <textarea id="recall-batches-input" rows="4" placeholder="مثال (رقم في كل سطر أو مفصولة بفاصلة أو مسافة):&#10;N19107&#10;AUG-26A, ANT-12" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+            </div>
+            <div class="md:col-span-4 space-y-2.5 flex flex-col justify-between">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">سبب / رقم تعميم السحب (اختياري عند الحفظ)</label>
+                <input id="recall-note-input" type="text" placeholder="مثال: تعميم هيئة الغذاء رقم 2026/14" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5 cursor-pointer">
+                <input id="recall-fuzzy-toggle" type="checkbox" checked class="w-4 h-4 accent-rose-600 rounded" />
+                <span>مطابقة مرنة (تجاهل الشرطات - والمسافات)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5 cursor-pointer">
+                <input id="recall-match-gtin-toggle" type="checkbox" class="w-4 h-4 accent-rose-600 rounded" />
+                <span>السماح بالمطابقة مع GTIN / الباركود أيضًا</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="recall-check-btn" type="button" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>🔍</span> فحص المخزون الآن
+            </button>
+            <button id="recall-save-watch-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-bold transition flex items-center gap-1.5">
+              <span>💾</span> حفظ في السحوبات النشطة
+            </button>
+            <button id="recall-check-saved-btn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-sm font-bold transition flex items-center gap-1.5">
+              <span>🛡️</span> فحص القائمة المحفوظة
+            </button>
+            <button id="recall-clear-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">مسح</button>
+          </div>
+
+          <div id="recall-result-banner" class="hidden rounded-xl p-4 text-sm font-bold border"></div>
+
+          <div id="recall-action-bar" class="hidden flex flex-wrap items-center gap-2">
+            <button id="recall-export-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+              <span>📊</span> تصدير النتائج Excel
+            </button>
+            <button id="recall-whatsapp-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+              <span>📲</span> نسخ تنبيه واتساب
+            </button>
+            <button id="recall-print-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+              <span>🖨️</span> طباعة / PDF تقرير السحب
+            </button>
+          </div>
+
+          <div id="recall-results-wrap" class="hidden space-y-2">
+            <div class="overflow-x-auto border border-rose-200 rounded-xl">
+              <table class="w-full text-sm text-right border-collapse">
+                <thead>
+                  <tr class="bg-rose-50 text-rose-900 border-b border-rose-200 text-xs">
+                    <th class="p-3 font-bold">المصدر</th>
+                    <th class="p-3 font-bold">رقم التشغيلة</th>
+                    <th class="p-3 font-bold">اسم الصنف</th>
+                    <th class="p-3 font-bold">الباركود / GTIN</th>
+                    <th class="p-3 font-bold">الكمية</th>
+                    <th class="p-3 font-bold">تاريخ الانتهاء</th>
+                    <th class="p-3 font-bold">المكان</th>
+                    <th class="p-3 font-bold text-center">إجراء / عزل</th>
+                  </tr>
+                </thead>
+                <tbody id="recall-results-tbody" class="divide-y divide-rose-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Active Recall Watchlist -->
+        <div class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm md:text-base font-extrabold text-slate-900">🛡️ قائمة السحوبات النشطة المحفوظة</h3>
+              <span id="recall-watchlist-count" class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 text-xs font-bold">0</span>
+            </div>
+            <button id="recall-watchlist-clear-btn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-bold transition">🗑️ مسح القائمة</button>
+          </div>
+          <p class="text-xs text-slate-500">أي تشغيلة محفوظة هنا يتم فحصها تلقائيًا عند تسجيل أي دواء جديد في الرصيد الفعلي أو السيستم أو باركود رصد، وتظهر شارة حمراء على تبويبة <strong>القاموس</strong> فور وجود تطابق بالمخزون.</p>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-72">
+            <table class="w-full text-sm text-right border-collapse">
+              <thead class="sticky top-0 bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
+                <tr>
+                  <th class="p-2.5 font-bold">رقم التشغيلة</th>
+                  <th class="p-2.5 font-bold">ملاحظة / رقم التعميم</th>
+                  <th class="p-2.5 font-bold">تاريخ الإضافة</th>
+                  <th class="p-2.5 font-bold text-center">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="recall-watchlist-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== TAB 7: الإعدادات ==================== -->
     <section id="tab-settings" class="main-tab-panel hidden space-y-5 fade-in">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -1305,13 +1689,19 @@
           { id: 's5', barcode: '6221000055555', name: 'كونكور 5 مجم', qty: 15, ...mSoon, batch: 'CON-55', units: 'علبة', locations: 'رف A1', forms: 'أقراص', categories: 'أمراض مزمنة', usages: 'عن طريق الفم', createdAt: baseTs - 55000 },
           { id: 's6', barcode: '6221000066666', name: 'كونترولوك 40 مجم', qty: 6, ...mSafe, batch: 'CTR-08', units: 'علبة', locations: 'رف A1', forms: 'أقراص', categories: 'جهاز هضمي', usages: 'عن طريق الفم', createdAt: baseTs - 65000 }
         ],
-        archive: []
+        archive: [],
+        dictionary: [],
+        recalls: []
       };
     }
 
     let state = loadState();
     let pendingUploadActual = [];
     let pendingUploadSystem = [];
+    let pendingUploadDict = [];
+    let lastRecallMatches = [];
+    let lastRecallQueries = [];
+    let activeOcrTarget = null;
     let expiryChartInstance = null;
     let dashExpiryChartInstance = null;
     let dashCategoryChartInstance = null;
@@ -1327,6 +1717,8 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.dropdowns && Array.isArray(parsed.actual) && Array.isArray(parsed.system)) {
             if (!Array.isArray(parsed.archive)) parsed.archive = [];
+            if (!Array.isArray(parsed.dictionary)) parsed.dictionary = [];
+            if (!Array.isArray(parsed.recalls)) parsed.recalls = [];
             return parsed;
           }
         }
@@ -1364,6 +1756,7 @@
         actualCount: state.actual.length,
         systemCount: state.system.length,
         archiveCount: (state.archive || []).length,
+        dictionaryCount: (state.dictionary || []).length,
         data: JSON.parse(JSON.stringify(state))
       };
       cfg.snapshots = [snapshot, ...(cfg.snapshots || [])].slice(0, 5);
@@ -1434,6 +1827,8 @@
           openConfirmModal('استعادة نسخة تلقائية', 'سيتم استبدال البيانات الحالية بهذه النسخة الاحتياطية. هل تريد المتابعة؟', () => {
             state = JSON.parse(JSON.stringify(snap.data));
             if (!Array.isArray(state.archive)) state.archive = [];
+            if (!Array.isArray(state.dictionary)) state.dictionary = [];
+            if (!Array.isArray(state.recalls)) state.recalls = [];
             saveState();
             refreshAll();
             showToast('تمت استعادة النسخة الاحتياطية بنجاح');
@@ -1808,6 +2203,7 @@
       if (tabName === 'reconcile') renderReconcileTab();
       if (tabName === 'dashboard') renderDashboardTab();
       if (tabName === 'records') renderRecordsTab();
+      if (tabName === 'dictionary') renderDictionaryTab();
     }
 
     function switchSubSection(target, subName) {
@@ -1830,21 +2226,48 @@
     }
 
     // ==================== FORMS & TABLES ====================
+    function normalizeBarcodeKey(code) {
+      return String(code || '').trim().replace(/^0+/, '');
+    }
+
+    function lookupDrugName(code) {
+      const raw = String(code || '').trim();
+      if (!raw) return null;
+      const norm = normalizeBarcodeKey(raw);
+      const dictList = state.dictionary || [];
+      let dMatch = dictList.find(d => d.barcode && d.barcode.trim() === raw);
+      if (!dMatch && norm) {
+        dMatch = dictList.find(d => normalizeBarcodeKey(d.barcode) === norm);
+      }
+      if (dMatch && dMatch.name) return { name: dMatch.name, source: 'dictionary' };
+
+      const sysMatch = state.system.find(s => s.name && (s.barcode === raw || (norm && normalizeBarcodeKey(s.barcode) === norm)));
+      if (sysMatch) return { name: sysMatch.name, source: 'system' };
+
+      const actMatch = state.actual.find(a => a.name && (a.barcode === raw || (norm && normalizeBarcodeKey(a.barcode) === norm)));
+      if (actMatch) return { name: actMatch.name, source: 'actual' };
+      return null;
+    }
+
     function setupBarcodeAutofill() {
-      const actualBarcode = document.getElementById('actual-barcode');
-      const hint = document.getElementById('actual-barcode-hint');
-      actualBarcode.addEventListener('input', () => {
-        const code = actualBarcode.value.trim();
-        if (!code) { hint.classList.add('hidden'); return; }
-        const match = state.system.find(s => s.barcode === code) || state.actual.find(a => a.barcode === code);
-        if (match && match.name) {
-          hint.textContent = `تم التعرف على الصنف: ${match.name}`;
-          hint.classList.remove('hidden');
-          const nameInput = document.getElementById('actual-name');
-          if (!nameInput.value.trim()) nameInput.value = match.name;
-        } else {
-          hint.classList.add('hidden');
-        }
+      ['actual', 'system'].forEach(type => {
+        const barcodeInput = document.getElementById(`${type}-barcode`);
+        const hint = document.getElementById(`${type}-barcode-hint`);
+        const nameInput = document.getElementById(`${type}-name`);
+        if (!barcodeInput || !hint) return;
+        barcodeInput.addEventListener('input', () => {
+          const code = barcodeInput.value.trim();
+          if (!code) { hint.classList.add('hidden'); return; }
+          const found = lookupDrugName(code);
+          if (found && found.name) {
+            const srcLabel = found.source === 'dictionary' ? 'من القاموس' : (found.source === 'system' ? 'من السيستم' : 'من الفعلي');
+            hint.textContent = `تم التعرف على الصنف (${srcLabel}): ${found.name}`;
+            hint.classList.remove('hidden');
+            if (nameInput && !nameInput.value.trim()) nameInput.value = found.name;
+          } else {
+            hint.classList.add('hidden');
+          }
+        });
       });
     }
 
@@ -1886,6 +2309,7 @@
         initMonthYearSelectors(type);
         refreshAll();
         showToast(type === 'actual' ? 'تمت إضافة الصنف إلى الرصيد الفعلي' : 'تمت إضافة الصنف إلى رصيد السيستم');
+        notifyIfRecalledItem(item, type);
       });
 
       document.getElementById(`${type}-form-reset`).addEventListener('click', () => {
@@ -2368,9 +2792,14 @@
 
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <button id="dash-export-4sheets-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs md:text-sm font-bold shadow-sm transition flex items-center gap-2">
-            <span>📑</span> تصدير تقرير شامل (4 شيتات Excel)
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="dash-export-4sheets-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs md:text-sm font-bold shadow-sm transition flex items-center gap-2">
+              <span>📑</span> تصدير تقرير شامل (4 شيتات Excel)
+            </button>
+            <button id="dash-whatsapp-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold shadow-sm transition flex items-center gap-2">
+              <span>📲</span> مشاركة ملخص واتساب
+            </button>
+          </div>
           <button id="dash-goto-log-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs md:text-sm font-bold transition flex items-center gap-2">
             <span>🕒</span> سجل اليوم وآخر الإضافات
           </button>
@@ -2414,6 +2843,7 @@
       `;
 
       document.getElementById('dash-export-4sheets-btn').addEventListener('click', exportComprehensive4Sheets);
+      document.getElementById('dash-whatsapp-btn').addEventListener('click', openWhatsAppSummaryModal);
       document.getElementById('dash-goto-log-btn').addEventListener('click', () => { switchMainTab('records'); switchSubSection('records', 'latest20'); });
     }
 
@@ -2728,20 +3158,74 @@
       updateRecordsSearchInputMode();
     }
 
-    // ==================== CAMERA BARCODE SCANNER ====================
-    function stopScanner() {
+    // ==================== CAMERA BARCODE SCANNER (ZXing / html5-qrcode + DataMatrix) ====================
+    let html5QrInstance = null;
+    let scannerTorchOn = false;
+
+    async function stopScanner() {
+      scannerTorchOn = false;
+      const torchBtn = document.getElementById('scanner-torch-btn');
+      if (torchBtn) { torchBtn.classList.add('hidden'); torchBtn.textContent = '🔦 فلاش'; }
+
+      if (html5QrInstance) {
+        try {
+          if (html5QrInstance.isScanning) {
+            await html5QrInstance.stop();
+          }
+          html5QrInstance.clear();
+        } catch (e) {}
+        html5QrInstance = null;
+      }
       if (activeScannerStream) {
         activeScannerStream.getTracks().forEach(t => t.stop());
         activeScannerStream = null;
       }
+      const readerEl = document.getElementById('scanner-reader');
+      if (readerEl) readerEl.innerHTML = '';
+      document.getElementById('scanner-video').classList.add('hidden');
       document.getElementById('scanner-modal').classList.add('hidden');
     }
 
+    async function toggleScannerTorch() {
+      const torchBtn = document.getElementById('scanner-torch-btn');
+      try {
+        if (html5QrInstance && html5QrInstance.isScanning) {
+          scannerTorchOn = !scannerTorchOn;
+          await html5QrInstance.applyVideoConstraints({ advanced: [{ torch: scannerTorchOn }] });
+          torchBtn.textContent = scannerTorchOn ? '💡 إيقاف الفلاش' : '🔦 فلاش';
+          return;
+        }
+        if (activeScannerStream) {
+          const track = activeScannerStream.getVideoTracks()[0];
+          if (track) {
+            scannerTorchOn = !scannerTorchOn;
+            await track.applyConstraints({ advanced: [{ torch: scannerTorchOn }] });
+            torchBtn.textContent = scannerTorchOn ? '💡 إيقاف الفلاش' : '🔦 فلاش';
+          }
+        }
+      } catch (e) {
+        showToast('الفلاش غير مدعوم على هذا الجهاز', 'info');
+      }
+    }
+
+    function applyScannedValue(val) {
+      if (!activeScanTargetId) return;
+      const target = document.getElementById(activeScanTargetId);
+      if (!target) return;
+      target.value = val;
+      target.dispatchEvent(new Event('input'));
+      stopScanner();
+      showToast('تم مسح الباركود بنجاح');
+    }
+
     async function openScanner(targetInputId) {
+      await stopScanner();
       activeScanTargetId = targetInputId;
       const modal = document.getElementById('scanner-modal');
       const video = document.getElementById('scanner-video');
+      const readerEl = document.getElementById('scanner-reader');
       const status = document.getElementById('scanner-status');
+      const torchBtn = document.getElementById('scanner-torch-btn');
       document.getElementById('scanner-manual-fallback').value = '';
       modal.classList.remove('hidden');
 
@@ -2750,10 +3234,55 @@
         return;
       }
 
+      // Primary: html5-qrcode (supports GS1 DataMatrix on Android & iOS)
+      if (typeof Html5Qrcode !== 'undefined') {
+        try {
+          readerEl.classList.remove('hidden');
+          video.classList.add('hidden');
+          status.textContent = 'وجّه الكاميرا نحو مربع رصد (DataMatrix) أو الباركود العادي...';
+
+          const formats = [
+            Html5QrcodeSupportedFormats.DATA_MATRIX,
+            Html5QrcodeSupportedFormats.QR_CODE,
+            Html5QrcodeSupportedFormats.EAN_13,
+            Html5QrcodeSupportedFormats.EAN_8,
+            Html5QrcodeSupportedFormats.CODE_128,
+            Html5QrcodeSupportedFormats.CODE_39
+          ].filter(f => f !== undefined);
+
+          html5QrInstance = new Html5Qrcode('scanner-reader', { formatsToSupport: formats, verbose: false });
+          await html5QrInstance.start(
+            { facingMode: 'environment' },
+            { fps: 12, qrbox: { width: 220, height: 220 }, aspectRatio: 1.0 },
+            (decodedText) => {
+              if (decodedText) applyScannedValue(decodedText);
+            },
+            () => {}
+          );
+          // Show torch toggle if supported
+          try {
+            const caps = html5QrInstance.getRunningTrackCapabilities();
+            if (caps && caps.torch) torchBtn.classList.remove('hidden');
+          } catch (e) {}
+          return;
+        } catch (err) {
+          html5QrInstance = null;
+          readerEl.innerHTML = '';
+        }
+      }
+
+      // Fallback: Native BarcodeDetector
       try {
+        readerEl.classList.add('hidden');
+        video.classList.remove('hidden');
         activeScannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         video.srcObject = activeScannerStream;
         status.textContent = 'الكاميرا تعمل... وجّهها نحو الباركود.';
+        try {
+          const track = activeScannerStream.getVideoTracks()[0];
+          const caps = track && track.getCapabilities ? track.getCapabilities() : null;
+          if (caps && caps.torch) torchBtn.classList.remove('hidden');
+        } catch (e) {}
 
         if ('BarcodeDetector' in window) {
           let detectorFormats = ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code', 'data_matrix'];
@@ -2769,12 +3298,7 @@
             try {
               const codes = await detector.detect(video);
               if (codes.length > 0) {
-                const val = codes[0].rawValue;
-                const target = document.getElementById(activeScanTargetId);
-                target.value = val;
-                target.dispatchEvent(new Event('input'));
-                stopScanner();
-                showToast(`تم مسح الباركود: ${val}`);
+                applyScannedValue(codes[0].rawValue);
                 return;
               }
             } catch (e) {}
@@ -2940,11 +3464,12 @@
         statusEl.className = 'text-xs font-bold text-rose-600';
         return;
       }
+      let rasdFoundName = null;
       if (parsed.gtin) {
         document.getElementById(`${type}-rasd-gtin`).value = parsed.gtin;
-        const match = state.system.find(x => x.barcode === parsed.gtin) || state.actual.find(x => x.barcode === parsed.gtin);
+        rasdFoundName = lookupDrugName(parsed.gtin);
         const nameEl = document.getElementById(`${type}-rasd-name`);
-        if (match && match.name && !nameEl.value.trim()) nameEl.value = match.name;
+        if (rasdFoundName && rasdFoundName.name && !nameEl.value.trim()) nameEl.value = rasdFoundName.name;
       }
       if (parsed.expiry) document.getElementById(`${type}-rasd-expiry`).value = parsed.expiry;
       if (parsed.batch) document.getElementById(`${type}-rasd-batch`).value = parsed.batch;
@@ -2954,7 +3479,8 @@
       if (!parsed.gtin) missing.push('GTIN (01)');
       if (!parsed.expiry) missing.push('تاريخ الصلاحية (17)');
       if (missing.length === 0) {
-        statusEl.textContent = `✅ تم تحليل كود رصد بنجاح — GTIN: ${parsed.gtin} | الانتهاء: ${parsed.expiry}` + (parsed.batch ? ` | التشغيلة: ${parsed.batch}` : '');
+        const nameNote = rasdFoundName && rasdFoundName.name ? ` | الصنف: ${rasdFoundName.name}` : '';
+        statusEl.textContent = `✅ تم تحليل كود رصد بنجاح — GTIN: ${parsed.gtin} | الانتهاء: ${parsed.expiry}` + (parsed.batch ? ` | التشغيلة: ${parsed.batch}` : '') + nameNote;
         statusEl.className = 'text-xs font-bold text-emerald-700';
       } else {
         statusEl.textContent = `⚠️ تم استخراج جزء من البيانات. يرجى إكمال: ${missing.join('، ')}`;
@@ -3056,6 +3582,7 @@
         renderRasdRecent(type);
         refreshAll();
         showToast(`تم حفظ عبوة رصد في ${type === 'actual' ? 'الرصيد الفعلي' : 'رصيد السيستم'}`);
+        notifyIfRecalledItem(item, type);
         rawEl.focus();
       });
 
@@ -3086,6 +3613,760 @@
       document.getElementById('mobile-expiry-badge').textContent = crit + warn;
     }
 
+
+    // ==================== WHATSAPP QUICK SUMMARY ====================
+    function copyTextSafe(text, okMsg = 'تم نسخ النص إلى الحافظة') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopyText(text, okMsg));
+      } else {
+        fallbackCopyText(text, okMsg);
+      }
+    }
+
+    function fallbackCopyText(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(okMsg);
+      } catch (e) {
+        showToast('تعذر النسخ التلقائي — انسخ النص يدويًا', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function buildWhatsAppSummaryText() {
+      const incExp = document.getElementById('wa-inc-expired')?.checked !== false;
+      const incCrit = document.getElementById('wa-inc-critical')?.checked !== false;
+      const incWarn = document.getElementById('wa-inc-warning')?.checked !== false;
+
+      const expired = [];
+      const critical = [];
+      const warning = [];
+      state.actual.forEach(item => {
+        const d = getDaysRemaining(item.expiryDate);
+        if (d < 0) expired.push({ ...item, days: d });
+        else if (d <= 30) critical.push({ ...item, days: d });
+        else if (d <= 90) warning.push({ ...item, days: d });
+      });
+      expired.sort((a, b) => a.days - b.days);
+      critical.sort((a, b) => a.days - b.days);
+      warning.sort((a, b) => a.days - b.days);
+
+      const sumQty = (arr) => arr.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+      const todayStr = new Date().toLocaleDateString('ar-EG');
+
+      const lines = [
+        `📋 *ملخص الصلاحية — صيدلية برو*`,
+        `📅 التاريخ: ${todayStr}`,
+        `━━━━━━━━━━━━━━`,
+        `• منتهية: ${expired.length} دفعة (${sumQty(expired)} وحدة)`,
+        `• حرجة (≤30 يوم): ${critical.length} دفعة (${sumQty(critical)} وحدة)`,
+        `• قريبة (31–90 يوم): ${warning.length} دفعة (${sumQty(warning)} وحدة)`
+      ];
+
+      const fmtItem = (it, i) => {
+        const nm = it.name || it.barcode;
+        const loc = valToText(it.locations) ? ` | ${valToText(it.locations)}` : '';
+        const bn = it.batch ? ` | تشغيلة: ${it.batch}` : '';
+        return `${i + 1}. ${nm} — كمية: ${it.qty} — انتهاء: ${it.expiryDate}${bn}${loc}`;
+      };
+
+      const appendGroup = (title, arr) => {
+        if (arr.length === 0) return;
+        lines.push('', title);
+        arr.slice(0, 25).forEach((it, idx) => lines.push(fmtItem(it, idx)));
+        if (arr.length > 25) lines.push(`... و${arr.length - 25} أصناف أخرى (راجع التطبيق)`);
+      };
+
+      if (incExp) appendGroup('🔴 *أصناف منتهية الصلاحية:*', expired);
+      if (incCrit) appendGroup('🟠 *أصناف حرجة (خلال 30 يومًا):*', critical);
+      if (incWarn) appendGroup('🟡 *أصناف قريبة الانتهاء (31–90 يومًا):*', warning);
+
+      if ((!incExp || expired.length === 0) && (!incCrit || critical.length === 0) && (!incWarn || warning.length === 0)) {
+        lines.push('', '✅ لا توجد أصناف مطابقة للفئات المحددة حاليًا.');
+      }
+
+      return lines.join('\n');
+    }
+
+    function refreshWhatsAppPreview() {
+      const ta = document.getElementById('whatsapp-message-preview');
+      if (ta) ta.value = buildWhatsAppSummaryText();
+    }
+
+    function openWhatsAppSummaryModal() {
+      refreshWhatsAppPreview();
+      document.getElementById('whatsapp-modal').classList.remove('hidden');
+    }
+
+    // ==================== DICTIONARY (GTIN -> NAME) ====================
+    function renderDictionaryTab() {
+      const list = state.dictionary || [];
+      const countTxt = `إجمالي الأصناف في القاموس: ${list.length}`;
+      const b1 = document.getElementById('dict-import-count-badge');
+      const b2 = document.getElementById('dict-list-count-badge');
+      if (b1) b1.textContent = countTxt;
+      if (b2) b2.textContent = String(list.length);
+
+      const tbody = document.getElementById('dict-list-tbody');
+      if (!tbody) return;
+      const q = (document.getElementById('dict-search-input')?.value || '').trim().toLowerCase();
+      const filtered = q
+        ? list.filter(item => (item.barcode || '').toLowerCase().includes(q) || (item.name || '').toLowerCase().includes(q))
+        : list;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="p-6 text-center text-slate-400">${list.length === 0 ? 'القاموس فارغ حاليًا — استورد ملف Excel أو أضف أصنافًا يدويًا' : 'لا توجد نتائج مطابقة للبحث'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.slice(0, 300).map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-xs font-bold text-slate-700">${escapeHtml(item.barcode)}</td>
+          <td class="p-3 font-bold text-slate-900">${escapeHtml(item.name)}</td>
+          <td class="p-3 text-center">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-dict-edit="${escapeHtml(item.barcode)}" title="تعديل" class="dict-edit-btn w-8 h-8 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 inline-flex items-center justify-center text-sm font-bold">✏️</button>
+              <button type="button" data-dict-del="${escapeHtml(item.barcode)}" title="حذف" class="dict-del-btn w-8 h-8 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 inline-flex items-center justify-center text-sm font-bold">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.dict-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.dictEdit;
+          const found = (state.dictionary || []).find(x => x.barcode === code);
+          if (!found) return;
+          document.getElementById('dict-barcode').value = found.barcode;
+          document.getElementById('dict-name').value = found.name;
+          document.getElementById('dict-name').focus();
+          showToast('تم تحميل الصنف للتعديل', 'info');
+        });
+      });
+
+      tbody.querySelectorAll('.dict-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.dictDel;
+          openConfirmModal('حذف صنف من القاموس', `هل تريد حذف الباركود (${code}) من القاموس؟`, () => {
+            state.dictionary = (state.dictionary || []).filter(x => x.barcode !== code);
+            saveState();
+            renderDictionaryTab();
+            showToast('تم حذف الصنف من القاموس');
+          });
+        });
+      });
+    }
+
+    function upsertDictionaryEntry(barcode, name) {
+      const code = String(barcode || '').trim();
+      const nm = String(name || '').trim();
+      if (!code || !nm) return false;
+      if (!Array.isArray(state.dictionary)) state.dictionary = [];
+      const norm = normalizeBarcodeKey(code);
+      const idx = state.dictionary.findIndex(x => x.barcode === code || (norm && normalizeBarcodeKey(x.barcode) === norm));
+      if (idx >= 0) {
+        state.dictionary[idx] = { barcode: code, name: nm, updatedAt: Date.now() };
+      } else {
+        state.dictionary.unshift({ barcode: code, name: nm, updatedAt: Date.now() });
+      }
+      return true;
+    }
+
+    function parseDictionaryRows(rows) {
+      if (!rows || rows.length === 0) return [];
+      const keys = Object.keys(rows[0] || {});
+      const findKey = (patterns) => keys.find(k => patterns.some(p => k.toLowerCase().replace(/\s+/g, '').includes(p)));
+      const barcodeKey = findKey(['gtin', 'باركود', 'barcode', 'ean', 'كود', 'code']) || keys[0];
+      const nameKey = findKey(['اسمالدواء', 'اسمالصنف', 'الصنف', 'الدواء', 'name', 'product', 'drug', 'item', 'title']) || keys[1];
+
+      const map = new Map();
+      rows.forEach(r => {
+        const rawCode = r[barcodeKey] !== undefined && r[barcodeKey] !== null ? String(r[barcodeKey]).trim() : '';
+        const rawName = r[nameKey] !== undefined && r[nameKey] !== null ? String(r[nameKey]).trim() : '';
+        if (!rawCode || !rawName) return;
+        map.set(rawCode, { barcode: rawCode, name: rawName, updatedAt: Date.now() });
+      });
+      return Array.from(map.values());
+    }
+
+    function downloadDictionaryTemplate() {
+      const sample = [
+        { 'الباركود / GTIN': '06223002146024', 'اسم الدواء': 'مثال دواء رصد' },
+        { 'الباركود / GTIN': '6221000011111', 'اسم الدواء': 'أوجمنتين 1 جم أقراص' }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'قاموس الأصناف');
+      XLSX.writeFile(wb, 'قالب_قاموس_الأصناف.xlsx');
+      showToast('تم تحميل قالب قاموس الأصناف');
+    }
+
+    function exportDictionaryExcel() {
+      const list = state.dictionary || [];
+      if (list.length === 0) {
+        showToast('القاموس فارغ — لا توجد بيانات للتصدير', 'error');
+        return;
+      }
+      const rows = list.map(x => ({ 'الباركود / GTIN': x.barcode, 'اسم الدواء': x.name }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'قاموس الأصناف');
+      XLSX.writeFile(wb, `قاموس_الأصناف_${toLocalDateStr()}.xlsx`);
+      showToast('تم تصدير القاموس بنجاح');
+    }
+
+    // ==================== BOX TEXT OCR (TESSERACT.JS) ====================
+    function preprocessImageForOcr(img) {
+      const maxDim = 1600;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxDim || h > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      try {
+        const imageData = ctx.getImageData(0, 0, w, h);
+        const d = imageData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          g = (g - 128) * 1.45 + 128;
+          g = Math.max(0, Math.min(255, g));
+          d[i] = d[i + 1] = d[i + 2] = g;
+        }
+        ctx.putImageData(imageData, 0, 0);
+      } catch (e) {}
+      return canvas;
+    }
+
+    function fixOcrDigits(str) {
+      return String(str || '')
+        .replace(/[OoQq]/g, '0')
+        .replace(/[Il|]/g, '1')
+        .replace(/[^0-9]/g, '');
+    }
+
+    function parseExpiryToken(raw) {
+      if (!raw) return '';
+      const m = String(raw).trim().match(/(\d{1,2})\s*[\/\-\.]\s*(\d{2,4})/);
+      if (!m) return '';
+      const month = parseInt(m[1], 10);
+      let year = parseInt(m[2], 10);
+      if (month < 1 || month > 12) return '';
+      if (year < 100) year += 2000;
+      if (year < 2000 || year > 2099) return '';
+      return calcLastDayOfMonth(year, month);
+    }
+
+    function parseBoxOcrText(rawText) {
+      const text = String(rawText || '');
+      const result = { gtin: '', batch: '', expiry: '', serial: '' };
+
+      const gtinLabel = text.match(/G\s*T\s*I\s*N[:\s\-]*([0-9OoIl|]{12,15})/i);
+      if (gtinLabel) {
+        const cleaned = fixOcrDigits(gtinLabel[1]);
+        if (cleaned.length >= 12 && cleaned.length <= 14) result.gtin = cleaned;
+      }
+      if (!result.gtin) {
+        const standalone = text.match(/\b(0\d{13}|\d{13,14})\b/);
+        if (standalone) result.gtin = standalone[1];
+      }
+
+      const batchLabel = text.match(/(?:B\s*\.?\s*N\.?|B\s*\/\s*N|BATCH(?:\s*NO\.?)?|LOT(?:\s*NO\.?)?|CH\.)[:\s#\-]*([A-Za-z0-9][A-Za-z0-9\-_\/]{2,19})/i);
+      if (batchLabel && !/^(MFG|EXP|SN|GTIN|PRICE|DATE|NO)$/i.test(batchLabel[1])) {
+        result.batch = batchLabel[1].trim();
+      }
+
+      const expLabel = text.match(/(?:EXP(?:IRY)?(?:\s*DATE)?|E\.?D\.?)[:\s\-]*(\d{1,2}\s*[\/\-\.]\s*\d{2,4})/i);
+      if (expLabel) result.expiry = parseExpiryToken(expLabel[1]);
+
+      const snLabel = text.match(/(?:S\s*\.?\s*N\.?|S\s*\/\s*N|SER(?:IAL)?(?:\s*NO\.?)?)[:\s#\-]*([A-Za-z0-9][A-Za-z0-9\-_]{3,23})/i);
+      if (snLabel && !/^(PRICE|BOX|MFG|EXP|GTIN|BN|LOT)$/i.test(snLabel[1])) {
+        result.serial = snLabel[1].trim();
+      }
+
+      if (!result.expiry) {
+        const dates = Array.from(text.matchAll(/\b(0?[1-9]|1[0-2])\s*[\/\-]\s*(2\d|202\d|203\d)\b/g)).map(m => parseExpiryToken(m[0])).filter(Boolean);
+        if (dates.length >= 2) {
+          dates.sort();
+          result.expiry = dates[dates.length - 1];
+        } else if (dates.length === 1) {
+          result.expiry = dates[0];
+        }
+      }
+
+      if (!result.batch) {
+        const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+        for (const l of lines) {
+          if (/^(GTIN|BN|MFG|EXP|SN|PRICE)/i.test(l)) continue;
+          const m = l.match(/^([A-Z]{1,4}[\-_]?\d{3,10}[A-Z0-9]*)$/i);
+          if (m && m[1] !== result.serial) { result.batch = m[1]; break; }
+        }
+      }
+
+      return result;
+    }
+
+    function openOcrModal(targetKey) {
+      activeOcrTarget = targetKey;
+      document.getElementById('ocr-camera-input').value = '';
+      document.getElementById('ocr-gallery-input').value = '';
+      document.getElementById('ocr-preview-wrap').classList.add('hidden');
+      document.getElementById('ocr-progress-wrap').classList.add('hidden');
+      document.getElementById('ocr-fields-wrap').classList.add('hidden');
+      document.getElementById('ocr-apply-btn').classList.add('hidden');
+      document.getElementById('ocr-res-gtin').value = '';
+      document.getElementById('ocr-res-batch').value = '';
+      document.getElementById('ocr-res-expiry').value = '';
+      document.getElementById('ocr-res-serial').value = '';
+      document.getElementById('ocr-raw-text').textContent = '';
+      document.getElementById('ocr-modal').classList.remove('hidden');
+    }
+
+    function closeOcrModal() {
+      document.getElementById('ocr-modal').classList.add('hidden');
+      activeOcrTarget = null;
+    }
+
+    async function handleOcrFile(file) {
+      if (!file) return;
+      const previewWrap = document.getElementById('ocr-preview-wrap');
+      const previewImg = document.getElementById('ocr-preview-img');
+      const progWrap = document.getElementById('ocr-progress-wrap');
+      const statusText = document.getElementById('ocr-status-text');
+      const pctText = document.getElementById('ocr-progress-pct');
+      const bar = document.getElementById('ocr-progress-bar');
+      const fieldsWrap = document.getElementById('ocr-fields-wrap');
+      const applyBtn = document.getElementById('ocr-apply-btn');
+
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      previewImg.src = dataUrl;
+      previewWrap.classList.remove('hidden');
+      progWrap.classList.remove('hidden');
+      fieldsWrap.classList.add('hidden');
+      applyBtn.classList.add('hidden');
+      statusText.textContent = 'جارٍ تجهيز الصورة...';
+      pctText.textContent = '5%';
+      bar.style.width = '5%';
+
+      if (typeof Tesseract === 'undefined') {
+        statusText.textContent = 'تعذر تحميل مكتبة القراءة (OCR). تأكد من الاتصال بالإنترنت.';
+        bar.style.width = '0%';
+        return;
+      }
+
+      try {
+        await new Promise(r => { previewImg.onload = r; if (previewImg.complete) r(); });
+        const processed = preprocessImageForOcr(previewImg);
+
+        const res = await Tesseract.recognize(processed, 'eng', {
+          logger: (m) => {
+            if (m && typeof m.progress === 'number') {
+              const p = Math.round(m.progress * 100);
+              pctText.textContent = `${p}%`;
+              bar.style.width = `${Math.max(8, p)}%`;
+            }
+            if (m && m.status === 'loading language traineddata') {
+              statusText.textContent = 'جارٍ تحميل بيانات القراءة (لأول مرة)...';
+            } else if (m && m.status === 'recognizing text') {
+              statusText.textContent = 'جارٍ استخراج GTIN و Batch من الصورة...';
+            }
+          }
+        });
+
+        const text = res && res.data && res.data.text ? res.data.text : '';
+        const parsed = parseBoxOcrText(text);
+
+        document.getElementById('ocr-res-gtin').value = parsed.gtin;
+        document.getElementById('ocr-res-batch').value = parsed.batch;
+        document.getElementById('ocr-res-expiry').value = parsed.expiry;
+        document.getElementById('ocr-res-serial').value = parsed.serial;
+        document.getElementById('ocr-raw-text').textContent = text || '(لم يُكتشف نص واضح)';
+
+        statusText.textContent = (parsed.gtin || parsed.batch || parsed.expiry)
+          ? 'اكتملت القراءة بنجاح!'
+          : 'اكتملت القراءة — لم يتم التعرف على GTIN أو Batch بوضوح، يمكنك التعديل يدويًا.';
+        pctText.textContent = '100%';
+        bar.style.width = '100%';
+        fieldsWrap.classList.remove('hidden');
+        applyBtn.classList.remove('hidden');
+      } catch (err) {
+        statusText.textContent = 'حدث خطأ أثناء قراءة الصورة. جرب إضاءة أوضح وصورة أقرب.';
+        pctText.textContent = '0%';
+        bar.style.width = '0%';
+      }
+    }
+
+    function applyOcrResult() {
+      const gtin = document.getElementById('ocr-res-gtin').value.trim();
+      const batch = document.getElementById('ocr-res-batch').value.trim();
+      const expiry = document.getElementById('ocr-res-expiry').value.trim();
+      const serial = document.getElementById('ocr-res-serial').value.trim();
+      const t = activeOcrTarget;
+
+      if (t === 'actual-rasd' || t === 'system-rasd') {
+        const prefix = t.startsWith('actual') ? 'actual' : 'system';
+        if (gtin) document.getElementById(`${prefix}-rasd-gtin`).value = gtin;
+        if (batch) document.getElementById(`${prefix}-rasd-batch`).value = batch;
+        if (expiry) document.getElementById(`${prefix}-rasd-expiry`).value = expiry;
+        if (serial) document.getElementById(`${prefix}-rasd-serial`).value = serial;
+        if (gtin) {
+          const found = lookupDrugName(gtin);
+          const nameEl = document.getElementById(`${prefix}-rasd-name`);
+          if (found && found.name && !nameEl.value.trim()) nameEl.value = found.name;
+        }
+        checkRasdDuplicateSerial(prefix, serial, gtin);
+        const st = document.getElementById(`${prefix}-rasd-status`);
+        if (st) {
+          st.textContent = `✅ تمت تعبئة البيانات من قراءة النص (OCR)` + (gtin ? ` — GTIN: ${gtin}` : '') + (batch ? ` | Batch: ${batch}` : '');
+          st.className = 'text-xs font-bold text-emerald-700';
+        }
+        showToast('تمت تعبئة بيانات رصد من الصورة');
+      } else if (t === 'actual-new' || t === 'system-new') {
+        const prefix = t.startsWith('actual') ? 'actual' : 'system';
+        if (gtin) {
+          const bEl = document.getElementById(`${prefix}-barcode`);
+          bEl.value = gtin;
+          bEl.dispatchEvent(new Event('input'));
+        }
+        if (batch) document.getElementById(`${prefix}-batch`).value = batch;
+        if (expiry) {
+          const [y, m] = expiry.split('-').map(Number);
+          if (y && m) {
+            document.getElementById(`${prefix}-exp-year`).value = String(y);
+            document.getElementById(`${prefix}-exp-month`).value = String(m);
+            document.getElementById(`${prefix}-exp-month`).dispatchEvent(new Event('change'));
+          }
+        }
+        showToast('تمت تعبئة الحقول من قراءة النص (OCR)');
+      } else if (t === 'dict-manual') {
+        if (gtin) {
+          document.getElementById('dict-barcode').value = gtin;
+          document.getElementById('dict-name').focus();
+          showToast('تمت قراءة الباركود/GTIN في القاموس');
+        }
+      } else if (t === 'recall') {
+        const val = batch || gtin;
+        if (val) {
+          const ta = document.getElementById('recall-batches-input');
+          ta.value = ta.value.trim() ? `${ta.value.trim()}\n${val}` : val;
+          runRecallCheck();
+          showToast(`تمت إضافة ${val} وفحص المخزون`);
+        } else {
+          showToast('لم يُستخرج رقم تشغيلة أو GTIN من الصورة', 'error');
+        }
+      }
+      closeOcrModal();
+    }
+
+    // ==================== ENHANCED RECALL BATCH CHECK ====================
+    function normalizeBatchToken(val, fuzzy = false) {
+      let s = String(val || '').trim().toUpperCase();
+      if (fuzzy) s = s.replace(/[\s\-_\/.]+/g, '');
+      return s;
+    }
+
+    function getActiveRecallMatches() {
+      const saved = state.recalls || [];
+      if (saved.length === 0) return [];
+      const tokenSet = new Set(saved.map(r => normalizeBatchToken(r.batch, true)).filter(Boolean));
+      const matches = [];
+      ['actual', 'system'].forEach(key => {
+        (state[key] || []).forEach(item => {
+          const b = normalizeBatchToken(item.batch, true);
+          const g = normalizeBarcodeKey(item.barcode);
+          if ((b && tokenSet.has(b)) || (g && tokenSet.has(normalizeBatchToken(g, true)))) {
+            matches.push({ item, sourceKey: key });
+          }
+        });
+      });
+      return matches;
+    }
+
+    function updateRecallBadges() {
+      const n = getActiveRecallMatches().length;
+      ['nav-recall-badge', 'mobile-recall-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(n);
+        if (n > 0) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+    }
+
+    function notifyIfRecalledItem(item, type) {
+      const saved = state.recalls || [];
+      if (saved.length === 0 || !item) return;
+      const b = normalizeBatchToken(item.batch, true);
+      const hit = b ? saved.find(r => normalizeBatchToken(r.batch, true) === b) : null;
+      if (hit) {
+        const msg = `🚨 تحذير سحب (Recall)! التشغيلة (${item.batch}) للصنف "${item.name || item.barcode}" مسجلة في قائمة السحوبات النشطة` + (hit.note ? ` — السبب: ${hit.note}` : '') + `. يرجى عزلها فورًا وعدم صرفها!`;
+        openConfirmModal('🚨 تحذير تشغيلة مسحوبة (Recall)', msg, () => {
+          switchMainTab('dictionary');
+          switchSubSection('dictionary', 'recall');
+          document.getElementById('recall-batches-input').value = item.batch;
+          runRecallCheck();
+        });
+      }
+    }
+
+    function renderRecallWatchlist() {
+      const tbody = document.getElementById('recall-watchlist-tbody');
+      const countEl = document.getElementById('recall-watchlist-count');
+      const list = state.recalls || [];
+      if (countEl) countEl.textContent = String(list.length);
+      if (!tbody) return;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-5 text-center text-slate-400">لا توجد تشغيلات محفوظة في قائمة السحوبات النشطة حاليًا</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-mono text-xs font-extrabold text-rose-700">${escapeHtml(r.batch)}</td>
+          <td class="p-2.5 text-xs text-slate-700">${escapeHtml(r.note || '—')}</td>
+          <td class="p-2.5 text-xs text-slate-500">${r.createdAt ? new Date(r.createdAt).toLocaleDateString('ar-EG') : '—'}</td>
+          <td class="p-2.5 text-center">
+            <button type="button" data-rw-del="${r.id}" class="rw-del-btn w-7 h-7 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold" title="حذف">✕</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('.rw-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.recalls = (state.recalls || []).filter(x => x.id !== btn.dataset.rwDel);
+          saveState();
+          renderRecallWatchlist();
+          updateRecallBadges();
+          showToast('تمت إزالة التشغيلة من القائمة النشطة');
+        });
+      });
+    }
+
+    function parseRecallInputTokens() {
+      const raw = document.getElementById('recall-batches-input').value || '';
+      return Array.from(new Set(
+        raw.split(/[\s,،;؛\n\r]+/).map(x => String(x || '').trim()).filter(Boolean)
+      ));
+    }
+
+    function saveTokensToRecallWatchlist() {
+      const tokens = parseRecallInputTokens();
+      if (tokens.length === 0) {
+        showToast('أدخل أو الصق رقم تشغيلة واحد على الأقل لحفظه', 'error');
+        return;
+      }
+      const note = (document.getElementById('recall-note-input')?.value || '').trim();
+      if (!Array.isArray(state.recalls)) state.recalls = [];
+      let added = 0;
+      tokens.forEach(t => {
+        const norm = normalizeBatchToken(t, true);
+        if (!state.recalls.some(r => normalizeBatchToken(r.batch, true) === norm)) {
+          state.recalls.unshift({ id: `rc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, batch: t.toUpperCase(), note, createdAt: Date.now() });
+          added++;
+        }
+      });
+      saveState();
+      renderRecallWatchlist();
+      updateRecallBadges();
+      showToast(added > 0 ? `تم حفظ ${added} تشغيلة في قائمة السحوبات النشطة` : 'جميع التشغيلات المدخلة محفوظة مسبقًا');
+    }
+
+    function runRecallCheck(customTokens = null) {
+      const tokens = Array.isArray(customTokens) ? customTokens : parseRecallInputTokens();
+      const fuzzy = document.getElementById('recall-fuzzy-toggle')?.checked !== false;
+      const matchGtin = document.getElementById('recall-match-gtin-toggle')?.checked === true;
+
+      const banner = document.getElementById('recall-result-banner');
+      const wrap = document.getElementById('recall-results-wrap');
+      const actionBar = document.getElementById('recall-action-bar');
+      const tbody = document.getElementById('recall-results-tbody');
+
+      if (tokens.length === 0) {
+        showToast('يرجى لصق رقم تشغيلة واحد على الأقل للفحص', 'error');
+        return;
+      }
+
+      const tokenSet = new Set(tokens.map(t => normalizeBatchToken(t, fuzzy)).filter(Boolean));
+      const gtinNormSet = matchGtin ? new Set(tokens.map(t => normalizeBarcodeKey(t)).filter(Boolean)) : new Set();
+      lastRecallQueries = tokens;
+      const matches = [];
+
+      const scanList = (arr, sourceKey, sourceLabel) => {
+        (arr || []).forEach(item => {
+          const b = normalizeBatchToken(item.batch, fuzzy);
+          const g = matchGtin ? normalizeBarcodeKey(item.barcode) : '';
+          if ((b && tokenSet.has(b)) || (matchGtin && g && gtinNormSet.has(g))) {
+            matches.push({ item, sourceKey, sourceLabel });
+          }
+        });
+      };
+
+      scanList(state.actual, 'actual', 'الرصيد الفعلي');
+      scanList(state.system, 'system', 'رصيد السيستم');
+      scanList(state.archive, 'archive', 'الأرشيف');
+      lastRecallMatches = matches;
+
+      banner.classList.remove('hidden');
+      if (matches.length === 0) {
+        banner.className = 'rounded-xl p-4 text-sm font-bold border bg-emerald-50 border-emerald-200 text-emerald-800';
+        banner.textContent = `✅ المخزون سليم — تم فحص ${tokens.length} رقم تشغيلة ولا توجد أي مطابقات في الفعلي أو السيستم أو الأرشيف.`;
+        wrap.classList.add('hidden');
+        actionBar.classList.add('hidden');
+        return;
+      }
+
+      banner.className = 'rounded-xl p-4 text-sm font-bold border bg-rose-50 border-rose-300 text-rose-900';
+      const activeCount = matches.filter(m => m.sourceKey !== 'archive').length;
+      const archCount = matches.filter(m => m.sourceKey === 'archive').length;
+      const activeUnits = matches.filter(m => m.sourceKey !== 'archive').reduce((s, m) => s + (Number(m.item.qty) || 0), 0);
+      banner.textContent = `🚨 تحذير سحب (Recall)! تم العثور على ${matches.length} سجل مطابق (${activeCount} نشط بإجمالي ${activeUnits} وحدة، و${archCount} بالأرشيف). يرجى عزل الأصناف النشطة فورًا!`;
+      wrap.classList.remove('hidden');
+      actionBar.classList.remove('hidden');
+
+      tbody.innerHTML = matches.map(({ item, sourceKey, sourceLabel }) => {
+        const badgeCls = sourceKey === 'actual' ? 'bg-teal-100 text-teal-800'
+          : (sourceKey === 'system' ? 'bg-sky-100 text-sky-800' : 'bg-indigo-100 text-indigo-800');
+        const actions = sourceKey === 'archive'
+          ? `<span class="text-[11px] text-slate-400">مؤرشف</span>`
+          : `<div class="inline-flex items-center gap-1">
+               <button type="button" data-rec-detail-type="${sourceKey}" data-rec-detail-id="${item.id}" title="التفاصيل" class="rec-detail-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 font-black text-xs">!</button>
+               <button type="button" data-rec-edit-type="${sourceKey}" data-rec-edit-id="${item.id}" title="تعديل" class="rec-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs">✏️</button>
+               <button type="button" data-rec-quarantine-type="${sourceKey}" data-rec-quarantine-id="${item.id}" title="عزل كمرتجع سحب (Recall)" class="rec-quarantine-btn px-2 h-7 rounded-lg bg-rose-600 text-white hover:bg-rose-700 text-[11px] font-bold">🚫 عزل</button>
+             </div>`;
+        return `
+          <tr class="hover:bg-rose-50/60">
+            <td class="p-3"><span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${badgeCls}">${sourceLabel}</span></td>
+            <td class="p-3 font-mono text-xs font-extrabold text-rose-700">${escapeHtml(item.batch || '')}</td>
+            <td class="p-3 font-bold text-slate-900">${escapeHtml(item.name || '—')}</td>
+            <td class="p-3 font-mono text-xs text-slate-700">${escapeHtml(item.barcode || '')}</td>
+            <td class="p-3 font-bold">${item.qty}</td>
+            <td class="p-3 text-xs font-bold">${item.expiryDate || ''}</td>
+            <td class="p-3 text-xs">${escapeHtml(valToText(item.locations) || '—')}</td>
+            <td class="p-3 text-center">${actions}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.rec-detail-btn').forEach(btn => {
+        btn.addEventListener('click', () => openDetailsModal(btn.dataset.recDetailType, btn.dataset.recDetailId));
+      });
+      tbody.querySelectorAll('.rec-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(btn.dataset.recEditType, btn.dataset.recEditId));
+      });
+      tbody.querySelectorAll('.rec-quarantine-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const src = btn.dataset.recQuarantineType;
+          const id = btn.dataset.recQuarantineId;
+          const item = (state[src] || []).find(x => x.id === id);
+          if (!item) return;
+          openConfirmModal('عزل صنف مسحوب (Recall)', `سيتم نقل "${item.name || item.barcode}" (تشغيلة: ${item.batch}) فورًا إلى الأرشيف بسبب: سحب من الهيئة (Recall). هل تريد المتابعة؟`, () => {
+            state.archive.unshift({
+              ...item,
+              archiveSource: src,
+              archiveReason: 'سحب من الهيئة (Recall)',
+              archivedAt: Date.now()
+            });
+            state[src] = state[src].filter(x => x.id !== id);
+            saveState();
+            refreshAll();
+            runRecallCheck(lastRecallQueries);
+            showToast('تم عزل الصنف ونقله للأرشيف (سحب من الهيئة)');
+          });
+        });
+      });
+    }
+
+    function exportRecallResultsExcel() {
+      if (lastRecallMatches.length === 0) return;
+      const rows = lastRecallMatches.map(({ item, sourceLabel }) => ({
+        'المصدر': sourceLabel,
+        'رقم التشغيلة': item.batch || '',
+        'الباركود / GTIN': item.barcode || '',
+        'اسم الصنف': item.name || '',
+        'الرقم التسلسلي': item.serial || '',
+        'الكمية': item.qty,
+        'تاريخ الانتهاء': item.expiryDate || '',
+        'المكان': valToText(item.locations)
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'نتائج السحب Recall');
+      XLSX.writeFile(wb, `فحص_تشغيلات_مسحوبة_${toLocalDateStr()}.xlsx`);
+      showToast('تم تصدير نتائج فحص التشغيلات');
+    }
+
+    function printRecallReportPDF() {
+      if (lastRecallMatches.length === 0) return;
+      const area = document.getElementById('print-report-area');
+      const rowsHtml = lastRecallMatches.map(({ item, sourceLabel }) => `
+        <tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(sourceLabel)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;font-family:monospace;font-weight:bold;">${escapeHtml(item.batch || '')}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(item.name || '—')}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;font-family:monospace;">${escapeHtml(item.barcode || '')}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${item.qty}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(item.expiryDate || '')}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(valToText(item.locations) || '—')}</td>
+        </tr>
+      `).join('');
+      area.innerHTML = `
+        <div dir="rtl" style="font-family:Cairo,sans-serif;padding:20px;">
+          <h1 style="color:#9f1239;margin-bottom:6px;">تقرير فحص التشغيلات المسحوبة (Recall) — صيدلية برو</h1>
+          <p style="font-size:12px;color:#475569;margin-bottom:14px;">التاريخ: ${new Date().toLocaleString('ar-EG')} | إجمالي المطابقات: ${lastRecallMatches.length}</p>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr style="background:#ffe4e6;">
+                <th style="border:1px solid #cbd5e1;padding:6px;">المصدر</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;">رقم التشغيلة</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;">اسم الصنف</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;">الباركود / GTIN</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;">الكمية</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;">تاريخ الانتهاء</th>
+                <th style="border:1px solid #cbd5e1;padding:6px;">المكان</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+      area.classList.remove('hidden');
+      window.print();
+      setTimeout(() => area.classList.add('hidden'), 500);
+    }
+
+    function copyRecallWhatsAppAlert() {
+      if (lastRecallMatches.length === 0) return;
+      const lines = [
+        `🚨 *تنبيه عاجل — تشغيلات مسحوبة (Recall)*`,
+        `📅 التاريخ: ${new Date().toLocaleDateString('ar-EG')}`,
+        `تم العثور على *${lastRecallMatches.length}* سجل مطابق في الصيدلية:`,
+        ''
+      ];
+      lastRecallMatches.slice(0, 25).forEach(({ item, sourceLabel }, i) => {
+        lines.push(`${i + 1}. [${sourceLabel}] ${item.name || item.barcode} — تشغيلة: *${item.batch}* — كمية: ${item.qty} — انتهاء: ${item.expiryDate}`);
+      });
+      copyTextSafe(lines.join('\n'), 'تم نسخ تنبيه السحب جاهزًا للواتساب');
+    }
+
     function refreshAll() {
       renderDropdownFields('actual');
       renderDropdownFields('system');
@@ -3093,6 +4374,9 @@
       renderRasdDropdownFields('system');
       renderDropdownSettings();
       renderAutoBackupSection();
+      renderDictionaryTab();
+      renderRecallWatchlist();
+      updateRecallBadges();
       renderStockTable('actual');
       renderStockTable('system');
       updateKPIs();
@@ -3302,6 +4586,7 @@
         btn.addEventListener('click', () => openScanner(btn.dataset.scanFor));
       });
       document.getElementById('close-scanner-btn').addEventListener('click', stopScanner);
+      document.getElementById('scanner-torch-btn').addEventListener('click', toggleScannerTorch);
       document.getElementById('scanner-apply-manual-btn').addEventListener('click', () => {
         const val = document.getElementById('scanner-manual-fallback').value.trim();
         if (val && activeScanTargetId) {
@@ -3333,6 +4618,8 @@
             const parsed = JSON.parse(ev.target.result);
             if (parsed && parsed.dropdowns && Array.isArray(parsed.actual) && Array.isArray(parsed.system)) {
               if (!Array.isArray(parsed.archive)) parsed.archive = [];
+              if (!Array.isArray(parsed.dictionary)) parsed.dictionary = [];
+              if (!Array.isArray(parsed.recalls)) parsed.recalls = [];
               state = parsed;
               saveState();
               refreshAll();
@@ -3377,6 +4664,193 @@
         const cfg = loadAutoBackupConfig();
         createAutoBackupSnapshot(cfg.autoDownload);
         showToast('تم أخذ نسخة احتياطية تلقائية بنجاح');
+      });
+
+
+      // WhatsApp Modal
+      document.getElementById('close-whatsapp-btn').addEventListener('click', () => document.getElementById('whatsapp-modal').classList.add('hidden'));
+      document.getElementById('wa-cancel-btn').addEventListener('click', () => document.getElementById('whatsapp-modal').classList.add('hidden'));
+      ['wa-inc-expired', 'wa-inc-critical', 'wa-inc-warning'].forEach(id => {
+        document.getElementById(id).addEventListener('change', refreshWhatsAppPreview);
+      });
+      document.getElementById('wa-copy-btn').addEventListener('click', () => {
+        copyTextSafe(document.getElementById('whatsapp-message-preview').value, 'تم نسخ ملخص الواتساب');
+      });
+      document.getElementById('wa-send-btn').addEventListener('click', () => {
+        const text = document.getElementById('whatsapp-message-preview').value.trim();
+        if (!text) return;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      });
+
+      // Dictionary Import / Export / Manual / Recall
+      document.getElementById('dict-download-template-btn').addEventListener('click', downloadDictionaryTemplate);
+      document.getElementById('dict-export-excel-btn').addEventListener('click', exportDictionaryExcel);
+
+      document.getElementById('dict-upload-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = new Uint8Array(ev.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            pendingUploadDict = parseDictionaryRows(rows);
+            if (pendingUploadDict.length === 0) {
+              showToast('لم يتم العثور على صفوف صالحة تحتوي على الباركود واسم الدواء', 'error');
+              return;
+            }
+            document.getElementById('dict-upload-summary').textContent = `تمت قراءة ${pendingUploadDict.length} صنف صالح من الملف. اختر الدمج أو الاستبدال.`;
+            document.getElementById('dict-upload-preview-tbody').innerHTML = pendingUploadDict.slice(0, 50).map((it, i) => `
+              <tr>
+                <td class="p-2 text-xs text-slate-400">${i + 1}</td>
+                <td class="p-2 font-mono text-xs font-bold">${escapeHtml(it.barcode)}</td>
+                <td class="p-2 font-bold text-slate-800">${escapeHtml(it.name)}</td>
+              </tr>
+            `).join('');
+            document.getElementById('dict-upload-preview-wrap').classList.remove('hidden');
+          } catch (err) {
+            showToast('تعذر قراءة الملف — تأكد أنه ملف Excel أو CSV سليم', 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      document.getElementById('dict-confirm-merge-btn').addEventListener('click', () => {
+        if (pendingUploadDict.length === 0) return;
+        pendingUploadDict.forEach(it => upsertDictionaryEntry(it.barcode, it.name));
+        pendingUploadDict = [];
+        document.getElementById('dict-upload-preview-wrap').classList.add('hidden');
+        document.getElementById('dict-upload-input').value = '';
+        saveState();
+        renderDictionaryTab();
+        showToast('تم دمج وتحديث قاموس الأصناف بنجاح');
+      });
+
+      document.getElementById('dict-confirm-replace-btn').addEventListener('click', () => {
+        if (pendingUploadDict.length === 0) return;
+        openConfirmModal('استبدال قاموس الأصناف', `سيتم استبدال القاموس الحالي بـ ${pendingUploadDict.length} صنف جديد. هل تريد المتابعة؟`, () => {
+          state.dictionary = [...pendingUploadDict];
+          pendingUploadDict = [];
+          document.getElementById('dict-upload-preview-wrap').classList.add('hidden');
+          document.getElementById('dict-upload-input').value = '';
+          saveState();
+          renderDictionaryTab();
+          showToast('تم استبدال قاموس الأصناف بنجاح');
+        });
+      });
+
+      document.getElementById('dict-cancel-upload-btn').addEventListener('click', () => {
+        pendingUploadDict = [];
+        document.getElementById('dict-upload-preview-wrap').classList.add('hidden');
+        document.getElementById('dict-upload-input').value = '';
+      });
+
+      document.getElementById('dict-manual-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('dict-barcode').value.trim();
+        const name = document.getElementById('dict-name').value.trim();
+        if (!upsertDictionaryEntry(code, name)) {
+          showToast('يرجى إدخال الباركود واسم الدواء', 'error');
+          return;
+        }
+        saveState();
+        renderDictionaryTab();
+        document.getElementById('dict-manual-form').reset();
+        showToast('تم حفظ الصنف في القاموس بنجاح');
+      });
+
+      document.getElementById('dict-manual-reset-btn').addEventListener('click', () => {
+        document.getElementById('dict-manual-form').reset();
+      });
+
+      document.getElementById('dict-search-input').addEventListener('input', renderDictionaryTab);
+
+      document.getElementById('dict-clear-all-btn').addEventListener('click', () => {
+        if (!state.dictionary || state.dictionary.length === 0) return;
+        openConfirmModal('مسح القاموس بالكامل', 'هل أنت متأكد من حذف جميع الأصناف من القاموس المحلي؟', () => {
+          state.dictionary = [];
+          saveState();
+          renderDictionaryTab();
+          showToast('تم مسح القاموس بنجاح');
+        });
+      });
+
+      // OCR Modal listeners
+      document.querySelectorAll('.open-ocr-btn').forEach(btn => {
+        btn.addEventListener('click', () => openOcrModal(btn.dataset.ocrTarget));
+      });
+      document.getElementById('close-ocr-btn').addEventListener('click', closeOcrModal);
+      document.getElementById('ocr-cancel-btn').addEventListener('click', closeOcrModal);
+      document.getElementById('ocr-camera-input').addEventListener('change', (e) => handleOcrFile(e.target.files[0]));
+      document.getElementById('ocr-gallery-input').addEventListener('change', (e) => handleOcrFile(e.target.files[0]));
+      document.getElementById('ocr-apply-btn').addEventListener('click', applyOcrResult);
+
+      // Enhanced Recall listeners
+      document.getElementById('recall-check-btn').addEventListener('click', () => runRecallCheck());
+      document.getElementById('recall-save-watch-btn').addEventListener('click', saveTokensToRecallWatchlist);
+      document.getElementById('recall-check-saved-btn').addEventListener('click', () => {
+        const list = (state.recalls || []).map(r => r.batch).filter(Boolean);
+        if (list.length === 0) {
+          showToast('قائمة السحوبات النشطة فارغة', 'info');
+          return;
+        }
+        document.getElementById('recall-batches-input').value = list.join('\n');
+        runRecallCheck(list);
+      });
+      document.getElementById('recall-clear-btn').addEventListener('click', () => {
+        document.getElementById('recall-batches-input').value = '';
+        document.getElementById('recall-note-input').value = '';
+        document.getElementById('recall-result-banner').classList.add('hidden');
+        document.getElementById('recall-results-wrap').classList.add('hidden');
+        document.getElementById('recall-action-bar').classList.add('hidden');
+        lastRecallMatches = [];
+      });
+      document.getElementById('recall-export-btn').addEventListener('click', exportRecallResultsExcel);
+      document.getElementById('recall-whatsapp-btn').addEventListener('click', copyRecallWhatsAppAlert);
+      document.getElementById('recall-print-btn').addEventListener('click', printRecallReportPDF);
+      document.getElementById('recall-watchlist-clear-btn').addEventListener('click', () => {
+        if (!state.recalls || state.recalls.length === 0) return;
+        openConfirmModal('مسح قائمة السحوبات النشطة', 'هل تريد حذف جميع التشغيلات المحفوظة من قائمة المراقبة؟', () => {
+          state.recalls = [];
+          saveState();
+          renderRecallWatchlist();
+          updateRecallBadges();
+          showToast('تم مسح قائمة السحوبات النشطة');
+        });
+      });
+      document.getElementById('recall-upload-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = new Uint8Array(ev.target.result);
+            const wb = XLSX.read(data, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            if (!rows || rows.length === 0) {
+              showToast('الملف فارغ', 'error');
+              return;
+            }
+            const keys = Object.keys(rows[0] || {});
+            const findKey = (pats) => keys.find(k => pats.some(p => k.toLowerCase().replace(/\s+/g, '').includes(p)));
+            const batchKey = findKey(['batch', 'lot', 'تشغيلة', 'التشغيلة', 'باتش', 'bn']) || keys[0];
+            const foundTokens = Array.from(new Set(rows.map(r => String(r[batchKey] || '').trim()).filter(Boolean)));
+            if (foundTokens.length === 0) {
+              showToast('لم يتم العثور على أرقام تشغيلات داخل الملف', 'error');
+              return;
+            }
+            document.getElementById('recall-batches-input').value = foundTokens.join('\n');
+            runRecallCheck(foundTokens);
+            showToast(`تم استيراد وفحص ${foundTokens.length} رقم تشغيلة من الملف`);
+          } catch (err) {
+            showToast('تعذر قراءة الملف — تأكد أنه ملف Excel أو CSV سليم', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsArrayBuffer(file);
       });
 
       checkScheduledAutoBackup();
