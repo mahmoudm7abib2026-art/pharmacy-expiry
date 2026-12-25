@@ -53,10 +53,11 @@
       }
     }
   </style>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="صيدلية برو" />
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
@@ -617,22 +618,25 @@
             <h2 class="text-base md:text-lg font-extrabold text-slate-800">📤 تصدير بيانات الرصيد الفعلي</h2>
             <p class="text-xs text-slate-500 mt-1">اختر الصيغة المناسبة لتصدير جميع أصناف الرصيد الفعلي المسجلة بالصيدلية.</p>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button type="button" data-export-source="actual" data-export-format="xlsx" class="export-data-btn p-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/80 text-right transition flex flex-col gap-2">
-              <span class="text-2xl">📊</span>
-              <span class="text-sm font-extrabold text-emerald-900">تصدير ملف Excel (.xlsx)</span>
-              <span class="text-xs text-emerald-700">ملف جدول بيانات كامل منسق بالأعمدة العربية</span>
-            </button>
-            <button type="button" data-export-source="actual" data-export-format="csv" class="export-data-btn p-5 rounded-2xl border border-sky-200 bg-sky-50/60 hover:bg-sky-100/80 text-right transition flex flex-col gap-2">
-              <span class="text-2xl">📄</span>
-              <span class="text-sm font-extrabold text-sky-900">تصدير ملف CSV (.csv)</span>
-              <span class="text-xs text-sky-700">ملف نصي مفصول بفواصل متوافق مع كل الأنظمة</span>
-            </button>
-            <button type="button" data-export-source="actual" data-export-format="pdf" class="export-data-btn p-5 rounded-2xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/80 text-right transition flex flex-col gap-2">
-              <span class="text-2xl">📕</span>
-              <span class="text-sm font-extrabold text-rose-900">تصدير تقرير PDF</span>
-              <span class="text-xs text-rose-700">تقرير جاهز للطباعة والحفظ بصيغة PDF</span>
-            </button>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">1. نوع الملف</label>
+                <select id="exp-fmt-actual" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700">
+                  <option value="xlsx">📊 Excel (.xlsx)</option>
+                  <option value="csv">📄 CSV (.csv)</option>
+                  <option value="pdf">📕 PDF</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">2. وجهة التصدير</label>
+                <select id="exp-dst-actual" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700">
+                  <option value="device">📱 تخزين على الهاتف</option>
+                  <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+                </select>
+              </div>
+              <button type="button" data-unified-export="actual" class="unified-export-btn w-full px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition">📤 تصدير الرصيد الفعلي</button>
+            </div>
           </div>
         </div>
       </div>
@@ -848,22 +852,25 @@
             <h2 class="text-base md:text-lg font-extrabold text-slate-800">📤 تصدير بيانات رصيد السيستم</h2>
             <p class="text-xs text-slate-500 mt-1">اختر الصيغة المناسبة لتصدير جميع أصناف رصيد السيستم المسجلة.</p>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button type="button" data-export-source="system" data-export-format="xlsx" class="export-data-btn p-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100/80 text-right transition flex flex-col gap-2">
-              <span class="text-2xl">📊</span>
-              <span class="text-sm font-extrabold text-emerald-900">تصدير ملف Excel (.xlsx)</span>
-              <span class="text-xs text-emerald-700">ملف جدول بيانات كامل منسق بالأعمدة العربية</span>
-            </button>
-            <button type="button" data-export-source="system" data-export-format="csv" class="export-data-btn p-5 rounded-2xl border border-sky-200 bg-sky-50/60 hover:bg-sky-100/80 text-right transition flex flex-col gap-2">
-              <span class="text-2xl">📄</span>
-              <span class="text-sm font-extrabold text-sky-900">تصدير ملف CSV (.csv)</span>
-              <span class="text-xs text-sky-700">ملف نصي مفصول بفواصل متوافق مع كل الأنظمة</span>
-            </button>
-            <button type="button" data-export-source="system" data-export-format="pdf" class="export-data-btn p-5 rounded-2xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/80 text-right transition flex flex-col gap-2">
-              <span class="text-2xl">📕</span>
-              <span class="text-sm font-extrabold text-rose-900">تصدير تقرير PDF</span>
-              <span class="text-xs text-rose-700">تقرير جاهز للطباعة والحفظ بصيغة PDF</span>
-            </button>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">1. نوع الملف</label>
+                <select id="exp-fmt-system" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700">
+                  <option value="xlsx">📊 Excel (.xlsx)</option>
+                  <option value="csv">📄 CSV (.csv)</option>
+                  <option value="pdf">📕 PDF</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">2. وجهة التصدير</label>
+                <select id="exp-dst-system" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700">
+                  <option value="device">📱 تخزين على الهاتف</option>
+                  <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+                </select>
+              </div>
+              <button type="button" data-unified-export="system" class="unified-export-btn w-full px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition">📤 تصدير رصيد السيستم</button>
+            </div>
           </div>
         </div>
       </div>
@@ -945,9 +952,18 @@
       <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <h2 class="text-base md:text-lg font-extrabold text-slate-800">⏳ مراقبة الصلاحية والتنبيهات الذكية</h2>
-          <button id="expiry-export-xlsx" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition self-start md:self-auto">
-            📥 تصدير تقرير الصلاحية (Excel)
-          </button>
+          <div class="inline-flex flex-wrap items-center gap-2">
+      <select id="exp-fmt-expiry" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option value="xlsx">📊 Excel (.xlsx)</option>
+        <option value="csv">📄 CSV (.csv)</option>
+        <option value="pdf">📕 PDF</option>
+      </select>
+      <select id="exp-dst-expiry" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="device">📱 تخزين على الهاتف</option>
+        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+      </select>
+      <button type="button" data-unified-export="expiry" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير</button>
+    </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -1036,9 +1052,18 @@
             <option value="surplus">🔵 زيادة (الفعلي &gt; السيستم)</option>
             <option value="match">🟢 مطابق تمامًا</option>
           </select>
-          <button id="reconcile-export-xlsx" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
-            📥 تصدير تقرير الجرد (Excel)
-          </button>
+          <div class="inline-flex flex-wrap items-center gap-2">
+      <select id="exp-fmt-reconcile" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option value="xlsx">📊 Excel (.xlsx)</option>
+        <option value="csv">📄 CSV (.csv)</option>
+        <option value="pdf">📕 PDF</option>
+      </select>
+      <select id="exp-dst-reconcile" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="device">📱 تخزين على الهاتف</option>
+        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+      </select>
+      <button type="button" data-unified-export="reconcile" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير</button>
+    </div>
         </div>
       </div>
 
@@ -1154,8 +1179,18 @@
               <input id="records-daily-date" type="date" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
             </div>
             <div class="flex gap-2">
-              <button id="records-daily-export-xlsx" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📊 تصدير Excel</button>
-              <button id="records-daily-export-pdf" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">📕 تصدير PDF</button>
+              <div class="inline-flex flex-wrap items-center gap-2">
+      <select id="exp-fmt-records-daily" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option value="xlsx">📊 Excel (.xlsx)</option>
+        <option value="csv">📄 CSV (.csv)</option>
+        <option value="pdf">📕 PDF</option>
+      </select>
+      <select id="exp-dst-records-daily" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="device">📱 تخزين على الهاتف</option>
+        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+      </select>
+      <button type="button" data-unified-export="records-daily" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير</button>
+    </div>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -1195,8 +1230,18 @@
               </select>
             </div>
             <div class="flex gap-2">
-              <button id="records-expiry-export-xlsx" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📊 تصدير Excel</button>
-              <button id="records-expiry-export-pdf" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">📕 تصدير PDF</button>
+              <div class="inline-flex flex-wrap items-center gap-2">
+      <select id="exp-fmt-records-expiry" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option value="xlsx">📊 Excel (.xlsx)</option>
+        <option value="csv">📄 CSV (.csv)</option>
+        <option value="pdf">📕 PDF</option>
+      </select>
+      <select id="exp-dst-records-expiry" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="device">📱 تخزين على الهاتف</option>
+        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+      </select>
+      <button type="button" data-unified-export="records-expiry" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير</button>
+    </div>
             </div>
           </div>
           <div class="overflow-x-auto">
@@ -1226,7 +1271,18 @@
               <h2 class="text-base font-extrabold text-slate-800">📦 الأرشيف (الأصناف التي تم تصريفها قبل انتهاء الصلاحية)</h2>
               <p class="text-xs text-slate-500 mt-0.5">الأصناف التي تم بيعها أو إرجاعها للمخزن أو تحويلها لصيدلية أخرى.</p>
             </div>
-            <button id="archive-export-xlsx" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold self-start md:self-auto">📊 تصدير الأرشيف Excel</button>
+            <div class="inline-flex flex-wrap items-center gap-2">
+      <select id="exp-fmt-archive" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option value="xlsx">📊 Excel (.xlsx)</option>
+        <option value="csv">📄 CSV (.csv)</option>
+        <option value="pdf">📕 PDF</option>
+      </select>
+      <select id="exp-dst-archive" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="device">📱 تخزين على الهاتف</option>
+        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+      </select>
+      <button type="button" data-unified-export="archive" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير</button>
+    </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-right border-collapse">
@@ -1362,9 +1418,18 @@
               <button id="dict-download-template-btn" type="button" class="px-3.5 py-2 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 text-xs md:text-sm font-bold transition flex items-center gap-1.5">
                 <span>📄</span> تحميل قالب Excel
               </button>
-              <button id="dict-export-excel-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs md:text-sm font-bold transition flex items-center gap-1.5">
-                <span>📊</span> تصدير القاموس الحالي
-              </button>
+              <div class="inline-flex flex-wrap items-center gap-2">
+      <select id="exp-fmt-dict" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option value="xlsx">📊 Excel (.xlsx)</option>
+        <option value="csv">📄 CSV (.csv)</option>
+        <option value="pdf">📕 PDF</option>
+      </select>
+      <select id="exp-dst-dict" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="device">📱 تخزين على الهاتف</option>
+        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+      </select>
+      <button type="button" data-unified-export="dict" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير القاموس</button>
+    </div>
             </div>
           </div>
 
@@ -1519,9 +1584,18 @@
           <div id="recall-result-banner" class="hidden rounded-xl p-4 text-sm font-bold border"></div>
 
           <div id="recall-action-bar" class="hidden flex flex-wrap items-center gap-2">
-            <button id="recall-export-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs md:text-sm font-bold transition flex items-center gap-1.5">
-              <span>📊</span> تصدير النتائج Excel
-            </button>
+            <div class="inline-flex flex-wrap items-center gap-2">
+      <select id="exp-fmt-recall" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option value="xlsx">📊 Excel (.xlsx)</option>
+        <option value="csv">📄 CSV (.csv)</option>
+        <option value="pdf">📕 PDF</option>
+      </select>
+      <select id="exp-dst-recall" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="device">📱 تخزين على الهاتف</option>
+        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+      </select>
+      <button type="button" data-unified-export="recall" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير النتائج</button>
+    </div>
             <button id="recall-whatsapp-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold transition flex items-center gap-1.5">
               <span>📲</span> نسخ تنبيه واتساب
             </button>
@@ -3278,9 +3352,18 @@
       container.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <button id="dash-export-4sheets-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs md:text-sm font-bold shadow-sm transition flex items-center gap-2">
-              <span>📑</span> تصدير تقرير شامل (4 شيتات Excel)
-            </button>
+            <div class="inline-flex flex-wrap items-center gap-2">
+      <select id="exp-fmt-dashboard" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <option value="xlsx">📊 Excel (.xlsx)</option>
+        <option value="csv">📄 CSV (.csv)</option>
+        <option value="pdf">📕 PDF</option>
+      </select>
+      <select id="exp-dst-dashboard" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <option value="device">📱 تخزين على الهاتف</option>
+        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+      </select>
+      <button type="button" data-unified-export="dashboard" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير التقرير الشامل</button>
+    </div>
             <button id="dash-whatsapp-btn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold shadow-sm transition flex items-center gap-2">
               <span>📲</span> مشاركة ملخص واتساب
             </button>
@@ -3327,7 +3410,9 @@
         </div>
       `;
 
-      document.getElementById('dash-export-4sheets-btn').addEventListener('click', exportComprehensive4Sheets);
+      container.querySelectorAll('.unified-export-btn[data-unified-export="dashboard"]').forEach(btn => {
+        btn.addEventListener('click', () => runUnifiedExport('dashboard'));
+      });
       document.getElementById('dash-whatsapp-btn').addEventListener('click', openWhatsAppSummaryModal);
       document.getElementById('dash-goto-log-btn').addEventListener('click', () => { switchMainTab('records'); switchSubSection('records', 'latest20'); });
     }
@@ -5168,6 +5253,193 @@
       copyTextSafe(lines.join('\n'), 'تم نسخ تنبيه السحب جاهزًا للواتساب');
     }
 
+    // ==================== UNIFIED EXPORT ENGINE (EXCEL / CSV / PDF -> PHONE OR TELEGRAM) ====================
+    async function sendFileBlobToTelegram(blob, filename, caption = '') {
+      const cfg = loadCloudConfig();
+      const token = (cfg.tgToken || '').trim();
+      const chatId = (cfg.tgChatId || '').trim();
+      if (!token || !chatId) {
+        showToast('يرجى ربط تيليجرام أولًا من تبويبة الإعدادات ← النسخ الاحتياطي السحابي', 'error');
+        return false;
+      }
+      showToast('جارٍ إرسال الملف عبر تيليجرام...', 'info');
+      try {
+        const fd = new FormData();
+        fd.append('chat_id', chatId);
+        fd.append('document', blob, filename);
+        if (caption) fd.append('caption', caption);
+        const res = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: fd });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(`فشل الإرسال إلى تيليجرام: ${data.description || res.status}`, 'error');
+          return false;
+        }
+        showSaveBanner('تم الإرسال إلى تيليجرام بنجاح', filename);
+        showToast(`✅ تم إرسال "${filename}" عبر تيليجرام`);
+        return true;
+      } catch (e) {
+        showToast('تعذر الاتصال بتيليجرام — تحقق من الإنترنت وإعدادات البوت', 'error');
+        return false;
+      }
+    }
+
+    function rowsToCsvString(rows) {
+      if (!rows || rows.length === 0) return '\uFEFF';
+      const headers = Object.keys(rows[0]);
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(esc).join(',')];
+      rows.forEach(r => lines.push(headers.map(h => esc(r[h])).join(',')));
+      return '\uFEFF' + lines.join('\r\n');
+    }
+
+    function buildPrintableHtmlDoc(title, rows) {
+      const safeRows = rows && rows.length ? rows : [];
+      const headers = safeRows.length ? Object.keys(safeRows[0]) : [];
+      const thHtml = headers.map(h => `<th style="border:1px solid #cbd5e1;padding:6px;background:#f1f5f9;">${escapeHtml(h)}</th>`).join('');
+      const trHtml = safeRows.map(r => `<tr>${headers.map(h => `<td style="border:1px solid #cbd5e1;padding:6px;">${escapeHtml(r[h] ?? '')}</td>`).join('')}</tr>`).join('');
+      return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title>
+        <style>body{font-family:Cairo,Arial,sans-serif;padding:20px;color:#0f172a}table{width:100%;border-collapse:collapse;font-size:12px}h1{font-size:18px;margin-bottom:4px}</style>
+        </head><body><h1>${escapeHtml(title)}</h1><p style="font-size:12px;color:#475569">التاريخ: ${new Date().toLocaleString('ar-EG')} | عدد السجلات: ${safeRows.length}</p>
+        <table><thead><tr>${thHtml}</tr></thead><tbody>${trHtml}</tbody></table>
+        <script>window.onload=function(){window.print();};<\/script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body></html>`;
+    }
+
+    async function deliverExport({ title, fileBase, format, destination, rows, sheets }) {
+      const caption = `📄 ${title}\n📅 ${new Date().toLocaleString('ar-EG')}`;
+      if (format === 'xlsx') {
+        const wb = XLSX.utils.book_new();
+        if (Array.isArray(sheets) && sheets.length > 0) {
+          sheets.forEach(s => {
+            const ws = XLSX.utils.json_to_sheet(s.rows && s.rows.length ? s.rows : [{}]);
+            XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
+          });
+        } else {
+          if (!rows || rows.length === 0) { showToast('لا توجد بيانات للتصدير', 'error'); return; }
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), title.slice(0, 31));
+        }
+        const filename = `${fileBase}.xlsx`;
+        if (destination === 'telegram') {
+          const arr = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+          const blob = new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          await sendFileBlobToTelegram(blob, filename, caption);
+        } else {
+          XLSX.writeFile(wb, filename);
+          showSaveBanner('تم التصدير إلى الهاتف بنجاح', filename);
+          showToast(`تم تصدير ${filename}`);
+        }
+      } else if (format === 'csv') {
+        const csvRows = (rows && rows.length) ? rows : (sheets && sheets[0] ? sheets[0].rows : []);
+        if (!csvRows || csvRows.length === 0) { showToast('لا توجد بيانات للتصدير', 'error'); return; }
+        const filename = `${fileBase}.csv`;
+        const blob = new Blob([rowsToCsvString(csvRows)], { type: 'text/csv;charset=utf-8;' });
+        if (destination === 'telegram') {
+          await sendFileBlobToTelegram(blob, filename, caption);
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = filename; a.click();
+          URL.revokeObjectURL(url);
+          showSaveBanner('تم التصدير إلى الهاتف بنجاح', filename);
+          showToast(`تم تصدير ${filename}`);
+        }
+      } else if (format === 'pdf') {
+        const pdfRows = (rows && rows.length) ? rows : (sheets && sheets[0] ? sheets[0].rows : []);
+        if (!pdfRows || pdfRows.length === 0) { showToast('لا توجد بيانات للتصدير', 'error'); return; }
+        if (destination === 'telegram') {
+          const htmlDoc = buildPrintableHtmlDoc(title, pdfRows);
+          const filename = `${fileBase}_PDF_قابل_للطباعة.html`;
+          const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
+          const ok = await sendFileBlobToTelegram(blob, filename, `${caption}\n(افتح الملف على الهاتف للطباعة أو الحفظ كـ PDF)`);
+          if (ok) showToast('تم إرسال التقرير جاهزًا للفتح والحفظ كـ PDF على تيليجرام', 'info');
+        } else {
+          exportRowsToPDF(title, pdfRows);
+        }
+      }
+    }
+
+    function runUnifiedExport(key) {
+      const fmt = document.getElementById(`exp-fmt-${key}`)?.value || 'xlsx';
+      const dst = document.getElementById(`exp-dst-${key}`)?.value || 'device';
+
+      if (key === 'actual' || key === 'system') {
+        const title = key === 'actual' ? 'تقرير الرصيد الفعلي' : 'تقرير رصيد السيستم';
+        const fileBase = key === 'actual' ? 'الرصيد_الفعلي' : 'رصيد_السيستم';
+        deliverExport({ title, fileBase, format: fmt, destination: dst, rows: buildExportRows(key) });
+      } else if (key === 'expiry') {
+        const rows = getFilteredExpiryRows().map(r => ({
+          'الحالة': r._status.label, 'المصدر': r._source, 'الباركود': r.barcode, 'اسم الصنف': r.name,
+          'الكمية': r.qty, 'تاريخ الانتهاء': r.expiryDate, 'الأيام المتبقية': r._days, 'المكان': valToText(r.locations)
+        }));
+        deliverExport({ title: 'تقرير الصلاحية', fileBase: 'تقرير_الصلاحية', format: fmt, destination: dst, rows });
+      } else if (key === 'reconcile') {
+        const rows = buildReconciliationRows().map(r => ({
+          'الباركود': r.barcode, 'اسم الصنف': r.name, 'الرصيد الفعلي': r.actualQty,
+          'رصيد السيستم': r.systemQty, 'الفرق': r.diff
+        }));
+        deliverExport({ title: 'تقرير المطابقة', fileBase: 'تقرير_المطابقة_والجرد', format: fmt, destination: dst, rows });
+      } else if (key === 'dashboard') {
+        const actualRows = buildExportRows('actual');
+        const systemRows = buildExportRows('system');
+        const expiryRows = state.actual.map(item => {
+          const days = getDaysRemaining(item.expiryDate);
+          const st = getExpiryStatus(days);
+          return { 'الحالة': st.label, 'الباركود': item.barcode, 'اسم الصنف': item.name || '', 'الكمية': item.qty, 'تاريخ الانتهاء': item.expiryDate, 'الأيام المتبقية': days, 'المكان': valToText(item.locations) };
+        });
+        const recRows = buildReconciliationRows().map(r => ({
+          'الباركود': r.barcode, 'اسم الصنف': r.name, 'الرصيد الفعلي': r.actualQty, 'رصيد السيستم': r.systemQty, 'الفرق': r.diff
+        }));
+        deliverExport({
+          title: 'تقرير الصيدلية الشامل',
+          fileBase: 'تقرير_الصيدلية_الشامل',
+          format: fmt,
+          destination: dst,
+          rows: actualRows,
+          sheets: [
+            { name: 'الرصيد الفعلي', rows: actualRows },
+            { name: 'رصيد السيستم', rows: systemRows },
+            { name: 'الصلاحية', rows: expiryRows },
+            { name: 'المطابقة', rows: recRows }
+          ]
+        });
+      } else if (key === 'records-daily') {
+        const dVal = document.getElementById('records-daily-date').value || 'اليوم';
+        const rows = getDailyRecordRows().map(r => ({
+          'المصدر': r._source, 'الباركود': r.barcode, 'اسم الصنف': r.name || '', 'الكمية': r.qty, 'تاريخ الصلاحية': r.expiryDate
+        }));
+        deliverExport({ title: `سجل الإضافات ليوم ${dVal}`, fileBase: `سجل_${dVal}`, format: fmt, destination: dst, rows });
+      } else if (key === 'records-expiry') {
+        const rows = getRecordsExpiryRows().map(r => ({
+          'المصدر': r._source, 'الباركود': r.barcode, 'اسم الصنف': r.name || '', 'الكمية': r.qty, 'تاريخ الصلاحية': r.expiryDate, 'الأيام المتبقية': r._days
+        }));
+        deliverExport({ title: 'سجل الصلاحية حسب المدة', fileBase: 'سجل_الصلاحية', format: fmt, destination: dst, rows });
+      } else if (key === 'archive') {
+        const rows = (state.archive || []).map(r => ({
+          'المصدر': r.archiveSource === 'actual' ? 'الفعلي' : 'السيستم',
+          'الباركود': r.barcode, 'اسم الصنف': r.name || '', 'الكمية': r.qty,
+          'تاريخ الصلاحية': r.expiryDate, 'سبب الأرشفة': r.archiveReason || ''
+        }));
+        deliverExport({ title: 'أرشيف الأصناف', fileBase: 'أرشيف_الأصناف', format: fmt, destination: dst, rows });
+      } else if (key === 'dict') {
+        const rows = (state.dictionary || []).map(x => ({ 'الباركود / GTIN': x.barcode, 'اسم الدواء': x.name }));
+        deliverExport({ title: 'قاموس الأصناف', fileBase: `قاموس_الأصناف_${toLocalDateStr()}`, format: fmt, destination: dst, rows });
+      } else if (key === 'recall') {
+        const rows = lastRecallMatches.map(({ item, sourceLabel }) => ({
+          'المصدر': sourceLabel, 'رقم التشغيلة': item.batch || '', 'الباركود / GTIN': item.barcode || '',
+          'اسم الصنف': item.name || '', 'الرقم التسلسلي': item.serial || '', 'الكمية': item.qty,
+          'تاريخ الانتهاء': item.expiryDate || '', 'المكان': valToText(item.locations)
+        }));
+        deliverExport({ title: 'نتائج فحص التشغيلات المسحوبة (Recall)', fileBase: `فحص_تشغيلات_مسحوبة_${toLocalDateStr()}`, format: fmt, destination: dst, rows });
+      }
+    }
+
     function refreshAll() {
       renderDropdownFields('actual');
       renderDropdownFields('system');
@@ -5247,34 +5519,8 @@
         document.getElementById('system-file-input').value = '';
       });
 
-      document.querySelectorAll('.export-data-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const source = btn.dataset.exportSource;
-          const format = btn.dataset.exportFormat;
-          const rows = buildExportRows(source);
-          const title = source === 'actual' ? 'تقرير الرصيد الفعلي' : 'تقرير رصيد السيستم';
-          const baseName = source === 'actual' ? 'الرصيد_الفعلي' : 'رصيد_السيستم';
-
-          if (format === 'xlsx') exportArrayToExcel(rows, title, `${baseName}.xlsx`);
-          else if (format === 'csv') exportArrayToCSV(rows, `${baseName}.csv`);
-          else if (format === 'pdf') exportRowsToPDF(title, rows);
-        });
-      });
-
-      document.getElementById('expiry-export-xlsx').addEventListener('click', () => {
-        const rows = getFilteredExpiryRows().map(r => ({
-          'الحالة': r._status.label, 'المصدر': r._source, 'الباركود': r.barcode, 'اسم الصنف': r.name,
-          'الكمية': r.qty, 'تاريخ الانتهاء': r.expiryDate, 'الأيام المتبقية': r._days, 'المكان': valToText(r.locations)
-        }));
-        exportArrayToExcel(rows, 'تقرير الصلاحية', 'تقرير_الصلاحية.xlsx');
-      });
-
-      document.getElementById('reconcile-export-xlsx').addEventListener('click', () => {
-        const rows = buildReconciliationRows().map(r => ({
-          'الباركود': r.barcode, 'اسم الصنف': r.name, 'الرصيد الفعلي': r.actualQty,
-          'رصيد السيستم': r.systemQty, 'الفرق': r.diff
-        }));
-        exportArrayToExcel(rows, 'تقرير المطابقة', 'تقرير_المطابقة_والجرد.xlsx');
+      document.querySelectorAll('.unified-export-btn').forEach(btn => {
+        btn.addEventListener('click', () => runUnifiedExport(btn.dataset.unifiedExport));
       });
 
       // Records Tab listeners
@@ -5284,40 +5530,7 @@
       document.getElementById('records-search-btn').addEventListener('click', executeRecordsSearch);
       document.getElementById('records-search-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); executeRecordsSearch(); } });
 
-      document.getElementById('records-daily-export-xlsx').addEventListener('click', () => {
-        const rows = getDailyRecordRows().map(r => ({
-          'المصدر': r._source, 'الباركود': r.barcode, 'اسم الصنف': r.name || '', 'الكمية': r.qty, 'تاريخ الصلاحية': r.expiryDate
-        }));
-        exportArrayToExcel(rows, 'سجل اليوم', `سجل_${document.getElementById('records-daily-date').value || 'اليوم'}.xlsx`);
-      });
-      document.getElementById('records-daily-export-pdf').addEventListener('click', () => {
-        const rows = getDailyRecordRows().map(r => ({
-          'المصدر': r._source, 'الباركود': r.barcode, 'اسم الصنف': r.name || '', 'الكمية': r.qty, 'تاريخ الصلاحية': r.expiryDate
-        }));
-        exportRowsToPDF(`سجل الإضافات ليوم ${document.getElementById('records-daily-date').value || ''}`, rows);
-      });
 
-      document.getElementById('records-expiry-export-xlsx').addEventListener('click', () => {
-        const rows = getRecordsExpiryRows().map(r => ({
-          'المصدر': r._source, 'الباركود': r.barcode, 'اسم الصنف': r.name || '', 'الكمية': r.qty, 'تاريخ الصلاحية': r.expiryDate, 'الأيام المتبقية': r._days
-        }));
-        exportArrayToExcel(rows, 'سجل الصلاحية', 'سجل_الصلاحية.xlsx');
-      });
-      document.getElementById('records-expiry-export-pdf').addEventListener('click', () => {
-        const rows = getRecordsExpiryRows().map(r => ({
-          'المصدر': r._source, 'الباركود': r.barcode, 'اسم الصنف': r.name || '', 'الكمية': r.qty, 'تاريخ الصلاحية': r.expiryDate, 'الأيام المتبقية': r._days
-        }));
-        exportRowsToPDF('سجل الصلاحية حسب المدة', rows);
-      });
-
-      document.getElementById('archive-export-xlsx').addEventListener('click', () => {
-        const rows = (state.archive || []).map(r => ({
-          'المصدر': r.archiveSource === 'actual' ? 'الفعلي' : 'السيستم',
-          'الباركود': r.barcode, 'اسم الصنف': r.name || '', 'الكمية': r.qty,
-          'تاريخ الصلاحية': r.expiryDate, 'سبب الأرشفة': r.archiveReason || ''
-        }));
-        exportArrayToExcel(rows, 'الأرشيف', 'أرشيف_الأصناف.xlsx');
-      });
 
       ['expiry-filter-status', 'expiry-filter-source', 'expiry-filter-location', 'expiry-filter-category'].forEach(id => {
         document.getElementById(id).addEventListener('change', renderExpiryTab);
@@ -5526,7 +5739,7 @@
 
       // Dictionary Import / Export / Manual / Recall
       document.getElementById('dict-download-template-btn').addEventListener('click', downloadDictionaryTemplate);
-      document.getElementById('dict-export-excel-btn').addEventListener('click', exportDictionaryExcel);
+
 
       document.getElementById('dict-upload-input').addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -5680,7 +5893,7 @@
         document.getElementById('recall-action-bar').classList.add('hidden');
         lastRecallMatches = [];
       });
-      document.getElementById('recall-export-btn').addEventListener('click', exportRecallResultsExcel);
+
       document.getElementById('recall-whatsapp-btn').addEventListener('click', copyRecallWhatsAppAlert);
       document.getElementById('recall-print-btn').addEventListener('click', printRecallReportPDF);
       document.getElementById('recall-watchlist-clear-btn').addEventListener('click', () => {
@@ -5729,13 +5942,6 @@
       checkScheduledAutoBackup();
       refreshAll();
     });
-  </script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
