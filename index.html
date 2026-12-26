@@ -178,7 +178,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">رقم التشغيلة (Batch / BN)</label>
-            <input id="ocr-res-batch" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <input id="ocr-res-batch" type="text" dir="ltr" class="batch-upper-en uppercase font-mono w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" / autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الانتهاء (EXP)</label>
@@ -320,7 +320,7 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">رقم الباتش</label>
-            <input id="edit-batch" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="edit-batch" type="text" class="batch-upper-en uppercase font-mono w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" / dir="ltr" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text">
           </div>
         </div>
         <div id="edit-dropdown-fields" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100"></div>
@@ -403,6 +403,10 @@
           <span>🛒</span> المبيعات
           <span id="nav-sales-badge" class="hidden px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800 font-bold">0</span>
         </button>
+        <button type="button" data-main-tab="orders" class="main-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition flex items-center gap-1.5 shrink-0">
+          <span>📦</span> الطلبية
+          <span id="nav-orders-badge" class="hidden px-2 py-0.5 text-xs rounded-full bg-violet-100 text-violet-800 font-bold">0</span>
+        </button>
         <button type="button" data-main-tab="transfers" class="main-tab-btn px-3.5 py-2 rounded-xl text-sm font-bold hover:bg-slate-100 transition flex items-center gap-1.5 shrink-0">
           <span>🔄</span> التحويلات
           <span id="nav-transfers-badge" class="hidden px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-800 font-bold">0</span>
@@ -451,6 +455,11 @@
       <span class="text-base">🛒</span>
       <span class="text-[10px]">المبيعات</span>
       <span id="mobile-sales-badge" class="hidden absolute top-1 right-2 px-1.5 text-[9px] rounded-full bg-amber-600 text-white font-bold">0</span>
+    </button>
+    <button type="button" data-main-tab="orders" class="mobile-tab-btn min-w-[70px] flex-1 py-2 px-1 flex flex-col items-center gap-0.5 text-slate-500 font-semibold relative shrink-0">
+      <span class="text-base">📦</span>
+      <span class="text-[10px]">الطلبية</span>
+      <span id="mobile-orders-badge" class="hidden absolute top-1 right-2 px-1.5 text-[9px] rounded-full bg-violet-600 text-white font-bold">0</span>
     </button>
     <button type="button" data-main-tab="transfers" class="mobile-tab-btn min-w-[70px] flex-1 py-2 px-1 flex flex-col items-center gap-0.5 text-slate-500 font-semibold relative shrink-0">
       <span class="text-base">🔄</span>
@@ -565,7 +574,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 items-start">
             <div>
               <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم الباتش / التشغيلة (Batch) <span class="text-xs font-normal text-slate-400">(يدوي - اختياري)</span></label>
-              <input id="actual-batch" type="text" placeholder="مثال: B-2026-44" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <input id="actual-batch" type="text" placeholder="مثال: B-2026-44" class="batch-upper-en uppercase font-mono w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" / dir="ltr" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text">
             </div>
             <div id="actual-dict-preview" class="rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
               💡 <strong>بيانات القاموس (تُستكمل تلقائيًا عند الحفظ):</strong> امسح أو اكتب الباركود (GTIN) لعرض اسم الصنف والتصنيفات المحفوظة في القاموس.
@@ -802,7 +811,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100 items-start">
             <div>
               <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم الباتش / التشغيلة (Batch) <span class="text-xs font-normal text-slate-400">(يدوي - اختياري)</span></label>
-              <input id="system-batch" type="text" placeholder="مثال: LOT-991" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <input id="system-batch" type="text" placeholder="مثال: LOT-991" class="batch-upper-en uppercase font-mono w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" / dir="ltr" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text">
             </div>
             <div id="system-dict-preview" class="rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
               💡 <strong>بيانات القاموس (تُستكمل تلقائيًا عند الحفظ):</strong> امسح أو اكتب الباركود (GTIN) لعرض اسم الصنف والتصنيفات المحفوظة في القاموس.
@@ -1165,6 +1174,132 @@
     </section>
 
     <!-- ==================== TAB: BRANCH TRANSFERS ==================== -->
+    <!-- ==================== TAB: الطلبية (Orders Received During Stocktake) ==================== -->
+    <section id="tab-orders" class="main-tab-panel hidden space-y-5 fade-in">
+      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base md:text-lg font-extrabold text-slate-800">📦 الطلبية المستلمة أثناء الجرد</h2>
+            <p class="text-xs text-slate-500 mt-1">سجّل الطلبيات والفواتير الواردة أثناء عمل الصيدلية — تُضاف تلقائيًا إلى <strong>صافي رصيد السيستم</strong> في المطابقة.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <select id="exp-fmt-orders" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700">
+                <option value="xlsx">📊 Excel (.xlsx)</option>
+                <option value="csv">📄 CSV (.csv)</option>
+                <option value="pdf">📑 PDF</option>
+              </select>
+              <select id="exp-dst-orders" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700">
+                <option value="phone">📱 تخزين على الهاتف</option>
+                <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+              </select>
+              <button type="button" id="orders-export-btn" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">تصدير</button>
+            </div>
+            <button type="button" id="orders-clear-all-btn" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">🗑️ مسح الكل</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
+          <div class="rounded-xl p-3 bg-violet-50 border border-violet-200">
+            <div class="text-xs text-violet-700 font-bold">عدد حركات الطلبية</div>
+            <div id="orders-kpi-count" class="text-2xl font-extrabold text-violet-900">0</div>
+          </div>
+          <div class="rounded-xl p-3 bg-teal-50 border border-teal-200">
+            <div class="text-xs text-teal-700 font-bold">إجمالي الكميات المستلمة</div>
+            <div id="orders-kpi-qty" class="text-2xl font-extrabold text-teal-900">0</div>
+          </div>
+          <div class="rounded-xl p-3 bg-slate-50 border border-slate-200 col-span-2 md:col-span-1">
+            <div class="text-xs text-slate-600 font-bold">أصناف مختلفة بالطلبية</div>
+            <div id="orders-kpi-unique" class="text-2xl font-extrabold text-slate-900">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Order Entry -->
+      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
+        <h3 class="text-sm font-extrabold text-slate-800 mb-3">➕ إضافة صنف من الطلبية</h3>
+        <form id="orders-form" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الباركود / GTIN <span class="text-rose-600">*</span></label>
+              <div class="flex gap-1.5">
+                <input id="order-barcode" type="text" inputmode="numeric" pattern="[0-9]*" required placeholder="أرقام فقط" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-violet-500" />
+                <button type="button" data-scan-for="order-barcode" title="مسح بالكاميرا" class="open-scanner-btn px-2.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold">📷</button>
+                <button type="button" data-ocr-target="order-barcode" title="قراءة OCR" class="open-ocr-btn px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">📝</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">الكمية المستلمة <span class="text-rose-600">*</span></label>
+              <input id="order-qty" type="number" min="1" step="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">تاريخ الطلبية / الاستلام</label>
+              <input id="order-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رقم الفاتورة / المورد <span class="text-slate-400">(اختياري)</span></label>
+              <input id="order-supplier" type="text" placeholder="مثال: فاتورة 4501 - الدواء" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">رقم الباتش (Batch) <span class="text-slate-400">(إنجليزي كابتل/أرقام)</span></label>
+              <input id="order-batch" type="text" dir="ltr" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" placeholder="EX: AB1234" class="batch-upper-en uppercase font-mono w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة <span class="text-slate-400">(اختياري)</span></label>
+              <input id="order-note" type="text" placeholder="ملاحظة سريعة" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div id="order-dict-preview" class="rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-600">
+            💡 اكتب أو امسح الباركود (GTIN) لعرض اسم الصنف من القاموس تلقائيًا.
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-bold text-sm shadow-xs">💾 حفظ في الطلبية</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Bulk Excel Upload for Orders -->
+      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-800">📤 استيراد ملف الطلبية (Excel / CSV)</h3>
+            <p class="text-[11px] text-slate-500">يدعم أعمدة: الباركود/GTIN، الكمية، اسم الصنف، المورد/الفاتورة، الباتش، التاريخ، ملاحظة.</p>
+          </div>
+          <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+            📁 اختر ملف Excel / CSV
+            <input id="orders-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-extrabold text-slate-800">📋 سجل الطلبية</h3>
+          <input id="orders-search-input" type="text" placeholder="ابحث بالباركود أو الاسم أو المورد..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-full sm:w-64" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-right border-collapse">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <tr>
+                <th class="p-3 font-bold">التاريخ</th>
+                <th class="p-3 font-bold">الباركود / GTIN</th>
+                <th class="p-3 font-bold">اسم الصنف</th>
+                <th class="p-3 font-bold">الكمية</th>
+                <th class="p-3 font-bold">المورد / الفاتورة</th>
+                <th class="p-3 font-bold">الباتش</th>
+                <th class="p-3 font-bold">ملاحظة</th>
+                <th class="p-3 font-bold text-center">إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="pager-orders" class="mt-3"></div>
+      </div>
+    </section>
+
     <section id="tab-transfers" class="main-tab-panel hidden space-y-5 fade-in">
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -1516,7 +1651,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">رقم الباتش / التشغيلة (Batch)</label>
-              <input id="damaged-batch" type="text" placeholder="اختياري" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <input id="damaged-batch" type="text" placeholder="اختياري" class="batch-upper-en uppercase font-mono w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" / dir="ltr" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text">
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة / سبب التفصيل</label>
@@ -1584,7 +1719,7 @@
       <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
           <h2 class="text-base md:text-lg font-extrabold text-slate-800">⚖️ مطابقة الرصيد الفعلي مع رصيد السيستم</h2>
-          <p class="text-xs text-slate-500 mt-1">مقارنة تلقائية حسب الباركود: <strong>صافي السيستم = السيستم − المبيعات + وارد التحويلات − منصرف التحويلات (− التالف المخصوم)</strong>، والفرق = <strong>الفعلي − صافي السيستم</strong>.</p>
+          <p class="text-xs text-slate-500 mt-1">مقارنة تلقائية حسب الباركود: <strong>صافي السيستم = السيستم − المبيعات + الطلبية + وارد التحويلات − منصرف التحويلات (− التالف المخصوم)</strong>، والفرق = <strong>الفعلي − صافي السيستم</strong>.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <select id="reconcile-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
@@ -1634,11 +1769,13 @@
               <th class="p-3 font-bold">الرصيد الفعلي</th>
               <th class="p-3 font-bold">رصيد السيستم</th>
               <th class="p-3 font-bold">المبيعات</th>
+              <th class="p-3 font-bold">الطلبية</th>
               <th class="p-3 font-bold">التحويلات</th>
               <th class="p-3 font-bold">صافي السيستم</th>
               <th class="p-3 font-bold">الفرق</th>
               <th class="p-3 font-bold">الحالة</th>
               <th class="p-3 font-bold">ملاحظة / سبب الفرق</th>
+              <th class="p-3 font-bold text-center">إجراء</th>
             </tr>
           </thead>
           <tbody id="reconcile-table-body" class="divide-y divide-slate-100"></tbody>
@@ -2531,6 +2668,73 @@
     </div>
   </div>
 
+  <!-- Modal: Reconcile Details -->
+  <div id="reconcile-details-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-sky-50">
+        <div>
+          <h3 class="font-extrabold text-sky-900 text-sm">ℹ️ تفاصيل المطابقة</h3>
+          <div id="reconcile-details-subtitle" class="text-[11px] font-mono text-sky-700 mt-0.5"></div>
+        </div>
+        <button type="button" id="reconcile-details-close" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-xs font-bold">✕</button>
+      </div>
+      <div id="reconcile-details-body" class="p-4 space-y-3 text-xs text-slate-700 max-h-[70vh] overflow-y-auto"></div>
+      <div class="p-3 border-t border-slate-100 flex justify-end gap-2">
+        <button type="button" id="reconcile-details-ok" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reconcile Add to System + Offline GTIN QR Code (QTY ONLY) -->
+  <div id="reconcile-add-system-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl border border-sky-200 overflow-hidden">
+      <div class="p-4 border-b border-sky-100 flex items-center justify-between bg-sky-50">
+        <div>
+          <h3 class="font-extrabold text-sky-900 text-sm">➕ إضافة سريعة لرصيد السيستم</h3>
+          <div id="rec-add-sys-name" class="text-[11px] font-bold text-sky-700 mt-0.5"></div>
+        </div>
+        <button type="button" id="rec-add-sys-close" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="flex flex-col items-center justify-center bg-white border-2 border-slate-200 rounded-2xl p-4 shadow-xs">
+          <div id="rec-add-sys-qr" class="flex items-center justify-center w-[184px] h-[184px]"></div>
+          <div id="rec-add-sys-gtin-label" class="mt-2 font-mono text-base font-extrabold text-slate-900 tracking-wider" dir="ltr"></div>
+          <div class="text-[10px] text-slate-500 mt-0.5">امسح الـ QR أو أدخل الكمية لإضافتها فورًا للسيستم</div>
+        </div>
+        <form id="rec-add-sys-form" class="space-y-3 text-xs">
+          <input type="hidden" id="rec-add-sys-barcode" />
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5 text-center">الكمية المضافة للسيستم <span class="text-rose-600">*</span></label>
+            <input id="rec-add-sys-qty" type="number" min="1" step="1" required class="w-full px-3 py-2.5 rounded-xl border-2 border-sky-400 text-center text-lg font-extrabold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" id="rec-add-sys-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">إلغاء</button>
+            <button type="submit" class="flex-1 px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold">💾 إضافة لرصيد السيستم</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom On-Screen Batch Keyboard (UPPERCASE ENGLISH + NUMBERS ONLY) -->
+  <div id="batch-en-keypad" class="hidden fixed inset-x-0 bottom-0 z-[70] bg-slate-900/95 backdrop-blur-md text-white shadow-2xl border-t border-slate-700 p-2.5 pb-4 select-none" dir="ltr">
+    <div class="max-w-lg mx-auto space-y-1.5">
+      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-700">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="text-[11px] text-teal-300 font-bold shrink-0">BATCH:</span>
+          <span id="batch-kp-preview" class="font-mono text-sm font-extrabold text-white tracking-wider truncate bg-slate-800 px-2.5 py-1 rounded-lg flex-1 min-h-[28px]"></span>
+        </div>
+        <button type="button" id="batch-kp-syskb" title="لوحة النظام" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold shrink-0">⌨️</button>
+      </div>
+      <div id="batch-kp-rows" class="space-y-1.5"></div>
+      <div class="grid grid-cols-3 gap-1.5 pt-1">
+        <button type="button" data-bkp-act="clear" class="py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-extrabold">مسح الكل</button>
+        <button type="button" data-bkp-act="back" class="py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-extrabold">⌫ حذف</button>
+        <button type="button" data-bkp-act="done" class="py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold">✓ تم</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Batch Details -->
   <div id="batch-details-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-200 overflow-hidden">
@@ -2673,6 +2877,7 @@
             if (!Array.isArray(parsed.recalls)) parsed.recalls = [];
             if (!Array.isArray(parsed.sales)) parsed.sales = [];
             if (!Array.isArray(parsed.transfers)) parsed.transfers = [];
+            if (!Array.isArray(parsed.orders)) parsed.orders = [];
             if (!Array.isArray(parsed.damaged)) parsed.damaged = [];
             return parsed;
           }
@@ -4019,6 +4224,7 @@
             actualQty: 0,
             systemQty: 0,
             salesQty: 0,
+            ordersQty: 0,
             transferNet: 0,
             damagedDeduct: 0
           });
@@ -4038,6 +4244,9 @@
       (state.sales || []).forEach(sl => {
         getOrCreate(sl.barcode, sl.name).salesQty += Number(sl.qty) || 0;
       });
+      (state.orders || []).forEach(or => {
+        getOrCreate(or.barcode, or.name).ordersQty += Number(or.qty) || 0;
+      });
       (state.transfers || []).forEach(tr => {
         const q = Number(tr.qty) || 0;
         getOrCreate(tr.barcode, tr.name).transferNet += (tr.direction === 'out' ? -q : q);
@@ -4049,7 +4258,7 @@
       });
 
       return Array.from(map.values()).map(r => {
-        const netSystemQty = r.systemQty - r.salesQty + r.transferNet - r.damagedDeduct;
+        const netSystemQty = r.systemQty - r.salesQty + (r.ordersQty || 0) + r.transferNet - r.damagedDeduct;
         const diff = r.actualQty - netSystemQty;
         const status = diff === 0 ? 'match' : (diff < 0 ? 'shortage' : 'surplus');
         return { ...r, netSystemQty, diff, status };
@@ -9120,6 +9329,890 @@
         }
       });
     });
+
+  
+    // ==================== ALWAYS UPPERCASE ENGLISH + NUMBERS FOR BATCH INPUTS ====================
+    function sanitizeBatchInputEl(el) {
+      if (!el) return;
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const cleaned = String(el.value || '').toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
+      if (cleaned !== el.value) {
+        el.value = cleaned;
+        try {
+          const delta = cleaned.length - el.value.length;
+          if (typeof start === 'number') el.setSelectionRange(Math.max(0, start + delta), Math.max(0, end + delta));
+        } catch (e) {}
+      }
+    }
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (!el || el.tagName !== 'INPUT') return;
+      const id = el.id || '';
+      if (el.classList.contains('batch-upper-en') || ['actual-batch', 'system-batch', 'edit-batch', 'damaged-batch', 'order-batch', 'rec-add-sys-batch', 'ocr-res-batch'].includes(id)) {
+        sanitizeBatchInputEl(el);
+      }
+    });
+
+    // ==================== ORDERS TAB («الطلبية») ====================
+    if (!Array.isArray(state.orders)) state.orders = [];
+
+    function updateOrdersBadges() {
+      const cnt = (state.orders || []).length;
+      ['nav-orders-badge', 'mobile-orders-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(cnt);
+        el.classList.toggle('hidden', cnt === 0);
+      });
+    }
+
+    function renderOrdersTab() {
+      if (!Array.isArray(state.orders)) state.orders = [];
+      updateOrdersBadges();
+      const totalQty = state.orders.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+      const uniqueSet = new Set(state.orders.map(r => normalizeBarcodeKey(r.barcode) || r.barcode));
+      const kc = document.getElementById('orders-kpi-count');
+      const kq = document.getElementById('orders-kpi-qty');
+      const ku = document.getElementById('orders-kpi-unique');
+      if (kc) kc.textContent = String(state.orders.length);
+      if (kq) kq.textContent = String(totalQty);
+      if (ku) ku.textContent = String(uniqueSet.size);
+
+      const q = (document.getElementById('orders-search-input')?.value || '').trim().toLowerCase();
+      const filtered = !q ? state.orders : state.orders.filter(r =>
+        String(r.barcode || '').toLowerCase().includes(q)
+        || String(r.name || '').toLowerCase().includes(q)
+        || String(r.supplier || '').toLowerCase().includes(q)
+        || String(r.batch || '').toLowerCase().includes(q)
+        || String(r.note || '').toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('orders-table-body');
+      if (!tbody) return;
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400">لا توجد طلبيات مسجلة بعد</td></tr>';
+        placeSortBarAboveTable('orders-table-body', 'orders', renderOrdersTab);
+        renderPagerUI('pager-orders', 'orders', 0, renderOrdersTab);
+        return;
+      }
+      const sorted = sortDataArray(filtered, 'orders');
+      const pageRows = paginateList(sorted, 'orders');
+      tbody.innerHTML = pageRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-slate-600">${escapeHtml(r.date || '—')}</td>
+          <td class="p-3 font-mono font-bold text-slate-800">${escapeHtml(r.barcode)}</td>
+          <td class="p-3 font-bold text-slate-900">${escapeHtml(r.name || '—')}</td>
+          <td class="p-3 font-extrabold text-violet-700">${Number(r.qty) || 0}</td>
+          <td class="p-3 text-slate-700">${escapeHtml(r.supplier || '—')}</td>
+          <td class="p-3 font-mono text-slate-700">${escapeHtml(r.batch || '—')}</td>
+          <td class="p-3 text-slate-500">${escapeHtml(r.note || '—')}</td>
+          <td class="p-3 text-center">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-ord-edit="${r.id}" title="تعديل" class="ord-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
+              <button type="button" data-ord-del="${r.id}" title="حذف" class="ord-del-btn w-7 h-7 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 inline-flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+      placeSortBarAboveTable('orders-table-body', 'orders', renderOrdersTab);
+      renderPagerUI('pager-orders', 'orders', sorted.length, renderOrdersTab);
+    }
+
+    // Default today's date in order form
+    const ordDateEl = document.getElementById('order-date');
+    if (ordDateEl && !ordDateEl.value) ordDateEl.value = new Date().toISOString().slice(0, 10);
+
+    // Numeric-only GTIN + live Dictionary preview for order-barcode
+    const ordBarEl = document.getElementById('order-barcode');
+    if (ordBarEl) {
+      const updateOrdPrev = () => {
+        ordBarEl.value = ordBarEl.value.replace(/[^0-9]/g, '');
+        const code = ordBarEl.value.trim();
+        const prev = document.getElementById('order-dict-preview');
+        if (!prev) return;
+        if (!code) {
+          prev.className = 'rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-600';
+          prev.innerHTML = '💡 اكتب أو امسح الباركود (GTIN) لعرض اسم الصنف من القاموس تلقائيًا.';
+          return;
+        }
+        const d = lookupDictionaryEntry(code);
+        if (d) {
+          prev.className = 'rounded-xl p-3 bg-emerald-50 border border-emerald-200 text-xs text-emerald-900';
+          prev.innerHTML = `✅ <strong>${escapeHtml(d.name || 'صنف بالقاموس')}</strong>`;
+        } else {
+          prev.className = 'rounded-xl p-3 bg-amber-50 border border-amber-200 text-xs text-amber-900';
+          prev.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>⚠️ غير مسجل بالقاموس بعد.</span><button type="button" data-quick-add-type="order" data-quick-add-gtin="${escapeHtml(code)}" class="quick-dict-open-btn px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold">+ أضف للقاموس</button></div>`;
+        }
+      };
+      ordBarEl.addEventListener('input', updateOrdPrev);
+      ordBarEl.addEventListener('change', updateOrdPrev);
+    }
+
+    document.getElementById('orders-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const barcode = (document.getElementById('order-barcode')?.value || '').trim().replace(/[^0-9]/g, '');
+      const qty = parseInt(document.getElementById('order-qty')?.value, 10) || 1;
+      const date = document.getElementById('order-date')?.value || new Date().toISOString().slice(0, 10);
+      const supplier = (document.getElementById('order-supplier')?.value || '').trim();
+      const batch = (document.getElementById('order-batch')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
+      const note = (document.getElementById('order-note')?.value || '').trim();
+      if (!barcode) { showToast('يرجى إدخال الباركود (GTIN)', 'error'); return; }
+      const d = lookupDictionaryEntry(barcode);
+      state.orders.unshift({
+        id: `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        barcode,
+        name: (d && d.name) || '',
+        qty,
+        date,
+        supplier,
+        batch,
+        note,
+        createdAt: Date.now()
+      });
+      saveState();
+      e.target.reset();
+      if (ordDateEl) ordDateEl.value = date;
+      if (ordBarEl) ordBarEl.dispatchEvent(new Event('input', { bubbles: true }));
+      refreshAll();
+      showSaveBanner('تم حفظ الصنف في الطلبية بنجاح', `${(d && d.name) || barcode} (كمية: ${qty})`);
+      showToast('✅ تمت إضافة الطلبية وتحديث صافي السيستم');
+    });
+
+    document.getElementById('orders-search-input')?.addEventListener('input', () => {
+      pagerState.orders = 1;
+      renderOrdersTab();
+    });
+
+    document.getElementById('orders-clear-all-btn')?.addEventListener('click', () => {
+      if (!state.orders.length) return;
+      openConfirmModal('مسح سجل الطلبية', 'هل أنت متأكد من حذف جميع سجلات الطلبية نهائيًا؟', () => {
+        state.orders = [];
+        saveState();
+        refreshAll();
+        showToast('🗑️ تم مسح سجل الطلبية');
+      });
+    });
+
+    document.getElementById('orders-table-body')?.addEventListener('click', (e) => {
+      const del = e.target.closest('.ord-del-btn');
+      if (del) {
+        const id = del.dataset.ordDel;
+        openConfirmModal('حذف سجل الطلبية', 'هل أنت متأكد من حذف هذا الصنف من الطلبية؟', () => {
+          state.orders = state.orders.filter(x => x.id !== id);
+          saveState();
+          refreshAll();
+        });
+        return;
+      }
+      const ed = e.target.closest('.ord-edit-btn');
+      if (ed) {
+        const item = state.orders.find(x => x.id === ed.dataset.ordEdit);
+        if (!item) return;
+        const nq = prompt(`تعديل الكمية المستلمة (${item.name || item.barcode}):`, String(item.qty));
+        if (nq === null) return;
+        const parsed = parseInt(nq, 10);
+        if (!isNaN(parsed) && parsed > 0) {
+          item.qty = parsed;
+          saveState();
+          refreshAll();
+          showToast('✅ تم تعديل كمية الطلبية');
+        }
+      }
+    });
+
+    document.getElementById('orders-file-input')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        const pick = (r, keys) => {
+          for (const k of keys) {
+            for (const rk of Object.keys(r)) {
+              if (rk.toLowerCase().includes(k)) return String(r[rk] ?? '').trim();
+            }
+          }
+          return '';
+        };
+        const imported = [];
+        rows.forEach(r => {
+          const code = pick(r, ['gtin', 'باركود', 'barcode', 'code']).replace(/[^0-9]/g, '');
+          const qty = parseInt(pick(r, ['كمية', 'كميه', 'qty', 'quantity']), 10) || 1;
+          if (!code) return;
+          const d = lookupDictionaryEntry(code);
+          imported.push({
+            id: `ord_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            barcode: code,
+            name: pick(r, ['اسم', 'صنف', 'دواء', 'name', 'item']) || (d && d.name) || '',
+            qty,
+            date: pick(r, ['تاريخ', 'date']) || new Date().toISOString().slice(0, 10),
+            supplier: pick(r, ['مورد', 'فاتورة', 'supplier', 'invoice']),
+            batch: pick(r, ['باتش', 'تشغيلة', 'batch', 'lot']).toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, ''),
+            note: pick(r, ['ملاحظة', 'note']),
+            createdAt: Date.now()
+          });
+        });
+        if (!imported.length) { showToast('لم يتم العثور على صفوف صالحة تحتوي على باركود', 'error'); return; }
+        state.orders = imported.concat(state.orders);
+        saveState();
+        refreshAll();
+        showToast(`✅ تم استيراد ${imported.length} صنف في الطلبية`);
+      } catch (err) {
+        showToast('تعذّر قراءة ملف الطلبية', 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    document.getElementById('orders-export-btn')?.addEventListener('click', () => {
+      const fmt = document.getElementById('exp-fmt-orders')?.value || 'xlsx';
+      const dst = document.getElementById('exp-dst-orders')?.value || 'phone';
+      const rows = (state.orders || []).map(r => ({
+        'التاريخ': r.date || '',
+        'الباركود / GTIN': r.barcode,
+        'اسم الصنف': r.name || '',
+        'الكمية': r.qty,
+        'المورد / الفاتورة': r.supplier || '',
+        'رقم الباتش': r.batch || '',
+        'ملاحظة': r.note || ''
+      }));
+      deliverExport({ title: 'سجل الطلبية المستلمة أثناء الجرد', fileBase: 'pharmacy_orders', format: fmt, destination: dst, rows });
+    });
+
+    // Hook refreshAll & syncAllDataFromDictionary to also update Orders
+    const _prevRefreshAllOrd = typeof refreshAll === 'function' ? refreshAll : null;
+    if (_prevRefreshAllOrd) {
+      refreshAll = function() {
+        _prevRefreshAllOrd();
+        renderOrdersTab();
+      };
+    }
+
+    const _prevSyncDictOrd = typeof syncAllDataFromDictionary === 'function' ? syncAllDataFromDictionary : null;
+    if (_prevSyncDictOrd) {
+      syncAllDataFromDictionary = function() {
+        if (Array.isArray(state.orders)) {
+          state.orders.forEach(o => {
+            const d = lookupDictionaryEntry(o.barcode);
+            if (d && d.name) o.name = d.name;
+          });
+        }
+        _prevSyncDictOrd();
+      };
+    }
+
+    // ==================== RECONCILE TABLE WITH ORDERS + ACTIONS (✏️ ! ➕ QR) ====================
+    function openReconcileDetailsModal(barcode) {
+      const rows = buildReconciliationRows();
+      const gKey = normalizeBarcodeKey(barcode) || barcode;
+      const r = rows.find(x => (normalizeBarcodeKey(x.barcode) || x.barcode) === gKey);
+      if (!r) return;
+      document.getElementById('reconcile-details-subtitle').textContent = `${r.name || 'صنف'} | GTIN: ${r.barcode}`;
+      const matchArr = (arr) => (arr || []).filter(it => {
+        const d = lookupDictionaryEntry(it.barcode);
+        const cg = (d && d.barcode) ? String(d.barcode).trim() : String(it.barcode || '').trim();
+        return (normalizeBarcodeKey(cg) || cg) === gKey;
+      });
+      const actList = matchArr(state.actual);
+      const sysList = matchArr(state.system);
+      const note = (state.reconcileNotes && state.reconcileNotes[r.barcode]) || '—';
+      const mkRows = (list, type) => list.length ? list.map(it => `
+        <tr class="border-t border-slate-100">
+          <td class="p-2 font-mono">${escapeHtml(it.batch || '—')}</td>
+          <td class="p-2 font-mono">${escapeHtml(formatExpiryLabel(it.expiryDate))}</td>
+          <td class="p-2 text-center font-bold">${it.qty}</td>
+          <td class="p-2 text-center"><button type="button" data-rd-edit-type="${type}" data-rd-edit-id="${it.id}" class="rd-edit-btn px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-bold">✏️</button></td>
+        </tr>`).join('') : '<tr><td colspan="4" class="p-2 text-center text-slate-400">لا توجد سجلات</td></tr>';
+
+      document.getElementById('reconcile-details-body').innerHTML = `
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-teal-50 border border-teal-100"><div class="text-[10px] text-teal-700">الفعلي</div><div class="font-extrabold text-teal-900">${r.actualQty}</div></div>
+          <div class="p-2 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-600">السيستم</div><div class="font-extrabold text-slate-900">${r.systemQty}</div></div>
+          <div class="p-2 rounded-xl bg-amber-50 border border-amber-100"><div class="text-[10px] text-amber-700">المبيعات</div><div class="font-extrabold text-amber-900">${r.salesQty}</div></div>
+          <div class="p-2 rounded-xl bg-violet-50 border border-violet-100"><div class="text-[10px] text-violet-700">الطلبية</div><div class="font-extrabold text-violet-900">${r.ordersQty || 0}</div></div>
+          <div class="p-2 rounded-xl bg-indigo-50 border border-indigo-100"><div class="text-[10px] text-indigo-700">التحويلات</div><div class="font-extrabold text-indigo-900">${r.transferNet}</div></div>
+          <div class="p-2 rounded-xl bg-sky-50 border border-sky-200"><div class="text-[10px] text-sky-700">صافي السيستم</div><div class="font-extrabold text-sky-900">${r.netSystemQty}</div></div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong>ملاحظة / سبب الفرق:</strong> ${escapeHtml(note)}</div>
+        <div>
+          <div class="font-bold text-teal-800 mb-1">📦 سجلات الرصيد الفعلي (${actList.length})</div>
+          <table class="w-full text-[11px] border border-slate-200 rounded-lg overflow-hidden"><thead class="bg-teal-50"><tr><th class="p-2 text-right">الباتش</th><th class="p-2 text-right">الصلاحية</th><th class="p-2 text-center">الكمية</th><th class="p-2 text-center">تعديل</th></tr></thead><tbody>${mkRows(actList, 'actual')}</tbody></table>
+        </div>
+        <div>
+          <div class="font-bold text-sky-800 mb-1">💻 سجلات رصيد السيستم (${sysList.length})</div>
+          <table class="w-full text-[11px] border border-slate-200 rounded-lg overflow-hidden"><thead class="bg-sky-50"><tr><th class="p-2 text-right">الباتش</th><th class="p-2 text-right">الصلاحية</th><th class="p-2 text-center">الكمية</th><th class="p-2 text-center">تعديل</th></tr></thead><tbody>${mkRows(sysList, 'system')}</tbody></table>
+        </div>
+      `;
+      document.getElementById('reconcile-details-modal')?.classList.remove('hidden');
+    }
+
+    document.getElementById('reconcile-details-body')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.rd-edit-btn');
+      if (!btn) return;
+      const t = btn.dataset.rdEditType;
+      const id = btn.dataset.rdEditId;
+      const item = (state[t] || []).find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('reconcile-details-modal')?.classList.add('hidden');
+      openEditModal(t, item);
+    });
+    const closeRecDet = () => document.getElementById('reconcile-details-modal')?.classList.add('hidden');
+    document.getElementById('reconcile-details-close')?.addEventListener('click', closeRecDet);
+    document.getElementById('reconcile-details-ok')?.addEventListener('click', closeRecDet);
+
+    function openRecAddSystemModal(r) {
+      const modal = document.getElementById('reconcile-add-system-modal');
+      if (!modal || !r) return;
+      document.getElementById('rec-add-sys-barcode').value = r.barcode;
+      document.getElementById('rec-add-sys-name').textContent = `${r.name || 'صنف'} (الفرق الحالي: ${r.diff > 0 ? '+' + r.diff : r.diff})`;
+      document.getElementById('rec-add-sys-gtin-label').textContent = r.barcode;
+      document.getElementById('rec-add-sys-qty').value = r.diff > 0 ? r.diff : 1;
+      document.getElementById('rec-add-sys-batch').value = '';
+
+      // Populate month/year dropdowns
+      const mSel = document.getElementById('rec-sys-exp-month');
+      const ySel = document.getElementById('rec-sys-exp-year');
+      const curY = new Date().getFullYear();
+      if (mSel && !mSel.options.length) mSel.innerHTML = MONTHS_AR.map(m => `<option value="${m.v}">${m.n}</option>`).join('');
+      if (ySel && !ySel.options.length) {
+        let yh = '';
+        for (let y = curY - 1; y <= curY + 10; y++) yh += `<option value="${y}">${y}</option>`;
+        ySel.innerHTML = yh;
+      }
+      if (typeof setNoExpiryState === 'function') setNoExpiryState('rec-sys', false);
+
+      // Generate GTIN QR Code
+      const qrBox = document.getElementById('rec-add-sys-qr');
+      if (qrBox) {
+        qrBox.innerHTML = '';
+        if (typeof QRCode === 'function') {
+          try {
+            new QRCode(qrBox, { text: String(r.barcode), width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+          } catch (e) {
+            qrBox.innerHTML = `<div class="font-mono text-sm font-bold text-slate-700 p-4">${escapeHtml(r.barcode)}</div>`;
+          }
+        } else {
+          qrBox.innerHTML = `<div class="font-mono text-xs text-center text-slate-600 p-3">QR غير متاح بدون إنترنت<br><strong class="text-base text-slate-900">${escapeHtml(r.barcode)}</strong></div>`;
+        }
+      }
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('rec-add-sys-qty')?.focus(), 80);
+    }
+
+    const closeRecAddSys = () => document.getElementById('reconcile-add-system-modal')?.classList.add('hidden');
+    document.getElementById('rec-add-sys-close')?.addEventListener('click', closeRecAddSys);
+    document.getElementById('rec-add-sys-cancel')?.addEventListener('click', closeRecAddSys);
+
+    document.getElementById('rec-add-sys-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const barcode = document.getElementById('rec-add-sys-barcode').value.trim();
+      const qty = parseInt(document.getElementById('rec-add-sys-qty').value, 10) || 1;
+      const batch = (document.getElementById('rec-add-sys-batch').value || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
+      const noExpiry = !!document.getElementById('rec-sys-no-expiry-btn')?.classList.contains('active-no-exp');
+      const month = noExpiry ? null : parseInt(document.getElementById('rec-sys-exp-month').value, 10);
+      const year = noExpiry ? null : parseInt(document.getElementById('rec-sys-exp-year').value, 10);
+      const expiryDate = noExpiry ? 'NO_EXPIRY' : calcLastDayOfMonth(year, month);
+      const d = lookupDictionaryEntry(barcode);
+      const extra = {};
+      if (d) ['units', 'locations', 'forms', 'categories'].forEach(k => { if (valToText(d[k])) extra[k] = d[k]; });
+      state.system.unshift({
+        id: `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        barcode,
+        name: (d && d.name) || '',
+        qty,
+        month,
+        year,
+        noExpiry,
+        expiryDate,
+        batch,
+        createdAt: Date.now(),
+        ...extra
+      });
+      saveState();
+      closeRecAddSys();
+      refreshAll();
+      showSaveBanner('تمت الإضافة لرصيد السيستم بنجاح', `${(d && d.name) || barcode} (+${qty})`);
+      showToast('✅ تمت إضافة الكمية لرصيد السيستم وتحديث المطابقة');
+    });
+
+    // Update renderReconcileTab to show الطلبية + إجراء (✏️ ! ➕)
+    renderReconcileTab = function() {
+      if (!state.reconcileNotes || typeof state.reconcileNotes !== 'object') state.reconcileNotes = {};
+      const all = buildReconciliationRows();
+      const filter = document.getElementById('reconcile-filter')?.value || 'all';
+      syncReconcileChipStyles(filter);
+
+      let matchCount = 0, shortageCount = 0, surplusCount = 0;
+      all.forEach(r => {
+        if (r.status === 'match') matchCount++;
+        else if (r.status === 'shortage') shortageCount++;
+        else surplusCount++;
+      });
+
+      document.getElementById('rec-match-count').textContent = matchCount;
+      document.getElementById('rec-shortage-count').textContent = shortageCount;
+      document.getElementById('rec-surplus-count').textContent = surplusCount;
+
+      const filtered = all.filter(r => {
+        if (filter === 'all') return true;
+        if (filter === 'diff') return r.diff !== 0;
+        if (filter === 'unregistered') return (Number(r.systemQty) || 0) === 0 && (Number(r.actualQty) || 0) > 0;
+        return r.status === filter;
+      });
+
+      const tbody = document.getElementById('reconcile-table-body');
+      if (!tbody) return;
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="p-6 text-center text-slate-400">لا توجد بيانات للمطابقة</td></tr>`;
+        renderPagerUI('pager-reconcile', 'reconcile', 0, renderReconcileTab);
+        return;
+      }
+
+      const sorted = sortDataArray(filtered, 'reconcile');
+      const pageRec = paginateList(sorted, 'reconcile');
+      tbody.innerHTML = pageRec.map(r => {
+        const badge = r.status === 'match'
+          ? '<span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">🟢 مطابق</span>'
+          : (r.status === 'shortage'
+            ? '<span class="px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-bold">🔴 عجز</span>'
+            : ((Number(r.systemQty) || 0) === 0 && (Number(r.actualQty) || 0) > 0
+              ? '<span class="px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">⚠️ غير مسجل بالسيستم</span>'
+              : '<span class="px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">🔵 زيادة</span>'));
+        const diffText = r.diff > 0 ? `+${r.diff}` : String(r.diff);
+        const noteVal = state.reconcileNotes[r.barcode] || '';
+        const ordQty = r.ordersQty || 0;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-mono text-xs font-bold">${escapeHtml(r.barcode)}${r.pharmacyBarcode ? `<div class="text-[10px] text-indigo-700 font-semibold">${escapeHtml(r.pharmacyBarcode)}</div>` : ''}</td>
+            <td class="p-3 font-semibold">${escapeHtml(r.name || 'بدون اسم')}</td>
+            <td class="p-3 font-bold text-teal-700">${r.actualQty}</td>
+            <td class="p-3 font-semibold text-slate-600">${r.systemQty}</td>
+            <td class="p-3 font-bold ${r.salesQty > 0 ? 'text-amber-700' : 'text-slate-400'}">${r.salesQty > 0 ? '-' + r.salesQty : '0'}</td>
+            <td class="p-3 font-bold ${ordQty > 0 ? 'text-violet-700' : 'text-slate-400'}">${ordQty > 0 ? '+' + ordQty : '0'}</td>
+            <td class="p-3 font-bold ${r.transferNet > 0 ? 'text-emerald-700' : (r.transferNet < 0 ? 'text-rose-600' : 'text-slate-400')}">${r.transferNet > 0 ? '+' + r.transferNet : String(r.transferNet)}</td>
+            <td class="p-3 font-bold text-sky-700">${r.netSystemQty}</td>
+            <td class="p-3 font-extrabold ${r.diff < 0 ? 'text-rose-600' : (r.diff > 0 ? 'text-sky-600' : 'text-emerald-600')}">${diffText}</td>
+            <td class="p-3">${badge}</td>
+            <td class="p-2"><input type="text" data-rec-note-key="${escapeHtml(r.barcode)}" value="${escapeHtml(noteVal)}" placeholder="سبب الفرق..." class="rec-note-input w-28 md:w-36 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-teal-500" /></td>
+            <td class="p-2 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-rec-act-edit="${escapeHtml(r.barcode)}" title="تعديل" class="rec-act-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
+                <button type="button" data-rec-act-det="${escapeHtml(r.barcode)}" title="التفاصيل" class="rec-act-det-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-extrabold">!</button>
+                <button type="button" data-rec-act-addsys="${escapeHtml(r.barcode)}" title="إضافة لرصيد السيستم + QR" class="rec-act-addsys-btn w-7 h-7 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-300 inline-flex items-center justify-center text-xs font-extrabold">➕</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      tbody.querySelectorAll('.rec-note-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const k = inp.dataset.recNoteKey;
+          const v = inp.value.trim();
+          if (v) state.reconcileNotes[k] = v;
+          else delete state.reconcileNotes[k];
+          saveState();
+        });
+      });
+      placeSortBarAboveTable('reconcile-table-body', 'reconcile', renderReconcileTab);
+      renderPagerUI('pager-reconcile', 'reconcile', sorted.length, renderReconcileTab);
+    };
+
+    document.getElementById('reconcile-table-body')?.addEventListener('click', (e) => {
+      const detBtn = e.target.closest('.rec-act-det-btn');
+      if (detBtn) { openReconcileDetailsModal(detBtn.dataset.recActDet); return; }
+
+      const editBtn = e.target.closest('.rec-act-edit-btn');
+      if (editBtn) {
+        const gtin = editBtn.dataset.recActEdit;
+        const gKey = normalizeBarcodeKey(gtin) || gtin;
+        const findIn = (arr) => (arr || []).find(it => {
+          const d = lookupDictionaryEntry(it.barcode);
+          const cg = (d && d.barcode) ? String(d.barcode).trim() : String(it.barcode || '').trim();
+          return (normalizeBarcodeKey(cg) || cg) === gKey;
+        });
+        const actItem = findIn(state.actual);
+        const sysItem = findIn(state.system);
+        if (actItem) openEditModal('actual', actItem);
+        else if (sysItem) openEditModal('system', sysItem);
+        else openReconcileDetailsModal(gtin);
+        return;
+      }
+
+      const addBtn = e.target.closest('.rec-act-addsys-btn');
+      if (addBtn) {
+        const gtin = addBtn.dataset.recActAddsys;
+        const gKey = normalizeBarcodeKey(gtin) || gtin;
+        const row = buildReconciliationRows().find(x => (normalizeBarcodeKey(x.barcode) || x.barcode) === gKey);
+        if (row) openRecAddSystemModal(row);
+      }
+    });
+
+    // Re-bind tab buttons so clicking «الطلبية» triggers renderOrdersTab
+    document.querySelectorAll('[data-main-tab="orders"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (typeof switchMainTab === 'function') switchMainTab('orders');
+        renderOrdersTab();
+      });
+    });
+
+    // Initial render
+    renderOrdersTab();
+    renderReconcileTab();
+
+  
+    // ==================== 100% OFFLINE INLINE QR CODE GENERATOR ====================
+    // Compact pure-JS QR Code Generator (Model 2, ECC Level L/M, Versions 1-4, Byte Mode)
+// Zero external dependencies — works 100% offline forever.
+const QRGen = (function() {
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x; LOG[x] = i;
+    x <<= 1; if (x & 256) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+  function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+  function rsGenPoly(nsym) {
+    let p = [1];
+    for (let i = 0; i < nsym; i++) {
+      const next = new Array(p.length + 1).fill(0);
+      const factor = EXP[i];
+      for (let j = 0; j < p.length; j++) {
+        next[j] ^= p[j];
+        next[j + 1] ^= gfMul(p[j], factor);
+      }
+      p = next;
+    }
+    return p;
+  }
+  function rsEncode(data, nsym) {
+    const gen = rsGenPoly(nsym);
+    const res = new Uint8Array(nsym);
+    for (let i = 0; i < data.length; i++) {
+      const f = data[i] ^ res[0];
+      res.copyWithin(0, 1);
+      res[nsym - 1] = 0;
+      if (f !== 0) {
+        for (let j = 0; j < nsym; j++) res[j] ^= gfMul(gen[j + 1], f);
+      }
+    }
+    return res;
+  }
+
+  // Version table for ECC Level M (1 block each for v1-v3, 2 blocks for v4)
+  // [version, size, totalDataBytes, ecBytesPerBlock, numBlocks, alignPos[]]
+  const VER_M = [
+    null,
+    [1, 21, 16, 10, 1, []],
+    [2, 25, 28, 16, 1, [6, 18]],
+    [3, 29, 44, 26, 1, [6, 22]],
+    [4, 33, 64, 18, 2, [6, 26]],
+  ];
+
+  // BCH(15,5) format string for ECC M (00) + mask (0..7)
+  function formatBits(mask) {
+    const data = (0b00 << 3) | mask;
+    let d = data << 10;
+    const g = 0b10100110111;
+    for (let i = 14; i >= 10; i--) {
+      if ((d >> i) & 1) d ^= (g << (i - 10));
+    }
+    return ((data << 10) | d) ^ 0b101010000010010;
+  }
+
+  function makeMatrix(text) {
+    const bytes = new TextEncoder().encode(String(text));
+    // Choose smallest version (M) where byte mode fits: 4 + 8 + 8*len <= totalData*8
+    let spec = null;
+    for (let v = 1; v <= 4; v++) {
+      if (bytes.length + 2 <= VER_M[v][2]) { spec = VER_M[v]; break; }
+    }
+    if (!spec) throw new Error('Text too long for QR v1-v4');
+    const [ver, size, dataCap, ecLen, blocks, aligns] = spec;
+
+    // Build bit stream
+    const bits = [];
+    const push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    push(0b0100, 4); // byte mode
+    push(bytes.length, 8);
+    for (const b of bytes) push(b, 8);
+    const maxBits = dataCap * 8;
+    push(0, Math.min(4, maxBits - bits.length));
+    while (bits.length % 8 !== 0) bits.push(0);
+    const data = new Uint8Array(dataCap);
+    for (let i = 0; i < bits.length / 8; i++) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+      data[i] = b;
+    }
+    let pad = 0;
+    for (let i = bits.length / 8; i < dataCap; i++) data[i] = (pad++ % 2 === 0) ? 0xEC : 0x11;
+
+    // Split into blocks & interleave
+    const blkSize = dataCap / blocks;
+    const dBlocks = [], eBlocks = [];
+    for (let b = 0; b < blocks; b++) {
+      const slice = data.slice(b * blkSize, (b + 1) * blkSize);
+      dBlocks.push(slice);
+      eBlocks.push(rsEncode(slice, ecLen));
+    }
+    const codewords = [];
+    for (let i = 0; i < blkSize; i++) for (let b = 0; b < blocks; b++) codewords.push(dBlocks[b][i]);
+    for (let i = 0; i < ecLen; i++) for (let b = 0; b < blocks; b++) codewords.push(eBlocks[b][i]);
+
+    // Initialize matrix & reserved map
+    const m = Array.from({ length: size }, () => new Uint8Array(size));
+    const r = Array.from({ length: size }, () => new Uint8Array(size));
+    const set = (row, col, val) => { m[row][col] = val ? 1 : 0; r[row][col] = 1; };
+
+    // Finder patterns + separators
+    const finder = (row, col) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const rr = row + dr, cc = col + dc;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+          const dark = inOuter && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          set(rr, cc, dark);
+        }
+      }
+    };
+    finder(0, 0);
+    finder(0, size - 7);
+    finder(size - 7, 0);
+
+    // Alignment patterns
+    for (const ar of aligns) {
+      for (const ac of aligns) {
+        if (r[ar][ac]) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+            set(ar + dr, ac + dc, dark);
+          }
+        }
+      }
+    }
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      if (!r[6][i]) set(6, i, i % 2 === 0);
+      if (!r[i][6]) set(i, 6, i % 2 === 0);
+    }
+
+    // Dark module
+    set(4 * ver + 9, 8, 1);
+
+    // Reserve format info cells
+    for (let i = 0; i < 9; i++) {
+      if (!r[8][i]) r[8][i] = 1;
+      if (!r[i][8]) r[i][8] = 1;
+    }
+    for (let i = 0; i < 8; i++) {
+      if (!r[8][size - 1 - i]) r[8][size - 1 - i] = 1;
+      if (!r[size - 1 - i][8]) r[size - 1 - i][8] = 1;
+    }
+
+    // Place data bits (mask 0: (row + col) % 2 === 0)
+    const cwBits = [];
+    for (const cw of codewords) for (let i = 7; i >= 0; i--) cwBits.push((cw >> i) & 1);
+    let bitIdx = 0;
+    let up = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col = 5;
+      for (let i = 0; i < size; i++) {
+        const row = up ? (size - 1 - i) : i;
+        for (let dc = 0; dc < 2; dc++) {
+          const c = col - dc;
+          if (!r[row][c]) {
+            const bit = bitIdx < cwBits.length ? cwBits[bitIdx++] : 0;
+            m[row][c] = bit ^ (((row + c) % 2 === 0) ? 1 : 0);
+          }
+        }
+      }
+      up = !up;
+    }
+
+    // Write format info for mask 0
+    const fbits = formatBits(0);
+    for (let i = 0; i < 15; i++) {
+      const bit = (fbits >> i) & 1;
+      // Vertical top-left / bottom-left
+      if (i < 6) m[i][8] = bit;
+      else if (i < 8) m[i + 1][8] = bit;
+      else m[size - 15 + i][8] = bit;
+      // Horizontal top-right / top-left
+      if (i < 8) m[8][size - i - 1] = bit;
+      else if (i < 9) m[8][15 - i] = bit;
+      else m[8][15 - i - 1] = bit;
+    }
+    return m;
+  }
+
+  function toSVG(text, px = 170, quiet = 3) {
+    const m = makeMatrix(text);
+    const n = m.length + quiet * 2;
+    let rects = '';
+    for (let r = 0; r < m.length; r++) {
+      for (let c = 0; c < m.length; c++) {
+        if (m[r][c]) rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1"/>`;
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"/><g fill="#000">${rects}</g></svg>`;
+  }
+
+  return { makeMatrix, toSVG };
+})();
+
+    // Override openRecAddSystemModal to use offline SVG QR + Qty only
+    openRecAddSystemModal = function(r) {
+      const modal = document.getElementById('reconcile-add-system-modal');
+      if (!modal || !r) return;
+      document.getElementById('rec-add-sys-barcode').value = r.barcode;
+      document.getElementById('rec-add-sys-name').textContent = `${r.name || 'صنف'} (الفرق الحالي: ${r.diff > 0 ? '+' + r.diff : r.diff})`;
+      document.getElementById('rec-add-sys-gtin-label').textContent = r.barcode;
+      document.getElementById('rec-add-sys-qty').value = r.diff > 0 ? r.diff : 1;
+
+      const qrBox = document.getElementById('rec-add-sys-qr');
+      if (qrBox) {
+        try {
+          qrBox.innerHTML = QRGen.toSVG(String(r.barcode), 178, 3);
+        } catch (e) {
+          qrBox.innerHTML = `<div class="font-mono text-base font-extrabold text-slate-800 p-4">${escapeHtml(r.barcode)}</div>`;
+        }
+      }
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('rec-add-sys-qty')?.select(), 80);
+    };
+
+    // Replace submit handler on #rec-add-sys-form so it saves Qty directly (no Batch/Expiry required here)
+    const oldRecSysForm = document.getElementById('rec-add-sys-form');
+    if (oldRecSysForm) {
+      const freshForm = oldRecSysForm.cloneNode(true);
+      oldRecSysForm.parentNode.replaceChild(freshForm, oldRecSysForm);
+      freshForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const barcode = document.getElementById('rec-add-sys-barcode').value.trim();
+        const qty = parseInt(document.getElementById('rec-add-sys-qty').value, 10) || 1;
+        const d = lookupDictionaryEntry(barcode);
+        const extra = {};
+        if (d) ['units', 'locations', 'forms', 'categories'].forEach(k => { if (valToText(d[k])) extra[k] = d[k]; });
+        state.system.unshift({
+          id: `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          barcode,
+          name: (d && d.name) || '',
+          qty,
+          month: null,
+          year: null,
+          noExpiry: true,
+          expiryDate: 'NO_EXPIRY',
+          batch: '',
+          createdAt: Date.now(),
+          ...extra
+        });
+        saveState();
+        document.getElementById('reconcile-add-system-modal')?.classList.add('hidden');
+        refreshAll();
+        showSaveBanner('تمت الإضافة لرصيد السيستم بنجاح', `${(d && d.name) || barcode} (+${qty})`);
+        showToast('✅ تمت إضافة الكمية لرصيد السيستم وتحديث المطابقة');
+      });
+    }
+
+    // ==================== CUSTOM BATCH KEYBOARD (UPPERCASE ENGLISH + NUMBERS ONLY) ====================
+    (function setupBatchKeypad() {
+      const keypad = document.getElementById('batch-en-keypad');
+      const rowsEl = document.getElementById('batch-kp-rows');
+      const previewEl = document.getElementById('batch-kp-preview');
+      if (!keypad || !rowsEl) return;
+
+      const LAYOUT = [
+        ['1','2','3','4','5','6','7','8','9','0'],
+        ['Q','W','E','R','T','Y','U','I','O','P'],
+        ['A','S','D','F','G','H','J','K','L','-'],
+        ['Z','X','C','V','B','N','M','/','.','_']
+      ];
+      rowsEl.innerHTML = LAYOUT.map(row => `
+        <div class="grid grid-cols-10 gap-1">
+          ${row.map(ch => `<button type="button" data-bkp-key="${ch}" class="h-10 rounded-lg bg-slate-800 hover:bg-slate-700 active:bg-teal-600 text-white font-mono text-sm font-extrabold border border-slate-700 transition">${ch}</button>`).join('')}
+        </div>
+      `).join('');
+
+      let activeInput = null;
+      const BATCH_IDS = new Set(['actual-batch', 'system-batch', 'edit-batch', 'damaged-batch', 'order-batch', 'ocr-res-batch']);
+
+      function isBatchEl(el) {
+        return el && el.tagName === 'INPUT' && (el.classList.contains('batch-upper-en') || BATCH_IDS.has(el.id));
+      }
+
+      function openKeypad(el) {
+        activeInput = el;
+        if (previewEl) previewEl.textContent = el.value || '';
+        keypad.classList.remove('hidden');
+      }
+      function closeKeypad() {
+        keypad.classList.add('hidden');
+        activeInput = null;
+      }
+
+      // Set inputmode="none" so Android's native Arabic keyboard doesn't pop over our English/Digits keypad
+      document.querySelectorAll('input').forEach(inp => {
+        if (isBatchEl(inp)) {
+          inp.setAttribute('inputmode', 'none');
+          inp.setAttribute('autocomplete', 'off');
+          inp.setAttribute('autocorrect', 'off');
+          inp.setAttribute('spellcheck', 'false');
+          inp.setAttribute('dir', 'ltr');
+        }
+      });
+
+      document.addEventListener('focusin', (e) => {
+        if (isBatchEl(e.target) && e.target.getAttribute('inputmode') === 'none') {
+          openKeypad(e.target);
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (isBatchEl(e.target) && e.target.getAttribute('inputmode') === 'none') {
+          openKeypad(e.target);
+        } else if (!keypad.classList.contains('hidden') && !keypad.contains(e.target) && !isBatchEl(e.target)) {
+          closeKeypad();
+        }
+      });
+
+      keypad.addEventListener('click', (e) => {
+        const keyBtn = e.target.closest('[data-bkp-key]');
+        if (keyBtn && activeInput) {
+          activeInput.value = (activeInput.value + keyBtn.dataset.bkpKey).toUpperCase();
+          if (previewEl) previewEl.textContent = activeInput.value;
+          activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+          return;
+        }
+        const actBtn = e.target.closest('[data-bkp-act]');
+        if (actBtn) {
+          const act = actBtn.dataset.bkpAct;
+          if (act === 'back' && activeInput) {
+            activeInput.value = activeInput.value.slice(0, -1);
+            if (previewEl) previewEl.textContent = activeInput.value;
+            activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+          } else if (act === 'clear' && activeInput) {
+            activeInput.value = '';
+            if (previewEl) previewEl.textContent = '';
+            activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+          } else if (act === 'done') {
+            closeKeypad();
+          }
+        }
+      });
+
+      document.getElementById('batch-kp-syskb')?.addEventListener('click', () => {
+        if (!activeInput) return;
+        const target = activeInput;
+        target.setAttribute('inputmode', 'text');
+        closeKeypad();
+        target.focus();
+      });
+    })();
 
   </script>
 
