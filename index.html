@@ -1266,10 +1266,14 @@
             <h3 class="text-sm font-extrabold text-slate-800">📤 استيراد ملف الطلبية (Excel / CSV)</h3>
             <p class="text-[11px] text-slate-500">يدعم أعمدة: الباركود/GTIN، الكمية، اسم الصنف، المورد/الفاتورة، الباتش، التاريخ، ملاحظة.</p>
           </div>
-          <label class="cursor-pointer px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
-            📁 اختر ملف Excel / CSV
-            <input id="orders-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
-          </label>
+          <div class="flex flex-wrap gap-1.5 items-center">
+            <button type="button" data-tpl-type="orders" data-tpl-fmt="xlsx" class="tpl-dl-btn px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold">📥 قالب Excel</button>
+            <button type="button" data-tpl-type="orders" data-tpl-fmt="csv" class="tpl-dl-btn px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold">📥 قالب CSV</button>
+            <label class="cursor-pointer px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold">
+              📁 استيراد Excel / CSV
+              <input id="orders-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            </label>
+          </div>
         </div>
       </div>
 
@@ -2707,6 +2711,16 @@
             <label class="block font-bold text-slate-700 mb-1.5 text-center">الكمية المضافة للسيستم <span class="text-rose-600">*</span></label>
             <input id="rec-add-sys-qty" type="number" min="1" step="1" required class="w-full px-3 py-2.5 rounded-xl border-2 border-sky-400 text-center text-lg font-extrabold focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
+          <div id="rec-add-sys-expiry-wrap" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block font-bold text-slate-700">تاريخ الصلاحية (للأصناف بدون صلاحية)</label>
+              <button type="button" id="rec-qr-no-expiry-btn" data-no-exp-prefix="rec-qr" class="no-expiry-toggle px-2.5 py-0.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 text-[10px] font-bold transition">بدون صلاحية</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="rec-qr-exp-month" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+              <select id="rec-qr-exp-year" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white"></select>
+            </div>
+          </div>
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button type="button" id="rec-add-sys-cancel" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">إلغاء</button>
             <button type="submit" class="flex-1 px-5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-extrabold">💾 إضافة لرصيد السيستم</button>
@@ -2731,6 +2745,94 @@
         <button type="button" data-bkp-act="clear" class="py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-extrabold">مسح الكل</button>
         <button type="button" data-bkp-act="back" class="py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-extrabold">⌫ حذف</button>
         <button type="button" data-bkp-act="done" class="py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold">✓ تم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Smart Universal Import Wizard (XLSX / CSV) -->
+  <div id="smart-import-modal" class="hidden fixed inset-0 z-[65] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl w-full max-w-3xl max-h-[92vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-slate-100 bg-teal-50 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="font-extrabold text-teal-900 text-sm md:text-base">📥 معالج استيراد الملفات الذكي (Excel / CSV)</h3>
+          <div id="si-subtitle" class="text-[11px] font-bold text-teal-700 mt-0.5"></div>
+        </div>
+        <button type="button" id="si-close-btn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-xs font-bold">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 text-xs flex-1">
+        <!-- File Options Row: Sheet, Encoding (CSV), Header Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ورقة العمل (Sheet)</label>
+            <select id="si-sheet-select" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold"></select>
+          </div>
+          <div id="si-encoding-wrap" class="hidden">
+            <label class="block font-bold text-slate-700 mb-1">ترميز ملف CSV (للغة العربية)</label>
+            <select id="si-encoding-select" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold">
+              <option value="utf-8">UTF-8 (قياسي)</option>
+              <option value="windows-1256">Windows-1256 (عربي Excel قديم)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">صف العناوين (Header Row)</label>
+            <select id="si-header-row-select" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold"></select>
+          </div>
+        </div>
+
+        <!-- Column Mapping Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <div class="mb-3">
+            <h4 class="font-extrabold text-slate-800 mb-1.5">1) معاينة الملف الأصلي (أول 5 صفوف — الأعمدة التي تحتوي على بيانات فقط)</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white max-h-48">
+              <table class="w-full text-[11px] text-right border-collapse">
+                <thead id="si-raw-head" class="bg-slate-800 text-white sticky top-0"></thead>
+                <tbody id="si-raw-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+          <h4 class="font-extrabold text-slate-800">2) ربط أعمدة الملف بحقول البرنامج (المعاينة أدناه تتحدث فورًا عند تغيير أي اختيار)</h4>
+            <span class="text-[10px] text-slate-500">تم الربط تلقائيًا — عدّل أي عمود يدويًا إذا لزم</span>
+          </div>
+          <div id="si-mapping-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Import Options -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-sky-50/70 p-3 rounded-xl border border-sky-200">
+          <div>
+            <label class="block font-bold text-sky-900 mb-1">التعامل مع السجلات المكررة</label>
+            <select id="si-dup-mode" class="w-full px-2.5 py-1.5 rounded-lg border border-sky-300 bg-white font-bold">
+              <option value="merge">➕ دمج الكميات / تحديث بيانات القاموس</option>
+              <option value="skip">⏭️ تخطي المكرر (إضافة الجديد فقط)</option>
+              <option value="all">📥 استيراد الكل كصفوف منفصلة</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-center gap-1.5 pt-1">
+            <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+              <input id="si-auto-dropdowns" type="checkbox" checked class="w-4 h-4 accent-teal-600" />
+              <span>إضافة قيم التصنيفات الجديدة تلقائيًا للقوائم المنسدلة</span>
+            </label>
+            <label class="inline-flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+              <input id="si-auto-dict" type="checkbox" checked class="w-4 h-4 accent-teal-600" />
+              <span>استكمال الأسماء والتصنيفات تلقائيًا من القاموس</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Stats + Preview Table -->
+        <div>
+          <div id="si-stats-bar" class="flex flex-wrap items-center gap-2 mb-2 text-[11px] font-bold"></div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-52">
+            <table class="w-full text-[11px] text-right border-collapse">
+              <thead id="si-preview-head" class="bg-slate-100 text-slate-700 sticky top-0"></thead>
+              <tbody id="si-preview-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" id="si-cancel-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs">إلغاء</button>
+        <button type="button" id="si-confirm-btn" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs md:text-sm shadow-xs">✅ تأكيد الاستيراد</button>
       </div>
     </div>
   </div>
@@ -4025,17 +4127,119 @@
       reader.readAsArrayBuffer(file);
     }
 
-    function downloadExcelTemplate(type) {
-      const headers = ['الباركود', 'الكمية', 'تاريخ الصلاحية', 'اسم الصنف', 'رقم الباتش', 'الوحدة', 'المكان بالصيدلية', 'الشكل', 'التصنيف العام', 'الاستخدام'];
-      const sampleRow = ['6221000011111', 10, '12/2027', 'أوجمنتين 1 جم', 'B-2027', 'علبة', 'رف A1', 'أقراص', 'مضاد حيوي', 'عن طريق الفم'];
+    const IMPORT_SCHEMAS = {
+      actual: {
+        title: 'الرصيد الفعلي',
+        fileBase: 'قالب_الرصيد_الفعلي',
+        fields: [
+          { key: 'barcode', label: 'الباركود / GTIN *', req: true, match: ['gtin', 'باركود', 'barcode', 'code', 'ean'] },
+          { key: 'qty', label: 'الكمية *', req: true, match: ['كمية', 'كميه', 'qty', 'quantity', 'count', 'العدد'] },
+          { key: 'expiry', label: 'تاريخ الصلاحية (MM/YYYY أو بدون صلاحية)', req: false, match: ['صلاحية', 'انتهاء', 'expiry', 'exp', 'تاريخ الانتهاء'] },
+          { key: 'batch', label: 'رقم الباتش (Batch)', req: false, match: ['باتش', 'تشغيلة', 'batch', 'lot'] },
+          { key: 'name', label: 'اسم الصنف (اختياري)', req: false, match: ['اسم', 'صنف', 'دواء', 'name', 'item', 'product'] }
+        ],
+        sample: [
+          ['6221000011111', 10, '12/2027', 'AB2027', ''],
+          ['6221000022222', 5, 'بدون صلاحية', 'LOT99', '']
+        ]
+      },
+      system: {
+        title: 'رصيد السيستم',
+        fileBase: 'قالب_رصيد_السيستم',
+        fields: [
+          { key: 'barcode', label: 'الباركود / GTIN *', req: true, match: ['gtin', 'باركود', 'barcode', 'code', 'ean'] },
+          { key: 'qty', label: 'الكمية *', req: true, match: ['كمية', 'كميه', 'qty', 'quantity', 'رصيد', 'balance'] },
+          { key: 'expiry', label: 'تاريخ الصلاحية (MM/YYYY أو بدون صلاحية)', req: false, match: ['صلاحية', 'انتهاء', 'expiry', 'exp'] },
+          { key: 'batch', label: 'رقم الباتش (Batch)', req: false, match: ['باتش', 'تشغيلة', 'batch', 'lot'] },
+          { key: 'name', label: 'اسم الصنف (اختياري)', req: false, match: ['اسم', 'صنف', 'دواء', 'name', 'item', 'product'] }
+        ],
+        sample: [
+          ['6221000011111', 12, '12/2027', 'AB2027', ''],
+          ['6221000022222', 5, 'بدون صلاحية', '', '']
+        ]
+      },
+      dictionary: {
+        title: 'قاموس الأصناف',
+        fileBase: 'قالب_قاموس_الأصناف',
+        fields: [
+          { key: 'barcode', label: 'الباركود / GTIN *', req: true, match: ['gtin', 'الباركود', 'barcode', 'ean', 'كود'] },
+          { key: 'name', label: 'اسم الصنف', req: false, match: ['اسم', 'دواء', 'صنف', 'name', 'item', 'description'] },
+          { key: 'pharmacyBarcode', label: 'باركود الصيدلية', req: false, match: ['صيدلية', 'داخلي', 'pharmacy', 'internal', 'sku', 'local'] },
+          { key: 'categories', label: 'التصنيف العام', req: false, match: ['تصنيف', 'قسم', 'category', 'class', 'group'] },
+          { key: 'locations', label: 'المكان بالصيدلية', req: false, match: ['مكان', 'رف', 'location', 'shelf', 'rack'] },
+          { key: 'forms', label: 'الشكل', req: false, match: ['شكل', 'هيئة', 'form', 'dosage'] },
+          { key: 'units', label: 'الوحدة', req: false, match: ['وحدة', 'unit', 'pack'] }
+        ],
+        sample: [
+          ['06223002146024', 'أوجمنتين 1 جم أقراص', '100245', 'مضاد حيوي', 'رف A1', 'أقراص', 'علبة'],
+          ['6221000011111', 'بنادول إكسترا', '100246', 'مسكنات', 'رف B2', 'أقراص', 'شريط']
+        ]
+      },
+      sales: {
+        title: 'المبيعات اليومية',
+        fileBase: 'قالب_المبيعات_اليومية',
+        fields: [
+          { key: 'barcode', label: 'الباركود / GTIN *', req: true, match: ['gtin', 'باركود', 'barcode', 'code'] },
+          { key: 'qty', label: 'الكمية المباعة *', req: true, match: ['كمية', 'كميه', 'مباع', 'qty', 'quantity', 'sold'] },
+          { key: 'date', label: 'تاريخ البيع (YYYY-MM-DD)', req: false, match: ['تاريخ', 'date', 'يوم'] },
+          { key: 'note', label: 'ملاحظة', req: false, match: ['ملاحظة', 'note', 'remarks'] }
+        ],
+        sample: [['6221000011111', 2, new Date().toISOString().slice(0, 10), 'مبيع أثناء الجرد']]
+      },
+      orders: {
+        title: 'الطلبية المستلمة',
+        fileBase: 'قالب_الطلبية_المستلمة',
+        fields: [
+          { key: 'barcode', label: 'الباركود / GTIN *', req: true, match: ['gtin', 'باركود', 'barcode', 'code'] },
+          { key: 'qty', label: 'الكمية المستلمة *', req: true, match: ['كمية', 'كميه', 'qty', 'quantity'] },
+          { key: 'date', label: 'تاريخ الاستلام (YYYY-MM-DD)', req: false, match: ['تاريخ', 'date'] },
+          { key: 'supplier', label: 'المورد / رقم الفاتورة', req: false, match: ['مورد', 'فاتورة', 'supplier', 'invoice'] },
+          { key: 'batch', label: 'رقم الباتش (Batch)', req: false, match: ['باتش', 'تشغيلة', 'batch', 'lot'] },
+          { key: 'note', label: 'ملاحظة', req: false, match: ['ملاحظة', 'note'] }
+        ],
+        sample: [['6221000011111', 12, new Date().toISOString().slice(0, 10), 'فاتورة 4501 - الموزع', 'AB2027', 'طلبية واردة']]
+      },
+      transfers: {
+        title: 'التحويلات بين الفروع',
+        fileBase: 'قالب_التحويلات_بين_الفروع',
+        fields: [
+          { key: 'direction', label: 'النوع (وارد / منصرف)', req: false, match: ['نوع', 'اتجاه', 'type', 'direction'] },
+          { key: 'barcode', label: 'الباركود / GTIN *', req: true, match: ['gtin', 'باركود', 'barcode', 'code'] },
+          { key: 'qty', label: 'الكمية *', req: true, match: ['كمية', 'كميه', 'qty', 'quantity'] },
+          { key: 'branch', label: 'الفرع', req: false, match: ['فرع', 'branch', 'store'] },
+          { key: 'date', label: 'التاريخ (YYYY-MM-DD)', req: false, match: ['تاريخ', 'date'] },
+          { key: 'note', label: 'ملاحظة', req: false, match: ['ملاحظة', 'note'] }
+        ],
+        sample: [['وارد', '6221000011111', 5, 'فرع العليا', new Date().toISOString().slice(0, 10), 'تحويل مستلم']]
+      }
+    };
 
-      const ws = XLSX.utils.aoa_to_sheet([headers, sampleRow]);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, type === 'actual' ? 'الرصيد الفعلي' : 'رصيد السيستم');
-      const fileName = type === 'actual' ? 'قالب_الرصيد_الفعلي.xlsx' : 'قالب_رصيد_السيستم.xlsx';
-      XLSX.writeFile(wb, fileName);
-      showToast(`تم تنزيل ${fileName}`);
+    function downloadTemplateFile(type, fmt = 'xlsx') {
+      const schema = IMPORT_SCHEMAS[type];
+      if (!schema) return;
+      const headers = schema.fields.map(f => f.label.replace(' *', ''));
+      const data = [headers, ...schema.sample];
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      if (fmt === 'csv') {
+        const csv = '\uFEFF' + XLSX.utils.sheet_to_csv(ws);
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${schema.fileBase}.csv`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`✅ تم تنزيل ${schema.fileBase}.csv`);
+      } else {
+        ws['!cols'] = headers.map(h => ({ wch: Math.max(18, h.length + 4) }));
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, schema.title);
+        XLSX.writeFile(wb, `${schema.fileBase}.xlsx`);
+        showToast(`✅ تم تنزيل ${schema.fileBase}.xlsx`);
+      }
     }
+
+    function downloadExcelTemplate(type) { downloadTemplateFile(type, 'xlsx'); }
 
     function exportArrayToExcel(rows, sheetName, fileName) {
       if (!rows || rows.length === 0) {
@@ -5508,15 +5712,7 @@
     }
 
     function downloadDictionaryTemplate() {
-      const sample = [
-        { 'الباركود / GTIN': '06223002146024', 'اسم الدواء': 'مثال دواء رصد' },
-        { 'الباركود / GTIN': '6221000011111', 'اسم الدواء': 'أوجمنتين 1 جم أقراص' }
-      ];
-      const ws = XLSX.utils.json_to_sheet(sample);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'قاموس الأصناف');
-      XLSX.writeFile(wb, 'قالب_قاموس_الأصناف.xlsx');
-      showToast('تم تحميل قالب قاموس الأصناف');
+      downloadTemplateFile('dictionary', 'xlsx');
     }
 
     function exportDictionaryExcel() {
@@ -5525,7 +5721,15 @@
         showToast('القاموس فارغ — لا توجد بيانات للتصدير', 'error');
         return;
       }
-      const rows = list.map(x => ({ 'الباركود / GTIN': x.barcode, 'اسم الدواء': x.name }));
+      const rows = list.map(x => ({
+        'الباركود / GTIN': x.barcode,
+        'اسم الصنف': x.name || '',
+        'باركود الصيدلية': x.pharmacyBarcode || '',
+        'التصنيف العام': valToText(x.categories),
+        'المكان بالصيدلية': valToText(x.locations),
+        'الشكل': valToText(x.forms),
+        'الوحدة': valToText(x.units)
+      }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'قاموس الأصناف');
@@ -10213,6 +10417,626 @@ const QRGen = (function() {
         target.focus();
       });
     })();
+
+  
+    // ==================== SMART UNIVERSAL IMPORT WIZARD (XLSX / CSV) ====================
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.tpl-dl-btn');
+      if (!btn) return;
+      downloadTemplateFile(btn.dataset.tplType, btn.dataset.tplFmt || 'xlsx');
+    });
+
+    function cleanGtinCell(val) {
+      if (val === null || val === undefined) return '';
+      if (typeof val === 'number') {
+        if (!isFinite(val)) return '';
+        return Math.round(val).toString();
+      }
+      let s = String(val).trim();
+      // Convert scientific notation e.g. 6.28108E+12 -> 6281080000000
+      if (/^[0-9]+(\.[0-9]+)?[eE]\+?[0-9]+$/.test(s)) {
+        const num = Number(s);
+        if (isFinite(num)) s = num.toFixed(0);
+      }
+      // Arabic-Indic digits to English digits
+      s = s.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      return s.replace(/[^0-9]/g, '');
+    }
+
+    function parseSmartExpiryCell(val) {
+      if (val === null || val === undefined) return { noExpiry: true, month: null, year: null, expiryDate: 'NO_EXPIRY' };
+      const sRaw = String(val).trim();
+      if (!sRaw || sRaw === 'NO_EXPIRY' || sRaw.includes('بدون') || sRaw.toLowerCase() === 'none' || sRaw.toLowerCase() === 'na' || sRaw === '-') {
+        return { noExpiry: true, month: null, year: null, expiryDate: 'NO_EXPIRY' };
+      }
+      // Excel serial date number
+      if (typeof val === 'number' && val > 25000 && val < 80000) {
+        const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(dt)) {
+          const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1;
+          return { noExpiry: false, month: m, year: y, expiryDate: calcLastDayOfMonth(y, m) };
+        }
+      }
+      const s = sRaw.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      // MM/YYYY or MM-YYYY
+      let m1 = s.match(/^(\d{1,2})[\/\-\.](\d{4})$/);
+      if (m1) {
+        const mo = parseInt(m1[1], 10), yr = parseInt(m1[2], 10);
+        if (mo >= 1 && mo <= 12 && yr >= 2000 && yr <= 2100) return { noExpiry: false, month: mo, year: yr, expiryDate: calcLastDayOfMonth(yr, mo) };
+      }
+      // YYYY-MM-DD or YYYY/MM/DD or YYYY-MM
+      let m2 = s.match(/^(\d{4})[\/\-\.](\d{1,2})(?:[\/\-\.](\d{1,2}))?$/);
+      if (m2) {
+        const yr = parseInt(m2[1], 10), mo = parseInt(m2[2], 10);
+        if (mo >= 1 && mo <= 12 && yr >= 2000 && yr <= 2100) return { noExpiry: false, month: mo, year: yr, expiryDate: calcLastDayOfMonth(yr, mo) };
+      }
+      // DD/MM/YYYY
+      let m3 = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+      if (m3) {
+        const mo = parseInt(m3[2], 10), yr = parseInt(m3[3], 10);
+        if (mo >= 1 && mo <= 12 && yr >= 2000 && yr <= 2100) return { noExpiry: false, month: mo, year: yr, expiryDate: calcLastDayOfMonth(yr, mo) };
+      }
+      return { noExpiry: true, month: null, year: null, expiryDate: 'NO_EXPIRY' };
+    }
+
+    function parseSmartDateStr(val) {
+      const s = String(val || '').trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      if (!s) return new Date().toISOString().slice(0, 10);
+      if (typeof val === 'number' && val > 25000 && val < 80000) {
+        const dt = new Date(Math.round((val - 25569) * 86400 * 1000));
+        if (!isNaN(dt)) return dt.toISOString().slice(0, 10);
+      }
+      const m = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+      if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    let _siCtx = null;
+
+    function openSmartImportWizard(targetType, file) {
+      const schema = IMPORT_SCHEMAS[targetType];
+      if (!schema || !file) return;
+      const isCsv = /\.csv$/i.test(file.name);
+      const modal = document.getElementById('smart-import-modal');
+      if (!modal) return;
+      document.getElementById('si-encoding-wrap')?.classList.toggle('hidden', !isCsv);
+      document.getElementById('si-subtitle').textContent = `القسم: ${schema.title} | الملف: ${file.name}`;
+
+      file.arrayBuffer().then(buf => {
+        _siCtx = { targetType, schema, file, isCsv, buf, wb: null, sheetName: '', headerRowIdx: 0, rawRows: [], mapping: {} };
+        loadSmartImportWorkbook(isCsv ? (document.getElementById('si-encoding-select')?.value || 'utf-8') : null);
+        modal.classList.remove('hidden');
+      }).catch(() => showToast('تعذّر قراءة الملف المختار', 'error'));
+    }
+
+    function loadSmartImportWorkbook(encoding) {
+      if (!_siCtx) return;
+      try {
+        if (_siCtx.isCsv) {
+          const dec = new TextDecoder(encoding || 'utf-8');
+          let text = dec.decode(_siCtx.buf);
+          // Auto-detect delimiter (; vs , vs \t)
+          const firstLine = (text.split(/\r?\n/)[0] || '');
+          const scCount = (firstLine.match(/;/g) || []).length;
+          const cmCount = (firstLine.match(/,/g) || []).length;
+          const tbCount = (firstLine.match(/\t/g) || []).length;
+          const FS = tbCount > cmCount && tbCount > scCount ? '\t' : (scCount > cmCount ? ';' : ',');
+          _siCtx.wb = XLSX.read(text.replace(/^\uFEFF/, ''), { type: 'string', FS, raw: false });
+        } else {
+          _siCtx.wb = XLSX.read(_siCtx.buf, { type: 'array', raw: false });
+        }
+        const sheetSel = document.getElementById('si-sheet-select');
+        sheetSel.innerHTML = _siCtx.wb.SheetNames.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        _siCtx.sheetName = _siCtx.wb.SheetNames[0];
+        parseSmartImportSheet();
+      } catch (e) {
+        showToast('تعذّر تحليل بنية الملف — تأكد من أنه ملف XLSX أو CSV سليم', 'error');
+      }
+    }
+
+    function parseSmartImportSheet() {
+      if (!_siCtx || !_siCtx.wb) return;
+      const ws = _siCtx.wb.Sheets[_siCtx.sheetName];
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+      _siCtx.rawRows = aoa;
+      // Header row picker (first 10 rows)
+      const hrSel = document.getElementById('si-header-row-select');
+      const maxHdr = Math.min(10, Math.max(1, aoa.length));
+      hrSel.innerHTML = Array.from({ length: maxHdr }, (_, i) => {
+        const preview = (aoa[i] || []).slice(0, 3).filter(Boolean).join(' | ').slice(0, 28);
+        return `<option value="${i}">صف ${i + 1}${preview ? ` — ${escapeHtml(preview)}` : ''}</option>`;
+      }).join('');
+      // Auto-select first row that has >= 2 non-empty cells and contains a known keyword
+      let bestIdx = 0;
+      for (let i = 0; i < Math.min(5, aoa.length); i++) {
+        const joined = (aoa[i] || []).join(' ').toLowerCase();
+        if (/(gtin|باركود|barcode|كمية|qty|اسم|name)/.test(joined)) { bestIdx = i; break; }
+      }
+      _siCtx.headerRowIdx = bestIdx;
+      hrSel.value = String(bestIdx);
+      buildSmartMappingUI();
+    }
+
+    function buildSmartMappingUI() {
+      if (!_siCtx) return;
+      const headers = (_siCtx.rawRows[_siCtx.headerRowIdx] || []).map((h, i) => String(h || `عمود ${i + 1}`).trim());
+      const sampleRow = _siCtx.rawRows[_siCtx.headerRowIdx + 1] || [];
+      const mapping = {};
+      const grid = document.getElementById('si-mapping-grid');
+
+      grid.innerHTML = _siCtx.schema.fields.map(f => {
+        let matchedIdx = -1;
+        for (const kw of f.match) {
+          matchedIdx = headers.findIndex(h => h.toLowerCase().includes(kw.toLowerCase()));
+          if (matchedIdx !== -1) break;
+        }
+        mapping[f.key] = matchedIdx;
+        const opts = `<option value="-1">-- تجاهل / غير موجود --</option>` + headers.map((h, i) => {
+          const samp = String(sampleRow[i] ?? '').slice(0, 20);
+          return `<option value="${i}" ${i === matchedIdx ? 'selected' : ''}>${escapeHtml(h)}${samp ? ` (${escapeHtml(samp)})` : ''}</option>`;
+        }).join('');
+        return `
+          <div class="p-2 rounded-xl border ${f.req ? 'border-teal-200 bg-teal-50/40' : 'border-slate-200 bg-white'}">
+            <label class="block font-bold text-slate-800 mb-1">${escapeHtml(f.label)}</label>
+            <select data-si-map="${f.key}" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">${opts}</select>
+          </div>
+        `;
+      }).join('');
+      _siCtx.mapping = mapping;
+
+      grid.querySelectorAll('[data-si-map]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          _siCtx.mapping[sel.dataset.siMap] = parseInt(sel.value, 10);
+          renderSmartImportPreview();
+        });
+      });
+      renderSmartImportPreview();
+    }
+
+    function buildMappedRecords() {
+      if (!_siCtx) return { valid: [], skipped: 0 };
+      const dataRows = _siCtx.rawRows.slice(_siCtx.headerRowIdx + 1);
+      const mp = _siCtx.mapping;
+      const valid = [];
+      let skipped = 0;
+      const get = (row, k) => (mp[k] >= 0 ? row[mp[k]] : '');
+
+      for (const row of dataRows) {
+        if (!row || row.every(c => String(c ?? '').trim() === '')) continue;
+        const barcode = cleanGtinCell(get(row, 'barcode'));
+        if (!barcode) { skipped++; continue; }
+        const rec = { _raw: row, barcode };
+        if (_siCtx.targetType === 'dictionary') {
+          rec.name = String(get(row, 'name') || '').trim();
+          rec.pharmacyBarcode = cleanGtinCell(get(row, 'pharmacyBarcode'));
+          rec.categories = String(get(row, 'categories') || '').trim();
+          rec.locations = String(get(row, 'locations') || '').trim();
+          rec.forms = String(get(row, 'forms') || '').trim();
+          rec.units = String(get(row, 'units') || '').trim();
+        } else if (_siCtx.targetType === 'actual' || _siCtx.targetType === 'system') {
+          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          rec.qty = Math.max(0, parseInt(rawQ, 10) || 0);
+          const exp = parseSmartExpiryCell(get(row, 'expiry'));
+          rec.month = exp.month; rec.year = exp.year; rec.noExpiry = exp.noExpiry; rec.expiryDate = exp.expiryDate;
+          rec.batch = String(get(row, 'batch') || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
+          rec.name = String(get(row, 'name') || '').trim();
+        } else if (_siCtx.targetType === 'sales') {
+          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          rec.qty = Math.max(1, parseInt(rawQ, 10) || 1);
+          rec.date = parseSmartDateStr(get(row, 'date'));
+          rec.note = String(get(row, 'note') || '').trim();
+        } else if (_siCtx.targetType === 'orders') {
+          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          rec.qty = Math.max(1, parseInt(rawQ, 10) || 1);
+          rec.date = parseSmartDateStr(get(row, 'date'));
+          rec.supplier = String(get(row, 'supplier') || '').trim();
+          rec.batch = String(get(row, 'batch') || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
+          rec.note = String(get(row, 'note') || '').trim();
+        } else if (_siCtx.targetType === 'transfers') {
+          const dirRaw = String(get(row, 'direction') || '').trim().toLowerCase();
+          rec.direction = (dirRaw.includes('منصرف') || dirRaw.includes('صادر') || dirRaw.includes('out')) ? 'out' : 'in';
+          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          rec.qty = Math.max(1, parseInt(rawQ, 10) || 1);
+          rec.branch = String(get(row, 'branch') || '').trim();
+          rec.date = parseSmartDateStr(get(row, 'date'));
+          rec.note = String(get(row, 'note') || '').trim();
+        }
+        valid.push(rec);
+      }
+      return { valid, skipped };
+    }
+
+    function renderSmartImportPreview() {
+      if (!_siCtx) return;
+      const { valid, skipped } = buildMappedRecords();
+      document.getElementById('si-stats-bar').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">✅ صفوف صالحة للاستيراد: ${valid.length}</span>
+        ${skipped ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">⚠️ صفوف بدون GTIN تم تخطيها: ${skipped}</span>` : ''}
+      `;
+      const showFields = _siCtx.schema.fields.slice(0, 6);
+      document.getElementById('si-preview-head').innerHTML = `<tr>${showFields.map(f => `<th class="p-2 font-bold whitespace-nowrap">${escapeHtml(f.label.replace(' *',''))}</th>`).join('')}</tr>`;
+      document.getElementById('si-preview-body').innerHTML = valid.slice(0, 8).map(r => `
+        <tr class="hover:bg-slate-50">
+          ${showFields.map(f => {
+            const v = f.key === 'expiry' ? formatExpiryLabel(r.expiryDate) : (r[f.key] ?? '');
+            return `<td class="p-2 whitespace-nowrap font-mono">${escapeHtml(String(v || '—'))}</td>`;
+          }).join('')}
+        </tr>
+      `).join('') || `<tr><td colspan="${showFields.length}" class="p-4 text-center text-slate-400">لا توجد صفوف صالحة — تأكد من اختيار عمود الباركود الصحيح</td></tr>`;
+    }
+
+    function commitSmartImport() {
+      if (!_siCtx) return;
+      const { valid } = buildMappedRecords();
+      if (!valid.length) { showToast('لا توجد صفوف صالحة للاستيراد', 'error'); return; }
+      const dupMode = document.getElementById('si-dup-mode')?.value || 'merge';
+      const autoDD = !!document.getElementById('si-auto-dropdowns')?.checked;
+      const autoDict = !!document.getElementById('si-auto-dict')?.checked;
+      const t = _siCtx.targetType;
+      let added = 0, merged = 0, skipped = 0;
+
+      if (t === 'dictionary') {
+        const dictIdx = new Map();
+        (state.dictionary || []).forEach(d => { const k = normalizeBarcodeKey(d.barcode) || d.barcode; if (k) dictIdx.set(k, d); });
+        valid.forEach(r => {
+          const extra = {};
+          ['categories', 'locations', 'forms', 'units'].forEach(k => {
+            if (r[k]) {
+              extra[k] = r[k];
+              if (autoDD && Array.isArray(state.dropdowns[k]) && !state.dropdowns[k].includes(r[k])) {
+                state.dropdowns[k].push(r[k]);
+              }
+            }
+          });
+          const key = normalizeBarcodeKey(r.barcode) || r.barcode;
+          const exists = dictIdx.get(key);
+          if (exists && dupMode === 'skip') { skipped++; return; }
+          if (exists) merged++; else added++;
+          upsertDictionaryEntry(r.barcode, r.name, extra, r.pharmacyBarcode || '');
+          dictIdx.set(key, true);
+        });
+        invalidateDictIndex();
+      } else if (t === 'actual' || t === 'system') {
+        const existingMap = new Map();
+        (state[t] || []).forEach(item => {
+          const k = makeBulkDupKey(item);
+          if (!existingMap.has(k)) existingMap.set(k, item);
+        });
+        const newItems = [];
+        valid.forEach(r => {
+          const d = autoDict ? lookupDictionaryEntry(r.barcode) : null;
+          const extra = {};
+          if (d) ['units', 'locations', 'forms', 'categories'].forEach(k => { if (valToText(d[k])) extra[k] = d[k]; });
+          const item = {
+            id: `${t[0]}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            barcode: r.barcode,
+            name: r.name || (d && d.name) || '',
+            qty: r.qty,
+            month: r.month, year: r.year, noExpiry: r.noExpiry, expiryDate: r.expiryDate,
+            batch: r.batch,
+            createdAt: Date.now(),
+            ...extra
+          };
+          if (dupMode === 'all') { newItems.push(item); added++; return; }
+          const k = makeBulkDupKey(item);
+          const hit = existingMap.get(k);
+          if (hit) {
+            if (dupMode === 'merge') { hit.qty = (Number(hit.qty) || 0) + item.qty; merged++; }
+            else skipped++;
+          } else {
+            newItems.push(item);
+            existingMap.set(k, item);
+            added++;
+          }
+        });
+        if (newItems.length) state[t] = newItems.concat(state[t]);
+      } else if (t === 'sales' || t === 'orders' || t === 'transfers') {
+        const arr = state[t] || (state[t] = []);
+        const newItems = valid.map(r => {
+          const d = autoDict ? lookupDictionaryEntry(r.barcode) : null;
+          const base = {
+            id: `${t[0]}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            barcode: r.barcode,
+            name: (d && d.name) || '',
+            qty: r.qty,
+            date: r.date,
+            note: r.note || '',
+            createdAt: Date.now()
+          };
+          if (t === 'orders') { base.supplier = r.supplier || ''; base.batch = r.batch || ''; }
+          if (t === 'transfers') { base.direction = r.direction || 'in'; base.branch = r.branch || ''; }
+          added++;
+          return base;
+        });
+        state[t] = newItems.concat(arr);
+      }
+
+      const doneTitle = _siCtx?.schema?.title || '';
+      saveState();
+      closeSmartImport();
+      refreshAll();
+      showToast(`✅ ${doneTitle}: إضافة ${added}، دمج/تحديث ${merged}، تخطي ${skipped}`);
+    }
+
+    const closeSmartImport = () => { document.getElementById('smart-import-modal')?.classList.add('hidden'); _siCtx = null; };
+    document.getElementById('si-close-btn')?.addEventListener('click', closeSmartImport);
+    document.getElementById('si-cancel-btn')?.addEventListener('click', closeSmartImport);
+    document.getElementById('si-confirm-btn')?.addEventListener('click', commitSmartImport);
+    document.getElementById('si-sheet-select')?.addEventListener('change', (e) => { if (_siCtx) { _siCtx.sheetName = e.target.value; parseSmartImportSheet(); } });
+    document.getElementById('si-encoding-select')?.addEventListener('change', (e) => { if (_siCtx && _siCtx.isCsv) loadSmartImportWorkbook(e.target.value); });
+    document.getElementById('si-header-row-select')?.addEventListener('change', (e) => { if (_siCtx) { _siCtx.headerRowIdx = parseInt(e.target.value, 10) || 0; buildSmartMappingUI(); } });
+
+    // Route ALL 6 file inputs through Smart Import Wizard cleanly
+    const FILE_INPUT_MAP = {
+      'actual-file-input': 'actual',
+      'system-file-input': 'system',
+      'dict-upload-input': 'dictionary',
+      'sales-file-input': 'sales',
+      'orders-file-input': 'orders',
+      'transfers-file-input': 'transfers'
+    };
+    Object.entries(FILE_INPUT_MAP).forEach(([inputId, targetType]) => {
+      const oldEl = document.getElementById(inputId);
+      if (!oldEl) return;
+      const newEl = oldEl.cloneNode(true);
+      oldEl.parentNode.replaceChild(newEl, oldEl);
+      newEl.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) openSmartImportWizard(targetType, f);
+        e.target.value = '';
+      });
+    });
+
+  
+    // ==================== EXCEL COLUMN LETTER HELPER (A, B, C ... Z, AA) ====================
+    function colIndexToLetter(idx) {
+      let s = '', n = idx;
+      while (n >= 0) {
+        s = String.fromCharCode((n % 26) + 65) + s;
+        n = Math.floor(n / 26) - 1;
+      }
+      return s;
+    }
+
+    // Upgrade buildSmartMappingUI so every option clearly shows "Column A — ...", "Column B — ..."
+    buildSmartMappingUI = function() {
+      if (!_siCtx) return;
+      const hdrRaw = _siCtx.rawRows[_siCtx.headerRowIdx] || [];
+      const sampleRow = _siCtx.rawRows[_siCtx.headerRowIdx + 1] || [];
+      const maxCols = Math.max(hdrRaw.length, sampleRow.length);
+      const headers = Array.from({ length: maxCols }, (_, i) => String(hdrRaw[i] ?? '').trim());
+      const mapping = {};
+      const grid = document.getElementById('si-mapping-grid');
+
+      grid.innerHTML = _siCtx.schema.fields.map(f => {
+        let matchedIdx = -1;
+        for (const kw of f.match) {
+          matchedIdx = headers.findIndex(h => h.toLowerCase().includes(kw.toLowerCase()));
+          if (matchedIdx !== -1) break;
+        }
+        mapping[f.key] = matchedIdx;
+        const opts = `<option value="-1">-- تجاهل / غير موجود --</option>` + headers.map((h, i) => {
+          const letter = colIndexToLetter(i);
+          const samp = String(sampleRow[i] ?? '').slice(0, 22);
+          const lbl = `Column ${letter}${h ? ` — ${h}` : ''}${samp ? ` (مثال: ${samp})` : ''}`;
+          return `<option value="${i}" ${i === matchedIdx ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
+        }).join('');
+        return `
+          <div class="p-2.5 rounded-xl border ${f.req ? 'border-teal-300 bg-teal-50/50' : 'border-slate-200 bg-white'}">
+            <label class="block font-bold text-slate-800 mb-1">${escapeHtml(f.label)}</label>
+            <select data-si-map="${f.key}" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono font-semibold">${opts}</select>
+          </div>
+        `;
+      }).join('');
+      _siCtx.mapping = mapping;
+
+      grid.querySelectorAll('[data-si-map]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          _siCtx.mapping[sel.dataset.siMap] = parseInt(sel.value, 10);
+          renderSmartImportPreview();
+        });
+      });
+      renderSmartImportPreview();
+    };
+
+    // Helper: check if a GTIN has no dated expiry record in System/Actual
+    function gtinHasOnlyNoExpiry(barcode) {
+      const gKey = normalizeBarcodeKey(barcode) || String(barcode || '').trim();
+      const matchFn = (it) => {
+        const d = lookupDictionaryEntry(it.barcode);
+        const cg = (d && d.barcode) ? String(d.barcode).trim() : String(it.barcode || '').trim();
+        return (normalizeBarcodeKey(cg) || cg) === gKey;
+      };
+      const all = [...(state.system || []).filter(matchFn), ...(state.actual || []).filter(matchFn)];
+      if (!all.length) return true;
+      return all.every(it => isNoExpiryValue(it.expiryDate) || it.noExpiry === true);
+    }
+
+    // Wrap openRecAddSystemModal to reveal Month/Year selectors when item has no expiry
+    const _prevOpenRecAddSys = openRecAddSystemModal;
+    openRecAddSystemModal = function(r) {
+      _prevOpenRecAddSys(r);
+      const wrap = document.getElementById('rec-add-sys-expiry-wrap');
+      const mSel = document.getElementById('rec-qr-exp-month');
+      const ySel = document.getElementById('rec-qr-exp-year');
+      if (!wrap || !mSel || !ySel || !r) return;
+      const showExp = gtinHasOnlyNoExpiry(r.barcode);
+      wrap.classList.toggle('hidden', !showExp);
+      if (showExp) {
+        const curY = new Date().getFullYear();
+        const curM = new Date().getMonth() + 1;
+        if (!mSel.options.length) {
+          mSel.innerHTML = MONTHS_AR.map(m => `<option value="${m.v}">${m.n}</option>`).join('');
+        }
+        if (!ySel.options.length) {
+          let yh = '';
+          for (let y = curY - 1; y <= curY + 10; y++) yh += `<option value="${y}">${y}</option>`;
+          ySel.innerHTML = yh;
+        }
+        mSel.value = String(curM);
+        ySel.value = String(curY + 1);
+        if (typeof setNoExpiryState === 'function') setNoExpiryState('rec-qr', false);
+      }
+    };
+
+    // Update submit handler on #rec-add-sys-form to save Month/Year when expiry wrap is visible
+    const _curRecSysForm = document.getElementById('rec-add-sys-form');
+    if (_curRecSysForm) {
+      const cloned = _curRecSysForm.cloneNode(true);
+      _curRecSysForm.parentNode.replaceChild(cloned, _curRecSysForm);
+      // Re-bind no-expiry toggle on cloned button inside modal
+      cloned.querySelector('#rec-qr-no-expiry-btn')?.addEventListener('click', (ev) => {
+        const b = ev.currentTarget;
+        if (typeof setNoExpiryState === 'function') setNoExpiryState('rec-qr', !b.classList.contains('active-no-exp'));
+      });
+      cloned.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const barcode = document.getElementById('rec-add-sys-barcode').value.trim();
+        const qty = parseInt(document.getElementById('rec-add-sys-qty').value, 10) || 1;
+        const wrap = document.getElementById('rec-add-sys-expiry-wrap');
+        const expVisible = wrap && !wrap.classList.contains('hidden');
+        const noExpBtn = document.getElementById('rec-qr-no-expiry-btn');
+        const useNoExpiry = !expVisible || !!noExpBtn?.classList.contains('active-no-exp');
+        const month = useNoExpiry ? null : parseInt(document.getElementById('rec-qr-exp-month').value, 10);
+        const year = useNoExpiry ? null : parseInt(document.getElementById('rec-qr-exp-year').value, 10);
+        const expiryDate = useNoExpiry ? 'NO_EXPIRY' : calcLastDayOfMonth(year, month);
+        const d = lookupDictionaryEntry(barcode);
+        const extra = {};
+        if (d) ['units', 'locations', 'forms', 'categories'].forEach(k => { if (valToText(d[k])) extra[k] = d[k]; });
+        state.system.unshift({
+          id: `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          barcode,
+          name: (d && d.name) || '',
+          qty,
+          month,
+          year,
+          noExpiry: useNoExpiry,
+          expiryDate,
+          batch: '',
+          createdAt: Date.now(),
+          ...extra
+        });
+        saveState();
+        document.getElementById('reconcile-add-system-modal')?.classList.add('hidden');
+        refreshAll();
+        showSaveBanner('تمت الإضافة لرصيد السيستم بنجاح', `${(d && d.name) || barcode} (+${qty})${useNoExpiry ? '' : ` — ${month}/${year}`}`);
+        showToast('✅ تمت إضافة الكمية لرصيد السيستم وتحديث المطابقة');
+      });
+    }
+
+  
+    // ==================== UPGRADED SMART IMPORT: NON-EMPTY COLS ONLY + LIVE 5-ROW PREVIEW ====================
+    buildSmartMappingUI = function() {
+      if (!_siCtx) return;
+      const rows = _siCtx.rawRows || [];
+      const hIdx = _siCtx.headerRowIdx || 0;
+      const hdrRaw = rows[hIdx] || [];
+      const dataRows = rows.slice(hIdx + 1).filter(r => r && r.some(c => String(c ?? '').trim() !== ''));
+
+      // Determine max column count across header + first 500 data rows
+      let maxCols = hdrRaw.length;
+      const scanLimit = Math.min(dataRows.length, 500);
+      for (let r = 0; r < scanLimit; r++) {
+        if (dataRows[r] && dataRows[r].length > maxCols) maxCols = dataRows[r].length;
+      }
+
+      // Filter strictly to ONLY columns that actually contain non-empty data
+      const activeCols = [];
+      for (let c = 0; c < maxCols; c++) {
+        const hdrText = String(hdrRaw[c] ?? '').trim();
+        let hasData = hdrText !== '';
+        let firstSample = '';
+        for (let r = 0; r < scanLimit; r++) {
+          const val = String((dataRows[r] && dataRows[r][c]) ?? '').trim();
+          if (val !== '') {
+            hasData = true;
+            if (!firstSample) firstSample = val;
+          }
+        }
+        if (hasData) {
+          activeCols.push({ index: c, letter: colIndexToLetter(c), header: hdrText, sample: firstSample });
+        }
+      }
+      _siCtx.activeCols = activeCols;
+
+      // Render RAW File Preview (first 5 data rows, non-empty columns only)
+      const rawHead = document.getElementById('si-raw-head');
+      const rawBody = document.getElementById('si-raw-body');
+      if (rawHead && rawBody) {
+        if (!activeCols.length) {
+          rawHead.innerHTML = '<tr><th class="p-2">لا توجد أعمدة بها بيانات</th></tr>';
+          rawBody.innerHTML = '';
+        } else {
+          rawHead.innerHTML = `<tr>${activeCols.map(col => `<th class="p-2 font-mono font-bold whitespace-nowrap">Column ${col.letter}${col.header ? `<div class="text-[10px] font-sans font-normal text-slate-300">${escapeHtml(col.header)}</div>` : ''}</th>`).join('')}</tr>`;
+          rawBody.innerHTML = dataRows.slice(0, 5).map(row => `
+            <tr class="hover:bg-slate-50">
+              ${activeCols.map(col => `<td class="p-2 whitespace-nowrap font-mono text-slate-700">${escapeHtml(String((row && row[col.index]) ?? '—'))}</td>`).join('')}
+            </tr>
+          `).join('') || `<tr><td colspan="${activeCols.length}" class="p-3 text-center text-slate-400">لا توجد صفوف بيانات بعد صف العنوان</td></tr>`;
+        }
+      }
+
+      // Build mapping dropdowns containing ONLY active (non-empty) columns
+      const mapping = {};
+      const grid = document.getElementById('si-mapping-grid');
+      grid.innerHTML = _siCtx.schema.fields.map(f => {
+        let matchedColIdx = -1;
+        for (const kw of f.match) {
+          const hit = activeCols.find(col => col.header.toLowerCase().includes(kw.toLowerCase()));
+          if (hit) { matchedColIdx = hit.index; break; }
+        }
+        mapping[f.key] = matchedColIdx;
+        const opts = `<option value="-1">-- تجاهل / غير موجود --</option>` + activeCols.map(col => {
+          const samp = col.sample ? ` (مثال: ${col.sample.slice(0, 22)})` : '';
+          const lbl = `Column ${col.letter}${col.header ? ` — ${col.header}` : ''}${samp}`;
+          return `<option value="${col.index}" ${col.index === matchedColIdx ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
+        }).join('');
+        return `
+          <div class="p-2.5 rounded-xl border ${f.req ? 'border-teal-300 bg-teal-50/50' : 'border-slate-200 bg-white'}">
+            <label class="block font-bold text-slate-800 mb-1">${escapeHtml(f.label)}</label>
+            <select data-si-map="${f.key}" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono font-semibold">${opts}</select>
+          </div>
+        `;
+      }).join('');
+      _siCtx.mapping = mapping;
+
+      grid.querySelectorAll('[data-si-map]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          _siCtx.mapping[sel.dataset.siMap] = parseInt(sel.value, 10);
+          renderSmartImportPreview();
+        });
+      });
+      renderSmartImportPreview();
+    };
+
+    // Update mapped preview to strictly show FIRST 5 ROWS live whenever any mapping changes
+    renderSmartImportPreview = function() {
+      if (!_siCtx) return;
+      const { valid, skipped } = buildMappedRecords();
+      const statsEl = document.getElementById('si-stats-bar');
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">✅ صفوف صالحة للاستيراد: ${valid.length}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800">👀 معاينة أول 5 صفوف من الأعمدة المختارة</span>
+          ${skipped ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">⚠️ صفوف بدون GTIN تم تخطيها: ${skipped}</span>` : ''}
+        `;
+      }
+      const mappedFields = _siCtx.schema.fields.filter(f => (_siCtx.mapping[f.key] ?? -1) >= 0);
+      const showFields = mappedFields.length ? mappedFields : _siCtx.schema.fields;
+      document.getElementById('si-preview-head').innerHTML = `<tr>${showFields.map(f => {
+        const ci = _siCtx.mapping[f.key];
+        const colTag = (typeof ci === 'number' && ci >= 0) ? ` <span class="text-teal-700 font-mono">[Col ${colIndexToLetter(ci)}]</span>` : '';
+        return `<th class="p-2 font-bold whitespace-nowrap">${escapeHtml(f.label.replace(' *',''))}${colTag}</th>`;
+      }).join('')}</tr>`;
+      document.getElementById('si-preview-body').innerHTML = valid.slice(0, 5).map(r => `
+        <tr class="hover:bg-slate-50">
+          ${showFields.map(f => {
+            const v = f.key === 'expiry' ? formatExpiryLabel(r.expiryDate) : (r[f.key] ?? '');
+            return `<td class="p-2 whitespace-nowrap font-mono">${escapeHtml(String(v || '—'))}</td>`;
+          }).join('')}
+        </tr>
+      `).join('') || `<tr><td colspan="${showFields.length}" class="p-4 text-center text-slate-400">لا توجد صفوف صالحة — اختر عمود الباركود (GTIN) الصحيح من القوائم أعلاه</td></tr>`;
+    };
 
   </script>
 
