@@ -218,6 +218,32 @@
     .exp-speed-btn:active { transform: scale(0.94); }
   </style>
 
+
+  <style id="pharmacy-pro-polish-v3">
+    html, body { overflow-x: hidden; scroll-behavior: smooth; }
+    nav .flex, .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    nav .flex::-webkit-scrollbar, .no-scrollbar::-webkit-scrollbar { display: none; }
+    .main-tab-panel > div,
+    .main-tab-panel section {
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.08s ease; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+    }
+    body.dark-mode input:focus, body.dark-mode select:focus, body.dark-mode textarea:focus,
+    body.amoled-mode input:focus, body.amoled-mode select:focus, body.amoled-mode textarea:focus {
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.25);
+    }
+    table { border-spacing: 0; }
+    tbody tr { transition: background-color 0.12s ease; }
+    .subpill-active {
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+    }
+  </style>
+
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
@@ -3287,90 +3313,137 @@
       </div>
 
       <div id="settings-sub-scanner" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <!-- Hero Bluetooth Status Card -->
+        <div class="rounded-2xl p-4 md:p-5 bg-gradient-to-l from-slate-900 via-sky-900 to-teal-800 text-white shadow-md space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl shrink-0">📡</div>
+              <div>
+                <h3 class="text-base md:text-lg font-extrabold tracking-tight">اتصال البلوتوث والسكنر الخارجي (Zero-Tap)</h3>
+                <p class="text-xs text-sky-100 mt-0.5 leading-relaxed">اربط قارئ الباركود (Bluetooth / USB) وامسح العلب مباشرة لتُضاف فوراً مع النغمة الصوتية دون لمس الشاشة.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <span id="zt-status-badge" class="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-white text-xs font-extrabold">⚪ متوقف</span>
+              <button type="button" id="bt-direct-connect-btn" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-extrabold shadow-xs transition">🔵 ربط بلوتوث مباشر</button>
+              <button type="button" id="zt-toggle-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold shadow-xs transition">تفعيل الوضع</button>
+            </div>
+          </div>
+          <div id="bt-device-status-bar" class="text-[11px] font-bold bg-black/25 border border-white/15 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <span id="bt-device-name">الحالة: بانتظار اقتران جهاز السكنر (HID Keyboard / BLE)</span>
+            <span id="zt-session-counter" class="text-emerald-300 font-mono">مسحات هذه الجلسة: 0</span>
+          </div>
+        </div>
+
+        <!-- 3-Step Visual Pairing Guide -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-start gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-800 font-extrabold flex items-center justify-center shrink-0">1</span>
             <div>
-              <h3 class="text-base font-extrabold text-slate-800">🔫 وضع «المسح فقط» (Zero-Tap Scan Mode)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">امسح العلبة بقارئ باركود خارجي (Bluetooth / USB) فيُضاف الصنف تلقائيًا مع النغمة الصوتية دون لمس الشاشة.</p>
+              <div class="font-extrabold text-slate-800">وضع البلوتوث (HID)</div>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">اضبط السكنر على وضع <strong>HID Keyboard</strong> وفعّل خيار <strong>Add Enter Suffix</strong> من الكتيب.</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span id="zt-status-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold">⚪ متوقف</span>
-              <button type="button" id="zt-toggle-btn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold transition">تفعيل الوضع</button>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-start gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-teal-100 text-teal-800 font-extrabold flex items-center justify-center shrink-0">2</span>
+            <div>
+              <div class="font-extrabold text-slate-800">الاقتران أو محول OTG</div>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">اقترن به من <strong>إعدادات البلوتوث</strong> بالهاتف، أو وصّل سكنر USB عبر محول <strong>Type-C OTG</strong>.</p>
             </div>
+          </div>
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs flex items-start gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold flex items-center justify-center shrink-0">3</span>
+            <div>
+              <div class="font-extrabold text-slate-800">اختبار وبدء المسح</div>
+              <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">جرّب مسح علبة بالأسفل، ثم اضغط <strong>«تفعيل الوضع»</strong> للعمل المتواصل بسرعة عالية.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Test & Recent Scans Log -->
+        <div class="bg-white rounded-2xl p-4 md:p-5 border border-sky-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-800">🧪 اختبار الاتصال المباشر وسرعة القراءة</h4>
+              <p class="text-[11px] text-slate-500">اضغط داخل المربع ثم امسح أي علبة بالسكنر للتأكد من وصول الباركود وزمن الاستجابة.</p>
+            </div>
+            <button type="button" id="bt-clear-log-btn" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold">مسح السجل</button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="zt-test-input" type="text" dir="ltr" placeholder="اضغط هنا ثم امسح باركود بالبلوتوث أو USB..." class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-sky-300 bg-sky-50/40 font-mono text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <div id="bt-latency-badge" class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-extrabold font-mono text-slate-700 flex items-center justify-center shrink-0 min-w-[95px]">⚡ — ms</div>
+          </div>
+          <div id="zt-test-result" class="text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">بانتظار تجربة المسح...</div>
+          <div id="bt-recent-scans-log" class="space-y-1 text-[11px]"></div>
+        </div>
+
+        <!-- Organized Settings Grid -->
+        <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <h4 class="text-sm font-extrabold text-slate-800">⚙️ إعدادات استقبال السكنر الذكية</h4>
+            <button type="button" id="zt-save-btn" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold shadow-xs transition">💾 حفظ إعدادات السكنر</button>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">وجهة الإضافة التلقائية</label>
-              <select id="zt-target" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
-                <option value="actual">📦 الرصيد الفعلي (Actual)</option>
-                <option value="system">💻 رصيد السيستم (System)</option>
-              </select>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="font-extrabold text-slate-700 text-[11px] border-b border-slate-200 pb-1.5">📦 وجهة الإضافة وسلوك المسح</div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">وجهة الإضافة التلقائية</label>
+                <select id="zt-target" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                  <option value="actual">📦 الرصيد الفعلي (Actual)</option>
+                  <option value="system">💻 رصيد السيستم (System)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الكمية المضافة مع كل مسحة</label>
+                <input id="zt-qty" type="number" min="1" step="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">سلوك المسح المتكرر لنفس الباركود</label>
+                <select id="zt-repeat-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                  <option value="merge">➕ جمع تلقائي على نفس الصنف (الأسرع للجرد)</option>
+                  <option value="new">📄 إنشاء سطر جديد لكل مسحة</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">الكمية المضافة مع كل مسحة</label>
-              <input id="zt-qty" type="number" min="1" step="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold font-mono" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">سلوك المسح المتكرر لنفس الباركود</label>
-              <select id="zt-repeat-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
-                <option value="merge">➕ جمع تلقائي على نفس الصنف (الأسرع للجرد)</option>
-                <option value="new">📄 إنشاء سطر جديد لكل مسحة</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">حرف الإنهاء القادم من السكنر (Suffix)</label>
-              <select id="zt-suffix" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
-                <option value="both">Enter أو Tab (موصى به)</option>
-                <option value="enter">Enter فقط</option>
-                <option value="tab">Tab فقط</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">مهلة سرعة الحروف (ملي ثانية)</label>
-              <input id="zt-max-gap" type="number" min="20" max="300" step="5" value="80" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold" />
-              <p class="text-[10px] text-slate-400 mt-0.5">السكنر يكتب بسرعة عالية جدًا (عادة أقل من 50–80ms بين كل رقم).</p>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">أقل طول للباركود المقبول</label>
-              <input id="zt-min-len" type="number" min="3" max="20" step="1" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold" />
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="font-extrabold text-slate-700 text-[11px] border-b border-slate-200 pb-1.5">⚡ حساسية السكنر والتنبيهات</div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">حرف الإنهاء القادم من السكنر (Suffix)</label>
+                <select id="zt-suffix" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                  <option value="both">Enter أو Tab (موصى به)</option>
+                  <option value="enter">Enter فقط</option>
+                  <option value="tab">Tab فقط</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">مهلة الحروف (ms)</label>
+                  <input id="zt-max-gap" type="number" min="20" max="300" step="5" value="80" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-bold" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">أقل طول للباركود</label>
+                  <input id="zt-min-len" type="number" min="3" max="20" step="1" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-bold" />
+                </div>
+              </div>
+              <p class="text-[10px] text-slate-500">عادةً يرسل السكنر البلوتوث الأرقام بسرعة أقل من 50–80ms بين كل رقم.</p>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-4 pt-1 text-xs font-bold text-slate-700">
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="zt-digits-only" type="checkbox" checked class="w-4 h-4 accent-teal-600" />
-              <span>تنظيف الباركود واستخراج الأرقام فقط (GTIN)</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs font-bold text-slate-700">
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-teal-50/70 border border-teal-200 cursor-pointer hover:bg-teal-50">
+              <input id="zt-digits-only" type="checkbox" checked class="w-4 h-4 accent-teal-600 shrink-0" />
+              <span>تنظيف الباركود (أرقام GTIN فقط)</span>
             </label>
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="zt-beep" type="checkbox" checked class="w-4 h-4 accent-teal-600" />
-              <span>تشغيل نغمة تأكيد / تحذير مع كل مسحة</span>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-sky-50/70 border border-sky-200 cursor-pointer hover:bg-sky-50">
+              <input id="zt-beep" type="checkbox" checked class="w-4 h-4 accent-sky-600 shrink-0" />
+              <span>نغمة تأكيد / تحذير لكل مسحة</span>
             </label>
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="zt-vibrate" type="checkbox" checked class="w-4 h-4 accent-teal-600" />
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 cursor-pointer hover:bg-indigo-50">
+              <input id="zt-vibrate" type="checkbox" checked class="w-4 h-4 accent-indigo-600 shrink-0" />
               <span>اهتزاز خفيف على الهاتف</span>
             </label>
-          </div>
-
-          <!-- Live Scanner Connection Test -->
-          <div class="rounded-xl p-3.5 bg-slate-50 border border-slate-200 space-y-2">
-            <div class="font-extrabold text-xs text-slate-800">🧪 اختبار اتصال جهاز السكنر (Bluetooth / USB)</div>
-            <p class="text-[11px] text-slate-500">اضغط داخل المربع ثم امسح أي علبة بجهاز السكنر للتأكد من استقبال الباركود بشكل صحيح:</p>
-            <input id="zt-test-input" type="text" dir="ltr" placeholder="اضغط هنا ثم امسح باركود..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono text-sm" />
-            <div id="zt-test-result" class="text-[11px] font-bold text-slate-600">بانتظار تجربة المسح...</div>
-          </div>
-
-          <!-- Quick Pairing Guide -->
-          <div class="rounded-xl p-3.5 bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1 leading-relaxed">
-            <div class="font-extrabold">📡 دليل الربط السريع للسكنر الخارجي:</div>
-            <div>1. <strong>سكنر بلوتوث:</strong> اضبط السكنر على وضع <strong>HID Keyboard</strong> ثم اربطه من إعدادات البلوتوث بالهاتف.</div>
-            <div>2. <strong>سكنر USB:</strong> وصّله بالهاتف عبر محول <strong>OTG (Type-C)</strong> وسيعمل فورًا بدون تعريفات.</div>
-            <div>3. تأكد من تفعيل <strong>Add Enter Suffix</strong> من كتيب السكنر، ثم فعّل الزر أعلاه وابدأ المسح مباشرة.</div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <div id="zt-session-counter" class="text-xs font-bold text-teal-700">مسحات هذه الجلسة: 0</div>
-            <button type="button" id="zt-save-btn" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">💾 حفظ إعدادات السكنر</button>
           </div>
         </div>
       </div>
@@ -3666,6 +3739,22 @@
           <div>
             <label class="block font-bold text-slate-700 mb-1.5 text-center">الكمية المضافة للسيستم <span class="text-rose-600">*</span></label>
             <input id="rec-add-sys-qty" type="number" min="1" step="1" required class="w-full px-3 py-2.5 rounded-xl border-2 border-sky-400 text-center text-lg font-extrabold focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">رقم الباتش (اختياري)</label>
+              <input id="rec-add-sys-batch" type="text" dir="ltr" placeholder="مثال: B-2026-44" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block font-bold text-slate-700">تاريخ الصلاحية</label>
+                <button type="button" id="rec-sys-no-expiry-btn" class="px-2 py-0.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 text-[10px] font-bold">بدون صلاحية</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="rec-sys-exp-month" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
+                <select id="rec-sys-exp-year" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs"></select>
+              </div>
+            </div>
           </div>
           <div id="rec-add-sys-expiry-wrap" class="hidden pt-2 border-t border-slate-100 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
@@ -8243,7 +8332,7 @@
         reader.readAsText(file);
       });
 
-      document.getElementById('reset-demo-btn')?.addEventListener('click', () => {
+      const _legacyResetDemo = null; if (_legacyResetDemo) _legacyResetDemo.addEventListener('click', () => {
         openConfirmModal('استعادة البيانات التجريبية', 'سيتم استبدال البيانات الحالية بأمثلة تجريبية جاهزة للصيدلية. هل تريد المتابعة؟', () => {
           state = getSeedData();
           saveState();
@@ -9480,7 +9569,7 @@
       }
     }
 
-    document.getElementById('records-refresh-dict-btn')?.addEventListener('click', refreshAllRecordsFromDictionary);
+    /* refreshAllRecordsFromDictionary bound directly where active */
 
     // Ensure initial render shows Records tab properly
     renderRecordsTab();
@@ -10185,7 +10274,7 @@
     const _origRenderRecordsSearch = typeof renderRecordsSearch === 'function' ? renderRecordsSearch : null;
     if (_origRenderRecordsSearch) {
       renderRecordsSearch = function() {
-        const q = (document.getElementById('records-search-query')?.value || '').trim().toLowerCase();
+        const q = (document.getElementById('dict-search-input')?.value || '').trim().toLowerCase();
         const field = document.getElementById('records-search-field')?.value || 'all';
         const combined = [
           ...(state.actual || []).map(x => ({ ...x, _type: 'actual', _source: 'الفعلي' })),
@@ -11035,14 +11124,20 @@
       if (ed) {
         const item = state.orders.find(x => x.id === ed.dataset.ordEdit);
         if (!item) return;
-        const nq = prompt(`تعديل الكمية المستلمة (${item.name || item.barcode}):`, String(item.qty));
-        if (nq === null) return;
-        const parsed = parseInt(nq, 10);
-        if (!isNaN(parsed) && parsed > 0) {
-          item.qty = parsed;
-          saveState();
-          refreshAll();
-          showToast('✅ تم تعديل كمية الطلبية');
+        if (typeof window.openInPagePrompt === 'function') {
+          window.openInPagePrompt(
+            `تعديل الكمية المستلمة (${item.name || item.barcode})`,
+            String(item.qty),
+            (nq) => {
+              const parsed = parseInt(window.normalizeArabicDigits ? window.normalizeArabicDigits(nq) : nq, 10);
+              if (!isNaN(parsed) && parsed > 0) {
+                item.qty = parsed;
+                saveState();
+                refreshAll();
+                showToast('✅ تم تعديل كمية الطلبية');
+              }
+            }
+          );
         }
       }
     });
@@ -11191,11 +11286,11 @@
     function openRecAddSystemModal(r) {
       const modal = document.getElementById('reconcile-add-system-modal');
       if (!modal || !r) return;
-      document.getElementById('rec-add-sys-barcode').value = r.barcode;
-      document.getElementById('rec-add-sys-name').textContent = `${r.name || 'صنف'} (الفرق الحالي: ${r.diff > 0 ? '+' + r.diff : r.diff})`;
-      document.getElementById('rec-add-sys-gtin-label').textContent = r.barcode;
-      document.getElementById('rec-add-sys-qty').value = r.diff > 0 ? r.diff : 1;
-      document.getElementById('rec-add-sys-batch').value = '';
+      const _rasBc = document.getElementById('rec-add-sys-barcode'); if (_rasBc) _rasBc.value = r.barcode;
+      const _rasNm = document.getElementById('rec-add-sys-name'); if (_rasNm) _rasNm.textContent = `${r.name || 'صنف'} (الفرق الحالي: ${r.diff > 0 ? '+' + r.diff : r.diff})`;
+      const _rasGl = document.getElementById('rec-add-sys-gtin-label'); if (_rasGl) _rasGl.textContent = r.barcode;
+      const _rasQt = document.getElementById('rec-add-sys-qty'); if (_rasQt) _rasQt.value = r.diff > 0 ? r.diff : 1;
+      const _rasBt = document.getElementById('rec-add-sys-batch'); if (_rasBt) _rasBt.value = '';
 
       // Populate month/year dropdowns
       const mSel = document.getElementById('rec-sys-exp-month');
@@ -11233,12 +11328,12 @@
 
     document.getElementById('rec-add-sys-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const barcode = document.getElementById('rec-add-sys-barcode').value.trim();
-      const qty = parseInt(document.getElementById('rec-add-sys-qty').value, 10) || 1;
-      const batch = (document.getElementById('rec-add-sys-batch').value || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
+      const barcode = (document.getElementById('rec-add-sys-barcode')?.value || '').trim();
+      const qty = parseInt(document.getElementById('rec-add-sys-qty')?.value, 10) || 1;
+      const batch = (document.getElementById('rec-add-sys-batch')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
       const noExpiry = !!document.getElementById('rec-sys-no-expiry-btn')?.classList.contains('active-no-exp');
-      const month = noExpiry ? null : parseInt(document.getElementById('rec-sys-exp-month').value, 10);
-      const year = noExpiry ? null : parseInt(document.getElementById('rec-sys-exp-year').value, 10);
+      const month = noExpiry ? null : (parseInt(document.getElementById('rec-sys-exp-month')?.value, 10) || (new Date().getMonth() + 1));
+      const year = noExpiry ? null : (parseInt(document.getElementById('rec-sys-exp-year')?.value, 10) || new Date().getFullYear());
       const expiryDate = noExpiry ? 'NO_EXPIRY' : calcLastDayOfMonth(year, month);
       const d = lookupDictionaryEntry(barcode);
       const extra = {};
@@ -11612,10 +11707,10 @@ const QRGen = (function() {
     openRecAddSystemModal = function(r) {
       const modal = document.getElementById('reconcile-add-system-modal');
       if (!modal || !r) return;
-      document.getElementById('rec-add-sys-barcode').value = r.barcode;
-      document.getElementById('rec-add-sys-name').textContent = `${r.name || 'صنف'} (الفرق الحالي: ${r.diff > 0 ? '+' + r.diff : r.diff})`;
-      document.getElementById('rec-add-sys-gtin-label').textContent = r.barcode;
-      document.getElementById('rec-add-sys-qty').value = r.diff > 0 ? r.diff : 1;
+      const _rasBc = document.getElementById('rec-add-sys-barcode'); if (_rasBc) _rasBc.value = r.barcode;
+      const _rasNm = document.getElementById('rec-add-sys-name'); if (_rasNm) _rasNm.textContent = `${r.name || 'صنف'} (الفرق الحالي: ${r.diff > 0 ? '+' + r.diff : r.diff})`;
+      const _rasGl = document.getElementById('rec-add-sys-gtin-label'); if (_rasGl) _rasGl.textContent = r.barcode;
+      const _rasQt = document.getElementById('rec-add-sys-qty'); if (_rasQt) _rasQt.value = r.diff > 0 ? r.diff : 1;
 
       const qrBox = document.getElementById('rec-add-sys-qr');
       if (qrBox) {
@@ -11636,8 +11731,8 @@ const QRGen = (function() {
       oldRecSysForm.parentNode.replaceChild(freshForm, oldRecSysForm);
       freshForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const barcode = document.getElementById('rec-add-sys-barcode').value.trim();
-        const qty = parseInt(document.getElementById('rec-add-sys-qty').value, 10) || 1;
+        const barcode = (document.getElementById('rec-add-sys-barcode')?.value || '').trim();
+        const qty = parseInt(document.getElementById('rec-add-sys-qty')?.value, 10) || 1;
         const d = lookupDictionaryEntry(barcode);
         const extra = {};
         if (d) ['units', 'locations', 'forms', 'categories'].forEach(k => { if (valToText(d[k])) extra[k] = d[k]; });
@@ -12328,8 +12423,8 @@ const QRGen = (function() {
       });
       cloned.addEventListener('submit', (e) => {
         e.preventDefault();
-        const barcode = document.getElementById('rec-add-sys-barcode').value.trim();
-        const qty = parseInt(document.getElementById('rec-add-sys-qty').value, 10) || 1;
+        const barcode = (document.getElementById('rec-add-sys-barcode')?.value || '').trim();
+        const qty = parseInt(document.getElementById('rec-add-sys-qty')?.value, 10) || 1;
         const wrap = document.getElementById('rec-add-sys-expiry-wrap');
         const expVisible = wrap && !wrap.classList.contains('hidden');
         const noExpBtn = document.getElementById('rec-qr-no-expiry-btn');
@@ -15301,10 +15396,16 @@ const QRGen = (function() {
       window.renderShiftSummary = renderShiftSummary;
 
       document.getElementById('shift-reset-btn')?.addEventListener('click', () => {
-        if (!confirm('هل تريد تصفير عدّاد الشفت الحالي وبدء شفت جديد؟ (لن يتم حذف أي بيانات مسجلة)')) return;
-        try { localStorage.setItem(SHIFT_KEY, JSON.stringify({ startedAt: Date.now() })); } catch (_) {}
-        renderShiftSummary();
-        if (typeof showToast === 'function') showToast('🟢 تم بدء شفت جديد وتصفير العدّاد');
+        const doReset = () => {
+          try { localStorage.setItem(SHIFT_KEY, JSON.stringify({ startedAt: Date.now() })); } catch (_) {}
+          renderShiftSummary();
+          if (typeof showToast === 'function') showToast('🟢 تم بدء شفت جديد وتصفير العدّاد');
+        };
+        if (typeof openConfirmModal === 'function') {
+          openConfirmModal('بدء شفت جديد', 'هل تريد تصفير عدّاد الشفت الحالي وبدء شفت جديد؟ (لن يتم حذف أي بيانات مسجلة)', doReset);
+        } else {
+          doReset();
+        }
       });
 
       if (typeof refreshAll === 'function') {
@@ -15397,7 +15498,7 @@ const QRGen = (function() {
         `• GTIN فارغ بالقاموس: ${emptyGtin}`,
         `• باركود صيدلية مكرر: ${dupPharm}`
       ];
-      alert(parts.join('\n'));
+      if (typeof window.openInPageNotice === 'function') window.openInPageNotice('نتيجة تنظيف القاموس', parts.join('\n'));
       if (typeof showToast === 'function') showToast(`🧹 تنظيف القاموس: عدّلنا ${dictFixed} سجل و${batchFixed} باتش`);
     }
     document.getElementById('dict-cleanup-btn')?.addEventListener('click', runDictionaryCleanup);
@@ -16816,6 +16917,167 @@ const QRGen = (function() {
             ✅ الفحص مكتمل: قاعدة البيانات المحلية سليمة وجاهزة للعمل. المساحة المتاحة على الجهاز: ${quotaMB} MB.
           </div>
         `;
+      });
+    })();
+  </script>
+
+
+  <script id="bluetooth-scanner-enhancer">
+    (function() {
+      const recentScans = [];
+      let keyStart = 0;
+
+      function renderRecentScans() {
+        const box = document.getElementById('bt-recent-scans-log');
+        if (!box) return;
+        if (!recentScans.length) {
+          box.innerHTML = '';
+          return;
+        }
+        box.innerHTML = recentScans.slice(0, 5).map(s => `
+          <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900">
+            <span class="font-mono font-extrabold">✓ ${escapeHtml(s.code)}</span>
+            <span class="text-[10px] font-bold text-emerald-700">${s.ms} ms • ${s.time}</span>
+          </div>
+        `).join('');
+      }
+
+      const testInput = document.getElementById('zt-test-input');
+      if (testInput) {
+        testInput.addEventListener('keydown', (e) => {
+          if (!keyStart && e.key.length === 1) keyStart = performance.now();
+          if (e.key === 'Enter' || e.key === 'Tab') {
+            const raw = (testInput.value || '').trim();
+            if (raw) {
+              const elapsed = keyStart ? Math.round(performance.now() - keyStart) : 0;
+              const latBadge = document.getElementById('bt-latency-badge');
+              const devName = document.getElementById('bt-device-name');
+              if (latBadge) {
+                latBadge.textContent = `⚡ ${elapsed} ms`;
+                latBadge.className = 'px-3 py-2 rounded-xl bg-emerald-100 border border-emerald-300 text-xs font-extrabold font-mono text-emerald-800 flex items-center justify-center shrink-0 min-w-[95px]';
+              }
+              if (devName) {
+                devName.textContent = '🟢 السكنر متصل ويستجيب بشكل ممتاز';
+              }
+              recentScans.unshift({ code: raw, ms: elapsed, time: new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) });
+              renderRecentScans();
+            }
+            keyStart = 0;
+          }
+        });
+      }
+
+      document.getElementById('bt-clear-log-btn')?.addEventListener('click', () => {
+        recentScans.length = 0;
+        renderRecentScans();
+        const latBadge = document.getElementById('bt-latency-badge');
+        if (latBadge) {
+          latBadge.textContent = '⚡ — ms';
+          latBadge.className = 'px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-extrabold font-mono text-slate-700 flex items-center justify-center shrink-0 min-w-[95px]';
+        }
+      });
+
+      document.getElementById('bt-direct-connect-btn')?.addEventListener('click', async () => {
+        const statusEl = document.getElementById('bt-device-name');
+        if (!navigator.bluetooth || typeof navigator.bluetooth.requestDevice !== 'function') {
+          if (statusEl) statusEl.textContent = 'ℹ️ المتصفح يعمل بوضع HID Keyboard — اربط السكنر من إعدادات البلوتوث بالهاتف وجرّبه في مربع الاختبار بالأسفل.';
+          if (typeof showToast === 'function') showToast('اربط السكنر من إعدادات البلوتوث بالهاتف (وضع HID Keyboard)');
+          return;
+        }
+        try {
+          const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+          const name = device?.name || 'سكنر بلوتوث';
+          if (statusEl) statusEl.textContent = `🟢 تم اختيار الجهاز: ${name}`;
+          if (typeof showToast === 'function') showToast(`✅ تم ربط: ${name}`);
+        } catch (err) {
+          if (err && err.name !== 'NotFoundError') {
+            if (statusEl) statusEl.textContent = 'ℹ️ تعذر الربط المباشر (BLE) — استخدم الاقتران العادي من إعدادات البلوتوث (HID).';
+          }
+        }
+      });
+    })();
+  </script>
+
+
+  <!-- ==================== IN-PAGE PROMPT MODAL ==================== -->
+  <div id="inpage-prompt-modal" class="hidden fixed inset-0 z-[210] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-3">
+      <h3 id="ipp-title" class="text-sm font-extrabold text-slate-900">تعديل القيمة</h3>
+      <input id="ipp-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold font-mono focus:ring-2 focus:ring-teal-500" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="ipp-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">إلغاء</button>
+        <button type="button" id="ipp-ok" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-PAGE NOTICE MODAL ==================== -->
+  <div id="inpage-notice-modal" class="hidden fixed inset-0 z-[210] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-5 space-y-3">
+      <h3 id="ipn-title" class="text-sm font-extrabold text-slate-900">تنبيه</h3>
+      <div id="ipn-body" class="text-xs text-slate-700 whitespace-pre-line leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3"></div>
+      <div class="flex justify-end pt-1">
+        <button type="button" id="ipn-ok" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="pharmacy-pro-core-guard-v3">
+    (function() {
+      // In-page Prompt utility (replaces blocked window.prompt)
+      let _promptCb = null;
+      const pm = document.getElementById('inpage-prompt-modal');
+      const pInp = document.getElementById('ipp-input');
+      window.openInPagePrompt = function(title, defaultVal, onConfirm) {
+        if (!pm || !pInp) return;
+        document.getElementById('ipp-title').textContent = title || 'تعديل القيمة';
+        pInp.value = defaultVal != null ? String(defaultVal) : '';
+        _promptCb = typeof onConfirm === 'function' ? onConfirm : null;
+        pm.classList.remove('hidden');
+        setTimeout(() => { pInp.focus(); pInp.select(); }, 50);
+      };
+      const closePm = () => { pm?.classList.add('hidden'); _promptCb = null; };
+      document.getElementById('ipp-cancel')?.addEventListener('click', closePm);
+      document.getElementById('ipp-ok')?.addEventListener('click', () => {
+        const val = pInp.value;
+        const cb = _promptCb;
+        closePm();
+        if (cb) cb(val);
+      });
+      pInp?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('ipp-ok')?.click();
+        else if (e.key === 'Escape') closePm();
+      });
+
+      // In-page Notice utility (replaces blocked window.alert)
+      const nm = document.getElementById('inpage-notice-modal');
+      window.openInPageNotice = function(title, bodyText) {
+        if (!nm) return;
+        document.getElementById('ipn-title').textContent = title || 'معلومة';
+        document.getElementById('ipn-body').textContent = bodyText || '';
+        nm.classList.remove('hidden');
+      };
+      document.getElementById('ipn-ok')?.addEventListener('click', () => nm?.classList.add('hidden'));
+      nm?.addEventListener('click', (e) => { if (e.target === nm) nm.classList.add('hidden'); });
+
+      // Wire rec-sys-no-expiry-btn inside reconcile-add-system-modal
+      document.getElementById('rec-sys-no-expiry-btn')?.addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const active = btn.classList.toggle('active-no-exp');
+        btn.classList.toggle('bg-teal-600', active);
+        btn.classList.toggle('text-white', active);
+        const m = document.getElementById('rec-sys-exp-month');
+        const y = document.getElementById('rec-sys-exp-year');
+        if (m) m.disabled = active;
+        if (y) y.disabled = active;
+      });
+
+      // Global Error Guard so unexpected edge cases never break the session
+      window.addEventListener('error', (e) => {
+        console.warn('[PharmacyPro Guard]', e.message);
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        console.warn('[PharmacyPro Promise Guard]', e.reason);
       });
     })();
   </script>
