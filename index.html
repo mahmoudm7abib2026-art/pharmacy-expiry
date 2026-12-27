@@ -155,54 +155,6 @@
     body.battery-saver .bg-violet-50 { background-color: #1e1038 !important; color: #c4b5fd !important; border-color: #8b5cf6 !important; }
     body.battery-saver .fade-in { opacity: 1 !important; transform: none !important; }
   </style>
-
-  <style id="amoled-and-enhancements-styles">
-    body.amoled-mode { background-color: #000000 !important; color: #f4f4f5 !important; }
-    body.amoled-mode .bg-white,
-    body.amoled-mode .bg-white\/95,
-    body.amoled-mode .bg-white\/90 { background-color: #050505 !important; color: #f4f4f5 !important; }
-    body.amoled-mode .bg-slate-50,
-    body.amoled-mode .bg-slate-50\/70,
-    body.amoled-mode .bg-slate-100 { background-color: #0a0a0a !important; color: #e4e4e7 !important; }
-    body.amoled-mode .border-slate-100,
-    body.amoled-mode .border-slate-200,
-    body.amoled-mode .border-slate-300 { border-color: #27272a !important; }
-    body.amoled-mode input, body.amoled-mode select, body.amoled-mode textarea {
-      background-color: #000000 !important; color: #ffffff !important; border-color: #3f3f46 !important;
-    }
-    body.amoled-mode header { background: #000000 !important; border-bottom: 1px solid #0d9488 !important; }
-    body.amoled-mode nav.fixed, body.amoled-mode .mobile-bottom-nav, body.amoled-mode nav.hidden.md\:block {
-      background-color: #000000 !important; border-color: #27272a !important;
-    }
-    body.amoled-mode .text-slate-900, body.amoled-mode .text-slate-800 { color: #ffffff !important; }
-    body.amoled-mode .text-slate-700, body.amoled-mode .text-slate-600 { color: #d4d4d8 !important; }
-    body.amoled-mode .text-slate-500, body.amoled-mode .text-slate-400 { color: #a1a1aa !important; }
-    .vsm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
-    .vsm-tile { padding: 10px 6px; border-radius: 12px; text-align: center; font-weight: 800; font-size: 12px; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); user-select: none; }
-    .vsm-tile small { display: block; font-size: 10px; font-weight: 600; opacity: 0.92; margin-top: 2px; }
-    .vsm-not-started { background: #64748b; color: #ffffff; }
-    .vsm-in-progress { background: #f59e0b; color: #0f172a; }
-    .vsm-closed { background: #10b981; color: #ffffff; }
-    .vsm-variance { background: #ef4444; color: #ffffff; }
-    body.amoled-mode .bg-teal-50, body.amoled-mode .bg-teal-50\/40 { background-color: #042f2e !important; color: #99f6e4 !important; border-color: #0f766e !important; }
-    body.amoled-mode .bg-sky-50, body.amoled-mode .bg-sky-50\/70 { background-color: #082f49 !important; color: #bae6fd !important; border-color: #0369a1 !important; }
-    body.amoled-mode .bg-amber-50, body.amoled-mode .bg-amber-50\/40 { background-color: #271a03 !important; color: #fde68a !important; border-color: #b45309 !important; }
-    body.amoled-mode .bg-yellow-50, body.amoled-mode .bg-yellow-50\/70 { background-color: #261e02 !important; color: #fef08a !important; border-color: #a16207 !important; }
-    body.amoled-mode .bg-rose-50, body.amoled-mode .bg-rose-50\/40 { background-color: #2c0b14 !important; color: #fecdd3 !important; border-color: #be123c !important; }
-    body.amoled-mode .bg-emerald-50 { background-color: #052e16 !important; color: #a7f3d0 !important; border-color: #047857 !important; }
-    body.amoled-mode .bg-indigo-50 { background-color: #1e1b4b !important; color: #c7d2fe !important; border-color: #4338ca !important; }
-    body.amoled-mode table thead { background-color: #111114 !important; color: #f4f4f5 !important; }
-    body.amoled-mode tbody tr:hover { background-color: #18181b !important; }
-    .vsm-tile { transition: transform 0.12s ease, filter 0.12s ease; }
-    .vsm-tile:hover { filter: brightness(1.06); }
-    .vsm-tile:active { transform: scale(0.96); }
-    :focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; }
-    @media print {
-      header, nav, .mobile-bottom-nav, #undo-snackbar, #si-errors-banner, #milestone-backup-banner, #sw-update-banner, #app-lock-screen { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
-      .main-tab-panel:not(.hidden) { display: block !important; }
-    }
-  </style>
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
@@ -488,7 +440,6 @@
           <span>📷</span> مسح الباركود / رصد (DataMatrix)
         </h3>
         <div class="flex items-center gap-1.5">
-          <button id="scanner-zoom-btn" type="button" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 text-xs font-bold" title="تكبير تلقائي 2x للباركودات الصغيرة (قطرات / أمبولات)">🔍 2x</button>
           <button id="scanner-torch-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-xs font-bold">🔦 فلاش</button>
           <button id="close-scanner-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 font-bold">✕</button>
         </div>
@@ -771,31 +722,6 @@
                 <select id="actual-exp-year" required class="px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
               </div>
               <div id="actual-exp-preview" class="text-xs text-teal-700 font-semibold mt-1.5 bg-teal-50 px-2.5 py-1 rounded-lg inline-block"></div>
-              <div id="actual-speed-picker" class="mt-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
-                  <span>⚡ عداد سرعة الشهور (اضغط مرتين للجمع/المضاعفة):</span>
-                  <button type="button" id="sp-month-clear" class="text-rose-600 hover:underline font-extrabold">مسح</button>
-                </div>
-                <div class="grid grid-cols-5 gap-1.5">
-                  <button type="button" data-sp-month="1" class="sp-month-btn py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-extrabold text-sm">1</button>
-                  <button type="button" data-sp-month="2" class="sp-month-btn py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-extrabold text-sm">2</button>
-                  <button type="button" data-sp-month="3" class="sp-month-btn py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-extrabold text-sm">3</button>
-                  <button type="button" data-sp-month="4" class="sp-month-btn py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-extrabold text-sm">4</button>
-                  <button type="button" data-sp-month="5" class="sp-month-btn py-1.5 rounded-lg bg-white hover:bg-teal-50 border border-slate-300 font-extrabold text-sm">5</button>
-                </div>
-                <div class="text-[11px] font-bold text-slate-600 pt-1">⚡ إدخال سريع للسنين:</div>
-                <div class="grid grid-cols-5 gap-1.5">
-                  <button type="button" data-sp-year="2026" class="sp-year-btn py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-300 font-extrabold text-xs">26</button>
-                  <button type="button" data-sp-year="2027" class="sp-year-btn py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-300 font-extrabold text-xs">27</button>
-                  <button type="button" data-sp-year="2028" class="sp-year-btn py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-300 font-extrabold text-xs">28</button>
-                  <button type="button" data-sp-year="2029" class="sp-year-btn py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-300 font-extrabold text-xs">29</button>
-                  <button type="button" data-sp-year="2030" class="sp-year-btn py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-300 font-extrabold text-xs">30</button>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" id="sp-year-dec" class="py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">− سنة</button>
-                  <button type="button" id="sp-year-inc" class="py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold">+ سنة</button>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -2096,47 +2022,6 @@
         </div>
       </div>
 
-      <!-- 0.5) Visual Shelf Map & Quick Recount Queue -->
-      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base md:text-lg font-extrabold text-slate-800">🗺️ خريطة الرفوف البصرية وقائمة إعادة العدّ</h2>
-            <p class="text-[11px] text-slate-500">رمادي (لم يبدأ) • أصفر (جارٍ) • أخضر (مغلق) • أحمر (فيه فروقات) — اضغط على أي رف لتثبيته في الفعلي.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" id="vsm-refresh-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold">🔄 تحديث</button>
-            <button type="button" id="open-invoice-scanner-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">🧾 مسح فاتورة ورقية</button>
-          </div>
-        </div>
-        <div id="visual-shelf-map-grid" class="vsm-grid"></div>
-
-        <div class="pt-3 border-t border-slate-200 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold text-rose-800">🔄 قائمة إعادة العدّ السريعة (<span id="rq-count">0</span>)</h3>
-            <div class="flex gap-2">
-              <button type="button" id="rq-copy-wa-btn" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-extrabold">📋 نسخ واتساب</button>
-              <button type="button" id="rq-clear-btn" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-extrabold">🗑 تفريغ</button>
-            </div>
-          </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-xs text-right border-collapse whitespace-nowrap">
-              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <tr>
-                  <th class="p-2 font-bold">الرف</th>
-                  <th class="p-2 font-bold">الصنف</th>
-                  <th class="p-2 font-bold">GTIN</th>
-                  <th class="p-2 font-bold">السيستم</th>
-                  <th class="p-2 font-bold">الفعلي</th>
-                  <th class="p-2 font-bold">الفرق</th>
-                  <th class="p-2 font-bold text-center">حذف</th>
-                </tr>
-              </thead>
-              <tbody id="rq-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
       <!-- 1) Daily Pace Tracker -->
       <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -2339,7 +2224,6 @@
             <option value="surplus">🔵 زيادة (الفعلي &gt; السيستم)</option>
             <option value="match">🟢 مطابق تمامًا</option>
             <option value="unregistered">⚠️ غير مسجل بالسيستم</option>
-            <option value="focus">⭐ أصناف اللستة فقط</option>
           </select>
           <div class="inline-flex flex-wrap items-center gap-2">
       <select id="exp-fmt-reconcile" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
@@ -2356,8 +2240,6 @@
     </div>
         </div>
       </div>
-
-      <div id="strength-swap-alerts-box" class="hidden rounded-2xl border-2 border-amber-400 bg-amber-50 p-3.5 space-y-1.5 text-xs"></div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-white rounded-2xl p-3.5 border border-teal-300 bg-teal-50/40">
@@ -2749,9 +2631,6 @@
             <button type="button" data-sub-target="dictionary" data-sub="log" class="dictionary-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition flex items-center gap-1.5">
               <span>📒</span> سجل القاموس
             </button>
-            <button type="button" data-sub-target="dictionary" data-sub="focus" class="dictionary-sub-btn px-3.5 py-2 rounded-xl border border-yellow-400 bg-yellow-50 text-yellow-900 hover:bg-yellow-100 text-xs md:text-sm font-extrabold transition flex items-center gap-1.5">
-              <span>⭐</span> أصناف اللستة <span id="dict-focus-pill-count" class="px-1.5 py-0.5 rounded-full bg-yellow-600 text-white text-[10px] font-extrabold">0</span>
-            </button>
             <button type="button" data-sub-target="dictionary" data-sub="incomplete" class="dictionary-sub-btn px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 text-xs md:text-sm font-bold transition flex items-center gap-1.5">
               <span>⚠️</span> بيانات غير مكتملة <span id="dict-incomplete-pill-count" class="px-1.5 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-extrabold">0</span>
             </button>
@@ -2855,16 +2734,6 @@
               <label class="block text-xs font-bold text-slate-700 mb-1.5">رقم باركود الصيدلية <span class="text-xs font-normal text-slate-400">(اختياري)</span></label>
               <input id="dict-pharmacy-barcode" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="مثال: 1004582" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
             </div>
-            <div class="md:col-span-4">
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">السعر <span class="text-xs font-normal text-slate-400">(اختياري - ريال)</span></label>
-              <input id="dict-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="مثال: 24.50" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-500" />
-            </div>
-            <div class="md:col-span-8 flex items-center gap-2 pt-5">
-              <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-yellow-50 border border-yellow-300 text-yellow-900 text-xs font-extrabold cursor-pointer">
-                <input id="dict-is-focus" type="checkbox" class="w-4 h-4 accent-yellow-600 rounded" />
-                <span>⭐ هذا الصنف من أصناف اللستة (تركيز البيع / عمولة)</span>
-              </label>
-            </div>
             <div class="md:col-span-12 pt-2 border-t border-slate-100 space-y-2">
               <div class="text-xs font-bold text-slate-600">تصنيفات اختيارية مرتبطة بالباركود (GTIN) — تُستكمل تلقائيًا في الفعلي والسيستم عند الحفظ:</div>
               <div id="dict-dropdown-fields" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -2917,53 +2786,6 @@
       </div>
 
       <!-- Sub-section: بيانات غير مكتملة في القاموس -->
-      <!-- Sub-section: أصناف اللستة (Focus / Commission Items) -->
-      <div id="dictionary-sub-focus" class="dictionary-sub-panel hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 md:p-6 border border-yellow-300 shadow-sm space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h3 class="text-sm md:text-base font-extrabold text-slate-900">⭐ أصناف اللستة (أولوية البيع والربح)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">ابحث بـ GTIN أو باركود الصيدلية لإضافة أي صنف إلى اللستة أو إزالته منها، مع تصدير واستيراد مستقل.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="focus-export-xlsx-btn" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">📥 تصدير Excel</button>
-              <button type="button" id="focus-export-json-btn" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">📤 تصدير JSON</button>
-              <label class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">
-                📂 استيراد JSON
-                <input id="focus-import-json-input" type="file" accept=".json" class="hidden" />
-              </label>
-            </div>
-          </div>
-
-          <form id="focus-toggle-form" class="flex flex-wrap gap-2 items-center bg-yellow-50/70 border border-yellow-200 rounded-2xl p-3">
-            <input id="focus-code-input" type="text" placeholder="امسح أو اكتب GTIN أو باركود الصيدلية..." class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-yellow-300 bg-white text-xs md:text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-yellow-500" />
-            <button type="button" id="focus-add-btn" class="px-4 py-2.5 rounded-xl bg-yellow-600 hover:bg-yellow-700 text-white text-xs font-extrabold">⭐ إضافة للستة</button>
-            <button type="button" id="focus-remove-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">✕ إزالة من اللستة</button>
-          </form>
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <input id="focus-search-input" type="text" placeholder="تصفية داخل أصناف اللستة..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-64 focus:outline-none focus:ring-2 focus:ring-yellow-500" />
-            <span id="focus-count-label" class="text-xs font-extrabold text-yellow-900">0 صنف</span>
-          </div>
-
-          <div class="overflow-x-auto border border-slate-200 rounded-xl">
-            <table class="w-full text-xs md:text-sm text-right border-collapse whitespace-nowrap">
-              <thead class="bg-yellow-50 text-slate-700 border-b border-yellow-200 text-xs">
-                <tr>
-                  <th class="p-2.5 font-bold">GTIN</th>
-                  <th class="p-2.5 font-bold">باركود الصيدلية</th>
-                  <th class="p-2.5 font-bold">اسم الصنف</th>
-                  <th class="p-2.5 font-bold">السعر</th>
-                  <th class="p-2.5 font-bold">التصنيف</th>
-                  <th class="p-2.5 font-bold text-center">إزالة</th>
-                </tr>
-              </thead>
-              <tbody id="focus-list-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
       <div id="dictionary-sub-incomplete" class="dictionary-sub-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-4 md:p-5 border border-amber-200 shadow-sm space-y-3">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
@@ -3157,66 +2979,6 @@
           </button>
         </div>
       </div>
-      <!-- AMOLED, Security, Lock & Health Check -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-sm md:text-base font-extrabold text-slate-800">🌑 الوضع الليلي الحقيقي (AMOLED) والأمان</h3>
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-slate-700">خلفية سوداء تماماً (#000000) لشاشات AMOLED</span>
-            <button type="button" id="settings-amoled-toggle" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-extrabold">تفعيل AMOLED</button>
-          </div>
-          <div class="flex items-center justify-between gap-2 text-xs pt-2 border-t border-slate-100">
-            <span class="font-bold text-slate-700">قفل تلقائي بعد دقيقتين خمول</span>
-            <button type="button" id="settings-autolock-toggle" class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-extrabold">معطّل</button>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-100">
-            <div class="flex items-center gap-1.5">
-              <span class="font-bold text-slate-700">رمز PIN:</span>
-              <input id="settings-pin-input" type="password" maxlength="6" inputmode="numeric" placeholder="1234" class="w-20 px-2 py-1 rounded-lg border border-slate-300 font-mono text-center" />
-              <button type="button" id="settings-pin-save" class="px-2.5 py-1 rounded-lg bg-teal-700 text-white font-bold">حفظ</button>
-            </div>
-            <div class="flex gap-1.5">
-              <button type="button" id="settings-bio-setup" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 font-extrabold">👆 تفعيل البصمة</button>
-              <button type="button" id="settings-lock-now" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-extrabold">🔒 قفل الآن</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm md:text-base font-extrabold text-slate-800">🩺 وضع الصيانة الذكية (App Health Check)</h3>
-            <button type="button" id="run-health-check-btn" class="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">فحص الآن</button>
-          </div>
-          <div id="health-check-report" class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600">
-            اضغط «فحص الآن» لقياس سرعة قاعدة البيانات وحجم الذاكرة وصحة المزامنة.
-          </div>
-        </div>
-      </div>
-
-      <!-- Bluetooth Scanner Hub -->
-      <div class="bg-white rounded-2xl p-4 md:p-5 border border-sky-200 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm md:text-base font-extrabold text-slate-800">📶 مركز اتصال السكنر بالبلوتوث (Bluetooth Scanner Hub)</h3>
-            <p class="text-[11px] text-slate-500">يراقب اتصال قارئ الباركود (HID / Web Bluetooth) ويقيس سرعة الإدخال ويتأكد من إرسال Enter بعد كل مسحة.</p>
-          </div>
-          <button type="button" id="bt-connect-btn" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold whitespace-nowrap">🔗 ربط جهاز Bluetooth</button>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-            <div class="text-[10px] font-bold text-slate-500">الحالة</div>
-            <div id="bt-status-label" class="font-extrabold text-emerald-700 mt-0.5">جاهز للاستقبال (HID)</div>
-          </div>
-          <div class="rounded-xl bg-slate-50 border border-slate-200 p-2.5">
-            <div class="text-[10px] font-bold text-slate-500">آخر قراءة / السرعة</div>
-            <div id="bt-last-read" class="font-mono font-bold text-slate-800 mt-0.5" dir="ltr">—</div>
-          </div>
-          <div class="rounded-xl bg-sky-50 border border-sky-200 p-2.5">
-            <input id="bt-test-input" type="text" placeholder="امسح هنا لاختبار السكنر..." class="w-full px-2.5 py-1 rounded-lg border border-sky-300 bg-white text-xs font-mono font-bold" />
-          </div>
-        </div>
-      </div>
-
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="font-bold text-slate-800 flex items-center gap-2 text-sm md:text-base">
@@ -3769,59 +3531,6 @@
     </div>
   </div>
 
-  <!-- Biometric / PIN Lock Screen Overlay -->
-  <div id="app-lock-screen" class="hidden fixed inset-0 z-[200] bg-black/95 text-white flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-zinc-900 border border-zinc-700 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
-      <div class="text-5xl">🔒</div>
-      <h2 class="text-lg font-extrabold">التطبيق مقفل</h2>
-      <p class="text-xs text-zinc-400">أدخل رمز PIN أو استخدم البصمة/الوجه للمتابعة</p>
-      <input id="app-lock-pin" type="password" inputmode="numeric" maxlength="6" placeholder="رمز PIN (الافتراضي: 1234)" class="w-full px-4 py-3 rounded-2xl bg-black border border-zinc-600 text-white text-center font-mono text-lg tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-500" />
-      <div id="app-lock-error" class="text-xs text-rose-400 font-bold min-h-[16px]"></div>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="app-lock-unlock-pin" class="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs">فتح بالرمز</button>
-        <button type="button" id="app-lock-unlock-bio" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs">👆 البصمة / الوجه</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Invoice Scanner Modal -->
-  <div id="invoice-scanner-modal" class="hidden fixed inset-0 z-[114] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="bg-indigo-700 text-white px-4 py-3 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm sm:text-base font-extrabold">🧾 مسح الفواتير الورقية (Invoice Scanner)</h3>
-          <p class="text-[11px] text-indigo-100">صوّر فاتورة المورد أو التحويل أو الصق الأسطر لاستخراج الأصناف والكميات والباتشات.</p>
-        </div>
-        <button type="button" id="inv-scan-close" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs">✕</button>
-      </div>
-      <div class="p-4 overflow-y-auto space-y-3 flex-1 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold cursor-pointer">
-            📷 تصوير / اختيار صورة فاتورة
-            <input id="inv-image-input" type="file" accept="image/*" capture="environment" class="hidden" />
-          </label>
-          <select id="inv-target-type" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
-            <option value="orders">إضافة إلى: الطلبية</option>
-            <option value="actual">إضافة إلى: الرصيد الفعلي</option>
-            <option value="system">إضافة إلى: رصيد السيستم</option>
-          </select>
-        </div>
-        <div id="inv-image-preview" class="hidden rounded-xl border border-slate-200 overflow-hidden max-h-48 text-center bg-slate-50">
-          <img id="inv-img-el" alt="صورة الفاتورة" class="max-h-48 mx-auto object-contain" />
-        </div>
-        <div class="space-y-1">
-          <label class="font-bold text-slate-700">أسطر الأصناف المستخرجة (سطر لكل صنف: <span class="font-mono" dir="ltr">GTIN, QTY, BATCH, MM/YYYY</span>):</label>
-          <textarea id="inv-lines-textarea" rows="5" placeholder="06281086001234, 10, B2401, 08/2027&#10;06281086005678, 5, A992, 12/2026" class="w-full p-2.5 rounded-xl border border-slate-300 font-mono text-xs" dir="ltr"></textarea>
-        </div>
-        <div id="inv-parse-status" class="text-[11px] font-bold text-slate-600"></div>
-      </div>
-      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-        <button type="button" id="inv-scan-cancel" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs">إلغاء</button>
-        <button type="button" id="inv-scan-commit" class="px-5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-xs">✅ اعتماد وإضافة الأسطر</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Custom Export Columns Modal -->
   <div id="export-cols-modal" class="hidden fixed inset-0 z-[112] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
@@ -3837,19 +3546,7 @@
         <button type="button" id="ec-select-none" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold">✕ إلغاء الكل</button>
         <button type="button" id="ec-preset-supplier" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold" title="GTIN/الباركود + الاسم + الباتش + الصلاحية + الكمية">📦 للمورد (أساسي)</button>
       </div>
-      <div id="ec-cols-list" class="p-3.5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 border-b border-slate-100"></div>
-      <div id="ec-preview-wrap" class="p-3 bg-slate-50/80 space-y-1.5 overflow-y-auto flex-1">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-slate-700">
-          <span>👁️ معاينة أول 10 صفوف قبل التصدير</span>
-          <span id="ec-preview-totals" class="text-emerald-800 font-mono"></span>
-        </div>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl bg-white max-h-44">
-          <table class="w-full text-[11px] text-right border-collapse whitespace-nowrap">
-            <thead id="ec-preview-thead" class="bg-slate-100 text-slate-700 sticky top-0"></thead>
-            <tbody id="ec-preview-tbody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
+      <div id="ec-cols-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1"></div>
       <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <button type="button" id="ec-cancel-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs">إلغاء</button>
         <button type="button" id="ec-confirm-btn" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs">✅ تصدير بالأعمدة المختارة (0)</button>
@@ -4514,10 +4211,10 @@
 
     function getExpiryStatus(days) {
       if (days === null || days === undefined || isNaN(days)) return { key: 'no_expiry', label: 'بدون صلاحية', badge: 'bg-slate-100 text-slate-700 border-slate-300', dot: '⚪' };
-      if (days < 0) return { key: 'expired', label: 'منتهي الصلاحية', badge: 'bg-red-200 text-red-900 border-red-400', dot: '⛔' };
-      if (days <= 30) return { key: 'critical', label: 'حرج (أقل من شهر)', badge: 'bg-red-100 text-red-800 border-red-300', dot: '🔴' };
-      if (days <= 90) return { key: 'warning', label: 'قريب (≤ 3 شهور)', badge: 'bg-orange-100 text-orange-800 border-orange-300', dot: '🟠' };
-      if (days <= 180) return { key: 'soon', label: 'متابعة (≤ 6 شهور)', badge: 'bg-yellow-100 text-yellow-900 border-yellow-300', dot: '🟡' };
+      if (days < 0) return { key: 'expired', label: 'منتهي الصلاحية', badge: 'bg-rose-100 text-rose-800 border-rose-200', dot: '🔴' };
+      if (days <= 30) return { key: 'critical', label: 'حرج (≤ 30 يوم)', badge: 'bg-orange-100 text-orange-800 border-orange-200', dot: '🟠' };
+      if (days <= 90) return { key: 'warning', label: 'قريب (1-3 شهور)', badge: 'bg-amber-100 text-amber-800 border-amber-200', dot: '🟡' };
+      if (days <= 180) return { key: 'soon', label: 'متابعة (3-6 شهور)', badge: 'bg-sky-100 text-sky-800 border-sky-200', dot: '🔵' };
       return { key: 'safe', label: 'آمن (+6 شهور)', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: '🟢' };
     }
 
@@ -4920,7 +4617,7 @@
 
     function switchSubSection(target, subName) {
       document.querySelectorAll(`.${target}-sub-panel`).forEach(p => p.classList.add('hidden'));
-      document.getElementById(`${target}-sub-${subName}`)?.classList.remove('hidden');
+      document.getElementById(`${target}-sub-${subName}`).classList.remove('hidden');
 
       document.querySelectorAll(`.${target}-sub-btn`).forEach(btn => {
         if (btn.dataset.sub === subName) {
@@ -5326,16 +5023,14 @@
           { key: 'barcode', label: 'الباركود / GTIN *', req: true, match: ['gtin', 'الباركود', 'barcode', 'ean', 'كود'] },
           { key: 'name', label: 'اسم الصنف', req: false, match: ['اسم', 'دواء', 'صنف', 'name', 'item', 'description'] },
           { key: 'pharmacyBarcode', label: 'باركود الصيدلية', req: false, match: ['صيدلية', 'داخلي', 'pharmacy', 'internal', 'sku', 'local'] },
-          { key: 'price', label: 'السعر (اختياري)', req: false, match: ['سعر', 'السعر', 'ثمن', 'price', 'cost', 'sar', 'ريال'] },
-          { key: 'isFocusList', label: 'أصناف اللستة (نعم/لا)', req: false, match: ['لستة', 'لسته', 'قائمة', 'عمولة', 'تركيز', 'focus', 'commission', 'vip', 'star'] },
           { key: 'categories', label: 'التصنيف العام', req: false, match: ['تصنيف', 'قسم', 'category', 'class', 'group'] },
           { key: 'locations', label: 'المكان بالصيدلية', req: false, match: ['مكان', 'رف', 'location', 'shelf', 'rack'] },
           { key: 'forms', label: 'الشكل', req: false, match: ['شكل', 'هيئة', 'form', 'dosage'] },
           { key: 'units', label: 'الوحدة', req: false, match: ['وحدة', 'unit', 'pack'] }
         ],
         sample: [
-          ['06223002146024', 'أوجمنتين 1 جم أقراص', '100245', '42.50', 'نعم', 'مضاد حيوي', 'رف A1', 'أقراص', 'علبة'],
-          ['6221000011111', 'بنادول إكسترا', '100246', '12.00', 'لا', 'مسكنات', 'رف B2', 'أقراص', 'شريط']
+          ['06223002146024', 'أوجمنتين 1 جم أقراص', '100245', 'مضاد حيوي', 'رف A1', 'أقراص', 'علبة'],
+          ['6221000011111', 'بنادول إكسترا', '100246', 'مسكنات', 'رف B2', 'أقراص', 'شريط']
         ]
       },
       sales: {
@@ -6734,18 +6429,16 @@
         const d = new Date(ts);
         return isNaN(d) ? '' : `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
       };
-      const qFuzzy = (typeof normalizeArabicFuzzy === 'function') ? normalizeArabicFuzzy(q) : '';
       const filtered = list.filter(item => {
         if (fd && getEntryDateStr(item) !== fd) return false;
         if (!q) return true;
-        const hay = [
-          item.barcode, item.pharmacyBarcode, item.name,
-          valToText(item.categories), valToText(item.locations),
-          valToText(item.forms), valToText(item.units)
-        ].filter(Boolean).join(' ');
-        if (hay.toLowerCase().includes(q)) return true;
-        if (qFuzzy && typeof normalizeArabicFuzzy === 'function' && normalizeArabicFuzzy(hay).includes(qFuzzy)) return true;
-        return false;
+        return String(item.barcode || '').toLowerCase().includes(q)
+          || String(item.pharmacyBarcode || '').toLowerCase().includes(q)
+          || String(item.name || '').toLowerCase().includes(q)
+          || String(valToText(item.categories) || '').toLowerCase().includes(q)
+          || String(valToText(item.locations) || '').toLowerCase().includes(q)
+          || String(valToText(item.forms) || '').toLowerCase().includes(q)
+          || String(valToText(item.units) || '').toLowerCase().includes(q);
       });
 
       if (filtered.length === 0) {
@@ -6759,7 +6452,7 @@
         <tr class="hover:bg-slate-50">
           <td class="p-2.5 font-mono text-xs text-slate-500">${escapeHtml(getEntryDateStr(item) || '—')}</td>
           <td class="p-2.5 font-mono text-xs font-bold text-slate-800">${escapeHtml(item.barcode)}</td>
-          <td class="p-2.5 font-bold text-slate-900">${escapeHtml(item.name || '—')}${item.isFocusList ? ' <span class="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-900 border border-yellow-300 text-[10px] font-extrabold">⭐ لستة</span>' : ''}${item.price != null && item.price !== '' ? ` <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-mono font-bold">${escapeHtml(String(item.price))} ر.س</span>` : ''}</td>
+          <td class="p-2.5 font-bold text-slate-900">${escapeHtml(item.name || '—')}</td>
           <td class="p-2.5 font-mono text-xs font-semibold text-indigo-700">${escapeHtml(item.pharmacyBarcode || '—')}</td>
           <td class="p-2.5 text-xs text-slate-700">${escapeHtml(valToText(item.categories) || '—')}</td>
           <td class="p-2.5 text-xs text-slate-700">${escapeHtml(valToText(item.locations) || '—')}</td>
@@ -6865,10 +6558,8 @@
       invalidateDictIndex();
       const code = String(barcode || '').trim();
       const nm = String(name || '').trim();
-      const hasPrice = extra && extra.price !== undefined && extra.price !== null && extra.price !== '' && Number.isFinite(parseFloat(extra.price));
-      const hasFocus = extra && typeof extra.isFocusList === 'boolean';
-      const hasExtra = (extra && ['units', 'locations', 'forms', 'categories'].some(k => valToText(extra[k]))) || hasPrice || hasFocus;
-      if (!code || (!nm && !hasExtra && !pharmacyBarcode)) return false;
+      const hasExtra = extra && ['units', 'locations', 'forms', 'categories'].some(k => valToText(extra[k]));
+      if (!code || (!nm && !hasExtra)) return false;
       if (!Array.isArray(state.dictionary)) state.dictionary = [];
       const norm = normalizeBarcodeKey(code);
       const idx = state.dictionary.findIndex(x => x.barcode === code || (norm && normalizeBarcodeKey(x.barcode) === norm));
@@ -6878,8 +6569,6 @@
       ['units', 'locations', 'forms', 'categories'].forEach(k => {
         if (extra && extra[k] !== undefined && valToText(extra[k])) merged[k] = valToText(extra[k]);
       });
-      if (hasPrice) merged.price = parseFloat(extra.price);
-      if (hasFocus) merged.isFocusList = extra.isFocusList;
       const cleanPh = pharmacyBarcode ? String(pharmacyBarcode).trim() : '';
       if (cleanPh) {
         const dupPhOwner = state.dictionary.find((x, i) => i !== idx && String(x.pharmacyBarcode || '').trim() === cleanPh);
@@ -6930,9 +6619,7 @@
         'التصنيف العام': valToText(x.categories),
         'المكان بالصيدلية': valToText(x.locations),
         'الشكل': valToText(x.forms),
-        'الوحدة': valToText(x.units),
-        'السعر': (x.price != null && x.price !== '') ? x.price : '',
-        'أصناف اللستة': x.isFocusList ? 'نعم' : 'لا'
+        'الوحدة': valToText(x.units)
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -8406,16 +8093,10 @@
 
       document.getElementById('dict-manual-form').addEventListener('submit', (e) => {
         e.preventDefault();
-        const _normD = (typeof toEnglishDigits === 'function') ? toEnglishDigits : (s) => String(s || '');
-        const code = _normD(document.getElementById('dict-barcode').value).replace(/\D/g, '').trim();
+        const code = document.getElementById('dict-barcode').value.replace(/\D/g, '').trim();
         const name = document.getElementById('dict-name').value.trim();
-        const phCode = _normD(document.getElementById('dict-pharmacy-barcode')?.value || '').replace(/\D/g, '').trim();
+        const phCode = (document.getElementById('dict-pharmacy-barcode')?.value || '').replace(/\D/g, '').trim();
         const extra = readDropdownValues('dict');
-        const priceRaw = document.getElementById('dict-price')?.value;
-        const priceVal = (priceRaw !== '' && priceRaw != null && !isNaN(parseFloat(priceRaw))) ? parseFloat(priceRaw) : null;
-        const isFocusVal = !!document.getElementById('dict-is-focus')?.checked;
-        if (priceVal !== null) extra.price = priceVal;
-        extra.isFocusList = isFocusVal;
         const _upRes = upsertDictionaryEntry(code, name, extra, phCode);
         if (_upRes === 'DUP_PHARMACY_BARCODE') {
           const cf = window._lastDictConflict || {};
@@ -8430,30 +8111,13 @@
         renderDictionaryTab();
         document.getElementById('dict-barcode').value = '';
         document.getElementById('dict-name').value = '';
-        if (code && state.dictionary) {
-          const normK = (typeof normalizeBarcodeKey === 'function') ? normalizeBarcodeKey(code) : code;
-          const hit = state.dictionary.find(d => ((typeof normalizeBarcodeKey === 'function') ? normalizeBarcodeKey(d.barcode) : d.barcode) === normK);
-          if (hit) {
-            if (priceVal !== null) hit.price = priceVal;
-            if (document.getElementById('dict-is-focus')) hit.isFocusList = isFocusVal;
-          }
-        }
         const phInp = document.getElementById('dict-pharmacy-barcode');
         if (phInp) phInp.value = '';
-        const prInp = document.getElementById('dict-price');
-        if (prInp) prInp.value = '';
-        const fcInp = document.getElementById('dict-is-focus');
-        if (fcInp) fcInp.checked = false;
-        if (typeof renderFocusListTab === 'function') renderFocusListTab();
         showSaveBanner('تم الحفظ في القاموس', `${name || code} — تم الاحتفاظ بآخر إعدادات التصنيفات`);
       });
 
       document.getElementById('dict-manual-reset-btn').addEventListener('click', () => {
         document.getElementById('dict-manual-form').reset();
-        const prInp = document.getElementById('dict-price');
-        if (prInp) prInp.value = '';
-        const fcInp = document.getElementById('dict-is-focus');
-        if (fcInp) fcInp.checked = false;
       });
 
       document.getElementById('dict-search-input').addEventListener('input', renderDictionaryTab);
@@ -9558,10 +9222,6 @@
       if (!item) return;
       const phInp = document.getElementById('dict-pharmacy-barcode');
       if (phInp) phInp.value = item.pharmacyBarcode || '';
-      const prInp = document.getElementById('dict-price');
-      if (prInp) prInp.value = (item.price != null && item.price !== '') ? String(item.price) : '';
-      const fcInp = document.getElementById('dict-is-focus');
-      if (fcInp) fcInp.checked = !!item.isFocusList;
       const container = document.getElementById('dict-dropdown-fields');
       if (container) {
         FIELD_META.forEach(meta => {
@@ -11336,14 +10996,9 @@
         if (filter === 'all') return true;
         if (filter === 'diff') return r.diff !== 0;
         if (filter === 'unregistered') return (Number(r.systemQty) || 0) === 0 && (Number(r.actualQty) || 0) > 0;
-        if (filter === 'focus') {
-          const dd = (typeof lookupDictionaryEntry === 'function') ? lookupDictionaryEntry(r.barcode) : null;
-          return !!(dd && dd.isFocusList);
-        }
         return r.status === filter;
       });
 
-      if (typeof renderStrengthSwapAlerts === 'function') renderStrengthSwapAlerts(all);
       const tbody = document.getElementById('reconcile-table-body');
       if (!tbody) return;
       if (filtered.length === 0) {
@@ -11368,7 +11023,7 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-3 font-mono text-xs font-bold">${escapeHtml(r.barcode)}${r.pharmacyBarcode ? `<div class="text-[10px] text-indigo-700 font-semibold">${escapeHtml(r.pharmacyBarcode)}</div>` : ''}</td>
-            <td class="p-3 font-semibold">${escapeHtml(r.name || 'بدون اسم')}${(typeof lookupDictionaryEntry === 'function' && lookupDictionaryEntry(r.barcode)?.isFocusList) ? ' <span class="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-900 border border-yellow-300 text-[10px] font-extrabold">⭐ لستة</span>' : ''}${typeof renderMultiShelfBadge === 'function' ? renderMultiShelfBadge(r.barcode) : ''}</td>
+            <td class="p-3 font-semibold">${escapeHtml(r.name || 'بدون اسم')}${typeof renderMultiShelfBadge === 'function' ? renderMultiShelfBadge(r.barcode) : ''}</td>
             <td class="p-3 font-bold text-teal-700">${r.actualQty}</td>
             <td class="p-3 font-semibold text-slate-600">${r.systemQty}</td>
             <td class="p-3 font-bold ${r.salesQty > 0 ? 'text-amber-700' : 'text-slate-400'}">${r.salesQty > 0 ? '-' + r.salesQty : '0'}</td>
@@ -11380,7 +11035,6 @@
             <td class="p-2"><input type="text" data-rec-note-key="${escapeHtml(r.barcode)}" value="${escapeHtml(noteVal)}" placeholder="سبب الفرق..." class="rec-note-input w-28 md:w-36 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-teal-500" /></td>
             <td class="p-2 text-center">
               <div class="inline-flex items-center gap-1">
-                ${r.diff !== 0 ? `<button type="button" data-recount-code="${escapeHtml(r.barcode)}" data-recount-name="${escapeHtml(r.name || '')}" data-recount-sys="${r.netSystemQty}" data-recount-act="${r.actualQty}" data-recount-diff="${r.diff}" class="quick-recount-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold" title="إضافة إلى قائمة إعادة العدّ السريعة">🔄 إعادة عدّ</button>` : ''}
                 <button type="button" data-rec-act-edit="${escapeHtml(r.barcode)}" title="تعديل" class="rec-act-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
                 <button type="button" data-rec-act-det="${escapeHtml(r.barcode)}" title="التفاصيل" class="rec-act-det-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-extrabold">!</button>
                 <button type="button" data-rec-act-addsys="${escapeHtml(r.barcode)}" title="إضافة لرصيد السيستم + QR" class="rec-act-addsys-btn w-7 h-7 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-300 inline-flex items-center justify-center text-xs font-extrabold">➕</button>
@@ -12006,21 +11660,6 @@ const QRGen = (function() {
         if (_siCtx.targetType === 'dictionary') {
           rec.name = String(get(row, 'name') || '').trim();
           rec.pharmacyBarcode = cleanGtinCell(get(row, 'pharmacyBarcode'));
-          const rawPrice = String(get(row, 'price') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.\-]/g, '').trim();
-          if (rawPrice !== '') {
-            const pVal = parseFloat(rawPrice);
-            if (Number.isFinite(pVal) && pVal < 0) {
-              skipped++;
-              errors.push({ rowNum, rawRow: row, reason: `سعر سالب غير صالح (${rawPrice})` });
-              continue;
-            }
-            if (Number.isFinite(pVal)) rec.price = pVal;
-          }
-          const rawFocus = String(get(row, 'isFocusList') ?? '').trim().toLowerCase();
-          if (rawFocus !== '') {
-            if (['1', 'true', 'yes', 'y', 'نعم', 'ايوه', 'أيوه', 'لستة', 'لسته', 'مفعل', 'صح', '⭐', '★', 'x'].includes(rawFocus)) rec.isFocusList = true;
-            else if (['0', 'false', 'no', 'n', 'لا', 'خطأ', 'غير', 'معطل'].includes(rawFocus)) rec.isFocusList = false;
-          }
           rec.categories = String(get(row, 'categories') || '').trim();
           rec.locations = String(get(row, 'locations') || '').trim();
           rec.forms = String(get(row, 'forms') || '').trim();
@@ -12155,21 +11794,14 @@ const QRGen = (function() {
               }
             }
           });
-          if (r.price !== undefined && r.price !== null) extra.price = r.price;
-          if (typeof r.isFocusList === 'boolean') extra.isFocusList = r.isFocusList;
           const key = normalizeBarcodeKey(r.barcode) || r.barcode;
           const exists = dictIdx.get(key);
           if (exists && dupMode === 'skip') { skipped++; return; }
-          const _res = upsertDictionaryEntry(r.barcode, r.name, extra, r.pharmacyBarcode || '');
-          if (_res === true) {
-            if (exists) merged++; else added++;
-            dictIdx.set(key, true);
-          } else {
-            skipped++;
-          }
+          if (exists) merged++; else added++;
+          upsertDictionaryEntry(r.barcode, r.name, extra, r.pharmacyBarcode || '');
+          dictIdx.set(key, true);
         });
         invalidateDictIndex();
-        if (typeof renderFocusListTab === 'function') renderFocusListTab();
       } else if (t === 'actual' || t === 'system') {
         const existingMap = new Map();
         (state[t] || []).forEach(item => {
@@ -14284,12 +13916,7 @@ const QRGen = (function() {
             it.expiryDate,
             d && d.name, d && d.pharmacyBarcode
           ].filter(Boolean).join(' ').toLowerCase();
-          if (hay.includes(q)) return true;
-          if (typeof normalizeArabicFuzzy === 'function') {
-            const qf = normalizeArabicFuzzy(q);
-            if (qf && normalizeArabicFuzzy(hay).includes(qf)) return true;
-          }
-          return false;
+          return hay.includes(q);
         });
       }
 
@@ -15575,36 +15202,10 @@ const QRGen = (function() {
       }
 
       function updateConfirmCount() {
-        const selected = [];
-        listEl.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
-          selected.push(_pendingCols[parseInt(cb.dataset.ecIdx, 10)]);
-        });
-        const n = selected.length;
+        const n = listEl.querySelectorAll('input[type="checkbox"]:checked').length;
         confirmBtn.textContent = `✅ تصدير بالأعمدة المختارة (${n})`;
         confirmBtn.disabled = n === 0;
         confirmBtn.classList.toggle('opacity-50', n === 0);
-
-        const thEl = document.getElementById('ec-preview-thead');
-        const tbEl = document.getElementById('ec-preview-tbody');
-        const totEl = document.getElementById('ec-preview-totals');
-        if (!thEl || !tbEl || !_pendingOpts || !Array.isArray(_pendingOpts.rows)) return;
-
-        if (!n) {
-          thEl.innerHTML = '';
-          tbEl.innerHTML = '<tr><td class="p-3 text-center text-slate-400">اختر عموداً واحداً على الأقل للمعاينة</td></tr>';
-          if (totEl) totEl.textContent = '';
-          return;
-        }
-        const rows = _pendingOpts.rows;
-        const qtyKey = selected.find(c => /كمية|الكمية|qty|الرصيد الفعلي/i.test(String(c)));
-        let qtySumTxt = '';
-        if (qtyKey) {
-          const sum = rows.reduce((s, r) => s + (parseFloat(r[qtyKey]) || 0), 0);
-          qtySumTxt = ` • مجموع (${qtyKey}): ${sum.toLocaleString('en-US')}`;
-        }
-        if (totEl) totEl.textContent = `الإجمالي: ${rows.length.toLocaleString('en-US')} صف${qtySumTxt}`;
-        thEl.innerHTML = `<tr>${selected.map(c => `<th class="p-1.5 font-bold">${escapeHtml(c)}</th>`).join('')}</tr>`;
-        tbEl.innerHTML = rows.slice(0, 10).map(r => `<tr>${selected.map(c => `<td class="p-1.5 font-mono">${escapeHtml(String(r[c] ?? '—'))}</td>`).join('')}</tr>`).join('');
       }
 
       function closeModal() {
@@ -15714,644 +15315,6 @@ const QRGen = (function() {
         }
         return _origDeliverExport.apply(this, arguments);
       };
-    })();
-
-    // === 1. Arabic-to-English Digits Auto-Normalizer ===
-    function toEnglishDigits(str) {
-      return String(str ?? '')
-        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
-    }
-    document.addEventListener('input', (e) => {
-      const el = e.target;
-      if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
-      if (el.type === 'file' || el.type === 'checkbox' || el.type === 'radio' || el.type === 'date') return;
-      const v = el.value;
-      if (v && /[٠-٩۰-۹]/.test(v)) {
-        const s = el.selectionStart, en = el.selectionEnd;
-        el.value = toEnglishDigits(v);
-        try { el.setSelectionRange(s, en); } catch (_) {}
-      }
-    }, true);
-
-    // === 2. Fuzzy Arabic Search Helper ===
-    function normalizeArabicFuzzy(text) {
-      return toEnglishDigits(String(text ?? '').toLowerCase())
-        .replace(/[أإآ]/g, 'ا')
-        .replace(/ة/g, 'ه')
-        .replace(/ى/g, 'ي')
-        .replace(/[\u064B-\u065F]/g, '')
-        .replace(/(.)\1+/g, '$1')
-        .replace(/ا/g, '')
-        .trim();
-    }
-    window.normalizeArabicFuzzy = normalizeArabicFuzzy;
-
-    // === 3. Camera Auto Zoom 2x ===
-    (function initScannerZoom() {
-      const KEY = 'pharmacy_expiry_autozoom_v1';
-      const btn = document.getElementById('scanner-zoom-btn');
-      let _zoom2x = (() => { try { return localStorage.getItem(KEY) !== '0'; } catch (_) { return true; } })();
-
-      function syncZoomBtn(supported) {
-        if (!btn) return;
-        if (supported === false) { btn.textContent = '🔍 1x'; btn.title = 'التكبير غير مدعوم على هذه العدسة'; return; }
-        btn.textContent = _zoom2x ? '🔍 2x ✓' : '🔍 1x';
-        btn.className = _zoom2x
-          ? 'px-2.5 py-1 rounded-lg bg-teal-600 text-white border border-teal-700 text-xs font-extrabold'
-          : 'px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold';
-      }
-
-      async function applyCurrentZoom() {
-        try {
-          if (typeof html5QrInstance !== 'undefined' && html5QrInstance && html5QrInstance.getRunningTrackCapabilities) {
-            const caps = html5QrInstance.getRunningTrackCapabilities();
-            if (caps && caps.zoom) {
-              const z = _zoom2x ? Math.min(2, caps.zoom.max || 2) : (caps.zoom.min || 1);
-              await html5QrInstance.applyVideoConstraints({ advanced: [{ zoom: z }] });
-              syncZoomBtn(true);
-              return;
-            }
-          }
-          const vid = document.getElementById('scanner-video');
-          const track = vid && vid.srcObject ? vid.srcObject.getVideoTracks()[0] : null;
-          if (track && track.getCapabilities) {
-            const caps = track.getCapabilities();
-            if (caps && caps.zoom) {
-              const z = _zoom2x ? Math.min(2, caps.zoom.max || 2) : (caps.zoom.min || 1);
-              await track.applyConstraints({ advanced: [{ zoom: z }] });
-              syncZoomBtn(true);
-              return;
-            }
-          }
-        } catch (_) {}
-        syncZoomBtn(false);
-      }
-
-      syncZoomBtn(true);
-      btn?.addEventListener('click', () => {
-        _zoom2x = !_zoom2x;
-        try { localStorage.setItem(KEY, _zoom2x ? '1' : '0'); } catch (_) {}
-        applyCurrentZoom();
-      });
-
-      if (typeof openScanner === 'function') {
-        const _origOpenScanner = openScanner;
-        openScanner = async function() {
-          const r = await _origOpenScanner.apply(this, arguments);
-          setTimeout(applyCurrentZoom, 450);
-          return r;
-        };
-      }
-    })();
-
-    // === 4. Speed Picker for Months (1..5 tap accumulation) & Years (26..30 + stepper) ===
-    (function initExpirySpeedPicker() {
-      const mSel = document.getElementById('actual-exp-month');
-      const ySel = document.getElementById('actual-exp-year');
-      if (!mSel || !ySel) return;
-      let lastTap = 0;
-      let curMonth = 0;
-
-      function setMonth(m) {
-        const clamped = Math.min(12, Math.max(1, m));
-        curMonth = clamped;
-        const val = String(clamped).padStart(2, '0');
-        mSel.value = val;
-        if (!mSel.value) mSel.value = String(clamped);
-        mSel.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-      function setYear(yr) {
-        const y = String(yr);
-        if (!Array.from(ySel.options).some(o => o.value === y)) {
-          const opt = document.createElement('option');
-          opt.value = y; opt.textContent = y;
-          ySel.appendChild(opt);
-        }
-        ySel.value = y;
-        ySel.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-
-      document.querySelectorAll('.sp-month-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const v = parseInt(btn.dataset.spMonth, 10) || 1;
-          const now = Date.now();
-          if (now - lastTap < 1500 && curMonth > 0) setMonth(curMonth + v);
-          else setMonth(v);
-          lastTap = now;
-        });
-      });
-      document.getElementById('sp-month-clear')?.addEventListener('click', () => {
-        curMonth = 0; lastTap = 0; mSel.value = '';
-        mSel.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      document.querySelectorAll('.sp-year-btn').forEach(btn => {
-        btn.addEventListener('click', () => setYear(btn.dataset.spYear));
-      });
-      document.getElementById('sp-year-dec')?.addEventListener('click', () => {
-        const cur = parseInt(ySel.value, 10) || 2026;
-        setYear(cur - 1);
-      });
-      document.getElementById('sp-year-inc')?.addEventListener('click', () => {
-        const cur = parseInt(ySel.value, 10) || 2026;
-        setYear(cur + 1);
-      });
-    })();
-
-    // === 5. Focus List Tab (أصناف اللستة) ===
-    function renderFocusListTab() {
-      const pill = document.getElementById('dict-focus-pill-count');
-      const countLbl = document.getElementById('focus-count-label');
-      const tbody = document.getElementById('focus-list-tbody');
-      const qRaw = (document.getElementById('focus-search-input')?.value || '').trim();
-      const qNorm = normalizeArabicFuzzy(qRaw);
-      const qLower = qRaw.toLowerCase();
-
-      const allFocus = (state.dictionary || []).filter(d => d && d.isFocusList);
-      if (pill) pill.textContent = allFocus.length;
-      const rows = qRaw ? allFocus.filter(d => {
-        const hay = `${d.barcode || ''} ${d.pharmacyBarcode || ''} ${d.name || ''}`;
-        return hay.toLowerCase().includes(qLower) || (qNorm && normalizeArabicFuzzy(hay).includes(qNorm));
-      }) : allFocus;
-      if (countLbl) countLbl.textContent = `${rows.length} صنف`;
-      if (!tbody) return;
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد أصناف في اللستة بعد</td></tr>';
-        return;
-      }
-      tbody.innerHTML = rows.slice(0, 200).map(d => `
-        <tr class="hover:bg-yellow-50/50">
-          <td class="p-2.5 font-mono text-xs font-bold">${escapeHtml(d.barcode || '—')}</td>
-          <td class="p-2.5 font-mono text-xs text-indigo-700 font-bold">${escapeHtml(d.pharmacyBarcode || '—')}</td>
-          <td class="p-2.5 font-semibold text-slate-900">${escapeHtml(d.name || 'بدون اسم')}</td>
-          <td class="p-2.5 font-mono text-xs font-bold text-emerald-700">${d.price != null && d.price !== '' ? escapeHtml(String(d.price)) : '—'}</td>
-          <td class="p-2.5 text-xs text-slate-600">${escapeHtml(typeof valToText === 'function' ? valToText(d.categories) : (d.categories || '—'))}</td>
-          <td class="p-2.5 text-center"><button type="button" data-unfocus-gtin="${escapeHtml(d.barcode)}" class="unfocus-row-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">✕ إزالة</button></td>
-        </tr>`).join('');
-    }
-    window.renderFocusListTab = renderFocusListTab;
-
-    (function initFocusListBindings() {
-      const findByCode = (raw) => {
-        const clean = toEnglishDigits(raw || '').replace(/\D/g, '').trim();
-        if (!clean) return null;
-        const norm = (k) => (typeof normalizeBarcodeKey === 'function' ? normalizeBarcodeKey(k) : String(k || '').trim());
-        const target = norm(clean);
-        return (state.dictionary || []).find(d => norm(d.barcode) === target || norm(d.pharmacyBarcode) === target) || null;
-      };
-      document.getElementById('focus-add-btn')?.addEventListener('click', () => {
-        const inp = document.getElementById('focus-code-input');
-        const hit = findByCode(inp?.value);
-        if (!hit) { showToast('⚠️ الصنف غير موجود بالقاموس — أضفه أولاً', 'error'); return; }
-        hit.isFocusList = true;
-        saveState(); renderFocusListTab();
-        if (typeof renderReconcileTab === 'function') renderReconcileTab();
-        showToast(`⭐ تمت إضافة "${hit.name || hit.barcode}" إلى أصناف اللستة`);
-        if (inp) inp.value = '';
-      });
-      document.getElementById('focus-remove-btn')?.addEventListener('click', () => {
-        const inp = document.getElementById('focus-code-input');
-        const hit = findByCode(inp?.value);
-        if (!hit) { showToast('⚠️ الصنف غير موجود بالقاموس', 'error'); return; }
-        hit.isFocusList = false;
-        saveState(); renderFocusListTab();
-        if (typeof renderReconcileTab === 'function') renderReconcileTab();
-        showToast(`تمت إزالة "${hit.name || hit.barcode}" من اللستة`);
-        if (inp) inp.value = '';
-      });
-      document.getElementById('focus-search-input')?.addEventListener('input', renderFocusListTab);
-      document.getElementById('focus-list-tbody')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.unfocus-row-btn');
-        if (!btn) return;
-        const hit = findByCode(btn.dataset.unfocusGtin);
-        if (!hit) return;
-        hit.isFocusList = false;
-        saveState(); renderFocusListTab();
-        if (typeof renderReconcileTab === 'function') renderReconcileTab();
-      });
-      document.getElementById('focus-export-json-btn')?.addEventListener('click', () => {
-        const data = (state.dictionary || []).filter(d => d && d.isFocusList);
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `focus_list_${new Date().toISOString().slice(0,10)}.json`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-      });
-      document.getElementById('focus-export-xlsx-btn')?.addEventListener('click', () => {
-        const rows = (state.dictionary || []).filter(d => d && d.isFocusList).map(d => ({
-          'GTIN': d.barcode || '',
-          'باركود الصيدلية': d.pharmacyBarcode || '',
-          'اسم الصنف': d.name || '',
-          'السعر': d.price ?? '',
-          'التصنيف': typeof valToText === 'function' ? valToText(d.categories) : (d.categories || '')
-        }));
-        if (!rows.length) { showToast('لا توجد أصناف في اللستة لتصديرها', 'error'); return; }
-        deliverExport({ title: 'أصناف اللستة', fileBase: `focus_list_${new Date().toISOString().slice(0,10)}`, format: 'xlsx', destination: 'device', rows });
-      });
-      document.getElementById('focus-import-json-input')?.addEventListener('change', (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const arr = JSON.parse(String(reader.result || '[]'));
-            if (!Array.isArray(arr)) throw new Error('bad');
-            let updated = 0;
-            arr.forEach(item => {
-              const code = String(item.barcode || item.gtin || item.pharmacyBarcode || '').trim();
-              const hit = findByCode(code);
-              if (hit) {
-                hit.isFocusList = true;
-                if (item.price != null && item.price !== '') hit.price = parseFloat(item.price) || item.price;
-                updated++;
-              } else if (item.barcode) {
-                state.dictionary.push({ ...item, isFocusList: true });
-                updated++;
-              }
-            });
-            if (typeof invalidateDictIndex === 'function') invalidateDictIndex();
-            saveState(); renderFocusListTab();
-            showToast(`✅ تم استيراد وتفعيل ${updated} صنف في اللستة`);
-          } catch (_) {
-            showToast('ملف JSON غير صالح', 'error');
-          }
-          e.target.value = '';
-        };
-        reader.readAsText(f);
-      });
-      renderFocusListTab();
-    })();
-
-    // === 6. Strength Swap Alert Detector ===
-    function extractBaseAndStrength(fullName) {
-      const clean = toEnglishDigits(String(fullName || '').toLowerCase()).trim();
-      const m = clean.match(/\b(\d+(?:\.\d+)?\s*(?:mg|mcg|g|gm|ml|iu|%|u\/ml|mg\/ml))\b/i);
-      const strength = m ? m[1].replace(/\s+/g, '') : '';
-      const baseName = clean.replace(/\b\d+(?:\.\d+)?\s*(?:mg|mcg|g|gm|ml|iu|%|u\/ml|mg\/ml)\b/gi, '').replace(/\s+/g, ' ').trim();
-      return { baseName, strength };
-    }
-    function renderStrengthSwapAlerts(reconcileRows) {
-      const box = document.getElementById('strength-swap-alerts-box');
-      if (!box) return;
-      const defs = [], surs = [];
-      (reconcileRows || []).forEach(r => {
-        const diff = Number(r.diff) || 0;
-        if (diff === 0) return;
-        const { baseName, strength } = extractBaseAndStrength(r.name);
-        if (!baseName || !strength) return;
-        const entry = { ...r, baseName, strength, absDiff: Math.abs(diff) };
-        if (diff < 0) defs.push(entry); else surs.push(entry);
-      });
-      const used = new Set();
-      const alerts = [];
-      defs.forEach(def => {
-        const idx = surs.findIndex((s, i) => !used.has(i) && s.baseName === def.baseName && s.strength !== def.strength && s.absDiff === def.absDiff);
-        if (idx !== -1) { used.add(idx); alerts.push({ qty: def.absDiff, def, sur: surs[idx] }); }
-      });
-      if (!alerts.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <div class="font-extrabold text-amber-900">⚠️ كاشف تبديل العيار / التركيز (${alerts.length})</div>
-        ${alerts.map(a => `<div class="pt-1 border-t border-amber-200/80 text-slate-800"><strong>${escapeHtml(a.def.name)}</strong> (<span class="text-rose-700 font-bold">-${a.qty}</span>) ⇄ <strong>${escapeHtml(a.sur.name)}</strong> (<span class="text-emerald-700 font-bold">+${a.qty}</span>)</div>`).join('')}`;
-    }
-
-    // === 7. Visual Shelf Map & Quick Recount Queue ===
-    (function initShelfMapAndRecount() {
-      const RQ_KEY = 'pharmacy_expiry_recount_v1';
-      function loadRQ() { try { const a = JSON.parse(localStorage.getItem(RQ_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
-      function saveRQ(a) { try { localStorage.setItem(RQ_KEY, JSON.stringify(a)); } catch (_) {} }
-
-      function renderRQ() {
-        const q = loadRQ();
-        const cnt = document.getElementById('rq-count');
-        const tb = document.getElementById('rq-tbody');
-        if (cnt) cnt.textContent = q.length;
-        if (!tb) return;
-        if (!q.length) {
-          tb.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">اضغط «🔄 إعادة عدّ» بجانب أي صنف به فرق في تبويب المطابقة لإضافته هنا.</td></tr>';
-          return;
-        }
-        tb.innerHTML = q.map((item, idx) => `
-          <tr>
-            <td class="p-2 font-bold text-amber-800">${escapeHtml(item.shelf || '—')}</td>
-            <td class="p-2 font-semibold">${escapeHtml(item.name || '—')}</td>
-            <td class="p-2 font-mono text-[11px]">${escapeHtml(item.barcode || '')}</td>
-            <td class="p-2 font-mono">${item.sys}</td>
-            <td class="p-2 font-mono">${item.act}</td>
-            <td class="p-2 font-mono font-extrabold ${item.diff < 0 ? 'text-rose-600' : 'text-sky-600'}">${item.diff > 0 ? '+' + item.diff : item.diff}</td>
-            <td class="p-2 text-center"><button type="button" data-rq-del="${idx}" class="rq-del-btn px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold">✕</button></td>
-          </tr>`).join('');
-      }
-
-      function renderVSM() {
-        const grid = document.getElementById('visual-shelf-map-grid');
-        if (!grid) return;
-        const shelves = new Set();
-        ((state.dropdowns && state.dropdowns.locations) || []).forEach(s => { if (s && String(s).trim()) shelves.add(String(s).trim()); });
-        (state.actual || []).forEach(r => {
-          const loc = (typeof valToText === 'function' ? valToText(r.locations) : String(r.locations || '')).trim();
-          if (loc) loc.split(/[،,;]/).forEach(p => { if (p.trim()) shelves.add(p.trim()); });
-        });
-        const list = Array.from(shelves).sort((a, b) => a.localeCompare(b, 'ar'));
-        if (!list.length) {
-          grid.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 p-4 border border-dashed rounded-xl">لا توجد رفوف مسجلة بعد — أضف أماكن بالقاموس أو ثبّت رفاً في الفعلي.</div>';
-          return;
-        }
-        const diffByCode = new Map();
-        if (typeof buildReconciliationRows === 'function') {
-          buildReconciliationRows().forEach(r => {
-            const k = (typeof normalizeBarcodeKey === 'function') ? normalizeBarcodeKey(r.barcode) : r.barcode;
-            if (r.diff !== 0) diffByCode.set(k, true);
-          });
-        }
-        grid.innerHTML = list.map(sh => {
-          const items = (state.actual || []).filter(r => {
-            const loc = (typeof valToText === 'function' ? valToText(r.locations) : String(r.locations || '')).trim();
-            return loc && loc.split(/[،,;]/).map(x => x.trim()).includes(sh);
-          });
-          const hasVar = items.some(r => diffByCode.has((typeof normalizeBarcodeKey === 'function') ? normalizeBarcodeKey(r.barcode) : r.barcode));
-          const isClosed = !!(state.completedShelves && state.completedShelves[sh]);
-          let cls = 'vsm-not-started', lbl = 'لم يبدأ';
-          if (hasVar) { cls = 'vsm-variance'; lbl = 'فروقات'; }
-          else if (isClosed) { cls = 'vsm-closed'; lbl = 'مغلق ✓'; }
-          else if (items.length > 0) { cls = 'vsm-in-progress'; lbl = 'جارٍ'; }
-          return `<div class="vsm-tile ${cls}" data-vsm-shelf="${escapeHtml(sh)}">${escapeHtml(sh)}<small>${lbl} • ${items.length}</small></div>`;
-        }).join('');
-      }
-
-      document.getElementById('vsm-refresh-btn')?.addEventListener('click', () => { renderVSM(); renderRQ(); });
-      document.getElementById('visual-shelf-map-grid')?.addEventListener('click', (e) => {
-        const tile = e.target.closest('[data-vsm-shelf]');
-        if (!tile) return;
-        const sh = tile.dataset.vsmShelf;
-        if (typeof switchMainTab === 'function') switchMainTab('actual');
-        const inp = document.getElementById('sticky-shelf-input');
-        if (inp) { inp.value = sh; inp.focus(); }
-        showToast(`📍 تم اختيار الرف: ${sh}`);
-      });
-
-      document.addEventListener('click', (e) => {
-        const btn = e.target.closest('.quick-recount-btn');
-        if (btn) {
-          const q = loadRQ();
-          const code = btn.dataset.recountCode;
-          const d = (typeof lookupDictionaryEntry === 'function') ? lookupDictionaryEntry(code) : null;
-          const shelf = (d && valToText(d.locations)) || '';
-          if (!q.some(x => x.barcode === code)) {
-            q.push({
-              barcode: code,
-              name: btn.dataset.recountName || '',
-              sys: Number(btn.dataset.recountSys) || 0,
-              act: Number(btn.dataset.recountAct) || 0,
-              diff: Number(btn.dataset.recountDiff) || 0,
-              shelf
-            });
-            saveRQ(q);
-            renderRQ();
-            showToast(`🔄 تمت إضافة "${btn.dataset.recountName || code}" لقائمة إعادة العدّ`);
-          } else {
-            showToast('الصنف موجود بالفعل في قائمة إعادة العدّ');
-          }
-        }
-        const del = e.target.closest('.rq-del-btn');
-        if (del) {
-          const q = loadRQ();
-          q.splice(parseInt(del.dataset.rqDel, 10), 1);
-          saveRQ(q);
-          renderRQ();
-        }
-      });
-
-      document.getElementById('rq-clear-btn')?.addEventListener('click', () => {
-        if (!confirm('تفريغ قائمة إعادة العدّ؟')) return;
-        saveRQ([]); renderRQ();
-      });
-      document.getElementById('rq-copy-wa-btn')?.addEventListener('click', () => {
-        const q = loadRQ();
-        if (!q.length) { showToast('القائمة فارغة', 'error'); return; }
-        const txt = '🔄 *قائمة إعادة العدّ السريعة*\n' + q.map((x, i) => `${i+1}. [${x.shelf || '؟'}] ${x.name || x.barcode} | فعلي:${x.act} / سيستم:${x.sys} (${x.diff > 0 ? '+'+x.diff : x.diff})`).join('\n');
-        navigator.clipboard?.writeText(txt).then(() => showToast('📋 تم نسخ القائمة للواتساب')).catch(() => prompt('انسخ النص:', txt));
-      });
-
-      if (typeof refreshAll === 'function') {
-        const _origRefVSM = refreshAll;
-        refreshAll = function() { _origRefVSM.apply(this, arguments); renderVSM(); renderRQ(); renderFocusListTab(); };
-      }
-      renderVSM();
-      renderRQ();
-    })();
-
-    // === 8. Invoice Scanner Modal ===
-    (function initInvoiceScanner() {
-      const modal = document.getElementById('invoice-scanner-modal');
-      const imgInput = document.getElementById('inv-image-input');
-      const imgWrap = document.getElementById('inv-image-preview');
-      const imgEl = document.getElementById('inv-img-el');
-      const ta = document.getElementById('inv-lines-textarea');
-      const st = document.getElementById('inv-parse-status');
-      if (!modal) return;
-      const close = () => modal.classList.add('hidden');
-      document.getElementById('open-invoice-scanner-btn')?.addEventListener('click', () => modal.classList.remove('hidden'));
-      document.getElementById('inv-scan-close')?.addEventListener('click', close);
-      document.getElementById('inv-scan-cancel')?.addEventListener('click', close);
-      imgInput?.addEventListener('change', (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const url = URL.createObjectURL(f);
-        if (imgEl) imgEl.src = url;
-        imgWrap?.classList.remove('hidden');
-        if (st) st.textContent = 'تم تحميل صورة الفاتورة — راجع/أدخل الأسطر بالأسفل ثم اضغط اعتماد.';
-      });
-      document.getElementById('inv-scan-commit')?.addEventListener('click', () => {
-        const target = document.getElementById('inv-target-type')?.value || 'orders';
-        const lines = String(ta?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        if (!lines.length) { showToast('أدخل سطراً واحداً على الأقل', 'error'); return; }
-        let added = 0;
-        lines.forEach(line => {
-          const parts = line.split(/[,\t;|]+/).map(p => p.trim());
-          const barcode = toEnglishDigits(parts[0] || '').replace(/\D/g, '');
-          const qty = Math.max(1, parseInt(toEnglishDigits(parts[1] || '1'), 10) || 1);
-          const batch = (parts[2] || '').toUpperCase();
-          const expRaw = toEnglishDigits(parts[3] || '');
-          if (!barcode) return;
-          const d = (typeof lookupDictionaryEntry === 'function') ? lookupDictionaryEntry(barcode) : null;
-          const item = {
-            id: `${target[0]}_inv_${Date.now()}_${Math.random().toString(36).slice(2,6)}`,
-            barcode,
-            name: (d && d.name) || '',
-            qty,
-            batch,
-            createdAt: Date.now()
-          };
-          if (target === 'orders') {
-            item.date = new Date().toISOString().slice(0, 10);
-            item.note = 'من فاتورة ورقية';
-            (state.orders = state.orders || []).unshift(item);
-          } else {
-            if (/^\d{1,2}\/\d{4}$/.test(expRaw)) {
-              const [mm, yy] = expRaw.split('/').map(Number);
-              const lastDay = new Date(yy, mm, 0).getDate();
-              item.month = mm; item.year = yy;
-              item.expiryDate = `${yy}-${String(mm).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
-              item.noExpiry = false;
-            } else {
-              item.noExpiry = true; item.expiryDate = '';
-            }
-            (state[target] = state[target] || []).unshift(item);
-          }
-          added++;
-        });
-        saveState(); refreshAll(); close();
-        if (ta) ta.value = '';
-        showToast(`✅ تمت إضافة ${added} صنف من الفاتورة إلى ${target}`);
-      });
-    })();
-
-    // === 9. AMOLED, Biometric/PIN Lock, Auto-Lock (2 min), App Health Check, Bluetooth Hub ===
-    (function initSecurityHealthAndBT() {
-      const AMOLED_KEY = 'pharmacy_expiry_amoled_v1';
-      const PIN_KEY = 'pharmacy_expiry_pin_v1';
-      const AUTOLOCK_KEY = 'pharmacy_expiry_autolock_v1';
-      const amoledBtn = document.getElementById('settings-amoled-toggle');
-      const autoBtn = document.getElementById('settings-autolock-toggle');
-
-      function applyAmoled(on) {
-        document.body.classList.toggle('amoled-mode', !!on);
-        if (amoledBtn) {
-          amoledBtn.textContent = on ? '✓ AMOLED مُفعّل' : 'تفعيل AMOLED';
-          amoledBtn.className = on
-            ? 'px-3 py-1.5 rounded-xl bg-teal-600 text-white font-extrabold'
-            : 'px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-extrabold';
-        }
-        try { localStorage.setItem(AMOLED_KEY, on ? '1' : '0'); } catch (_) {}
-      }
-      applyAmoled(localStorage.getItem(AMOLED_KEY) === '1');
-      amoledBtn?.addEventListener('click', () => applyAmoled(!document.body.classList.contains('amoled-mode')));
-
-      // Lock Screen + Auto-Lock 2 min
-      const lockScreen = document.getElementById('app-lock-screen');
-      const lockPinInp = document.getElementById('app-lock-pin');
-      const lockErr = document.getElementById('app-lock-error');
-      let autoLockOn = localStorage.getItem(AUTOLOCK_KEY) === '1';
-      let idleTimer = null;
-
-      function getPin() { return localStorage.getItem(PIN_KEY) || '1234'; }
-      function lockApp() { if (lockScreen) { lockScreen.classList.remove('hidden'); if (lockPinInp) { lockPinInp.value = ''; lockPinInp.focus(); } if (lockErr) lockErr.textContent = ''; } }
-      function unlockApp() { lockScreen?.classList.add('hidden'); resetIdle(); }
-      function resetIdle() {
-        clearTimeout(idleTimer);
-        if (!autoLockOn) return;
-        idleTimer = setTimeout(lockApp, 120000);
-      }
-      function syncAutoBtn() {
-        if (!autoBtn) return;
-        autoBtn.textContent = autoLockOn ? '✓ مُفعّل (دقيقتان)' : 'معطّل';
-        autoBtn.className = autoLockOn
-          ? 'px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold'
-          : 'px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-extrabold';
-      }
-      syncAutoBtn();
-      ['click', 'touchstart', 'keydown', 'scroll'].forEach(ev => document.addEventListener(ev, resetIdle, { passive: true }));
-      autoBtn?.addEventListener('click', () => {
-        autoLockOn = !autoLockOn;
-        try { localStorage.setItem(AUTOLOCK_KEY, autoLockOn ? '1' : '0'); } catch (_) {}
-        syncAutoBtn(); resetIdle();
-        showToast(autoLockOn ? '🔒 تم تفعيل القفل التلقائي بعد دقيقتين' : 'تم إيقاف القفل التلقائي');
-      });
-      document.getElementById('settings-pin-save')?.addEventListener('click', () => {
-        const v = toEnglishDigits(document.getElementById('settings-pin-input')?.value || '').trim();
-        if (v.length < 4) { showToast('رمز PIN يجب أن يكون 4 أرقام على الأقل', 'error'); return; }
-        localStorage.setItem(PIN_KEY, v);
-        showToast('🔐 تم حفظ رمز PIN الجديد');
-      });
-      document.getElementById('settings-lock-now')?.addEventListener('click', lockApp);
-      lockPinInp?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('app-lock-unlock-pin')?.click(); }
-      });
-      document.getElementById('focus-toggle-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        document.getElementById('focus-add-btn')?.click();
-      });
-      document.querySelectorAll('.dictionary-sub-btn[data-sub="focus"]').forEach(b => {
-        b.addEventListener('click', () => { if (typeof renderFocusListTab === 'function') renderFocusListTab(); });
-      });
-      document.getElementById('app-lock-unlock-pin')?.addEventListener('click', () => {
-        if (toEnglishDigits(lockPinInp?.value || '') === getPin()) unlockApp();
-        else if (lockErr) lockErr.textContent = 'رمز PIN غير صحيح';
-      });
-      async function tryBiometric() {
-        if (!window.PublicKeyCredential) { if (lockErr) lockErr.textContent = 'المتصفح لا يدعم البصمة هنا — استخدم رمز PIN'; return; }
-        try {
-          const challenge = new Uint8Array(32);
-          crypto.getRandomValues(challenge);
-          await navigator.credentials.get({ publicKey: { challenge, userVerification: 'required', timeout: 30000 } });
-          unlockApp();
-        } catch (_) {
-          if (lockErr) lockErr.textContent = 'تعذر التحقق بالبصمة — استخدم رمز PIN';
-        }
-      }
-      document.getElementById('app-lock-unlock-bio')?.addEventListener('click', tryBiometric);
-      document.getElementById('settings-bio-setup')?.addEventListener('click', () => {
-        if (!window.PublicKeyCredential) { showToast('المتصفح/الجهاز لا يدعم WebAuthn — يمكنك استخدام رمز PIN', 'error'); return; }
-        showToast('👆 جاهز لاستخدام البصمة/الوجه مع قفل التطبيق (مع PIN احتياطي)');
-      });
-
-      // App Health Check
-      document.getElementById('run-health-check-btn')?.addEventListener('click', async () => {
-        const rep = document.getElementById('health-check-report');
-        if (!rep) return;
-        const t0 = performance.now();
-        const dictN = (state.dictionary || []).length;
-        const actN = (state.actual || []).length;
-        const sysN = (state.system || []).length;
-        const focusN = (state.dictionary || []).filter(d => d && d.isFocusList).length;
-        const ms = (performance.now() - t0).toFixed(2);
-        let mem = 'غير مدعوم بالمتصفح';
-        if (navigator.storage && navigator.storage.estimate) {
-          const { usage, quota } = await navigator.storage.estimate();
-          mem = `${(usage / (1024*1024)).toFixed(2)} MB من أصل ${(quota / (1024*1024)).toFixed(0)} MB`;
-        }
-        rep.innerHTML = `
-          <div class="grid grid-cols-2 gap-2 font-bold">
-            <div>📚 القاموس: <span class="font-mono text-teal-800">${dictN.toLocaleString('en-US')}</span></div>
-            <div>⭐ اللستة: <span class="font-mono text-yellow-700">${focusN.toLocaleString('en-US')}</span></div>
-            <div>📦 الفعلي: <span class="font-mono text-teal-800">${actN.toLocaleString('en-US')}</span></div>
-            <div>💻 السيستم: <span class="font-mono text-sky-800">${sysN.toLocaleString('en-US')}</span></div>
-            <div>⚡ سرعة الفحص: <span class="font-mono text-emerald-700">${ms} ms</span></div>
-            <div>🌐 الاتصال: <span class="${navigator.onLine ? 'text-emerald-700' : 'text-amber-700'}">${navigator.onLine ? 'متصل' : 'أوفلاين'}</span></div>
-            <div class="col-span-2">💾 حجم الذاكرة المحلية: <span class="font-mono text-slate-900">${mem}</span></div>
-          </div>`;
-      });
-
-      // Bluetooth Scanner Hub
-      const btTest = document.getElementById('bt-test-input');
-      const btLast = document.getElementById('bt-last-read');
-      const btStatus = document.getElementById('bt-status-label');
-      let _btStart = 0;
-      btTest?.addEventListener('keydown', (e) => {
-        if (!_btStart) _btStart = performance.now();
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const elapsed = Math.round(performance.now() - _btStart);
-          const val = btTest.value.trim();
-          if (btLast) btLast.textContent = `${val} (${elapsed}ms • Enter ✓)`;
-          if (btStatus) btStatus.textContent = elapsed < 250 ? 'متصل ومضبوط (HID سريع ✓)' : 'إدخال يدوي بطيء';
-          btTest.value = '';
-          _btStart = 0;
-        }
-      });
-      document.getElementById('bt-connect-btn')?.addEventListener('click', async () => {
-        if (!navigator.bluetooth) {
-          showToast('اتصال HID Bluetooth يعمل تلقائياً من إعدادات الهاتف بدون حاجة لهذا الزر', 'info');
-          return;
-        }
-        try {
-          const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
-          if (btStatus) btStatus.textContent = `مرتبط: ${dev.name || 'Scanner'}`;
-          showToast(`📶 تم الاتصال بجهاز: ${dev.name || 'Scanner'}`);
-        } catch (_) {}
-      });
     })();
 
   </script>
