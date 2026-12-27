@@ -78,6 +78,83 @@
     body.dark-mode .bg-violet-50 { background-color: #1e1336 !important; color: #ddd6fe !important; }
     body.dark-mode .bg-emerald-50 { background-color: #09261d !important; color: #a7f3d0 !important; }
   </style>
+
+  <style id="battery-saver-styles">
+    body.battery-saver,
+    body.battery-saver * {
+      animation: none !important;
+      transition: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    body.battery-saver {
+      background-color: #000000 !important;
+      color: #f8fafc !important;
+    }
+    body.battery-saver header {
+      background: #000000 !important;
+      border-bottom: 2px solid #14b8a6 !important;
+    }
+    body.battery-saver .bg-white,
+    body.battery-saver .bg-white\/95,
+    body.battery-saver .bg-white\/90 {
+      background-color: #09090b !important;
+      color: #f8fafc !important;
+    }
+    body.battery-saver .bg-slate-50,
+    body.battery-saver .bg-slate-50\/70,
+    body.battery-saver .bg-slate-100,
+    body.battery-saver .bg-slate-200 {
+      background-color: #111114 !important;
+      color: #e2e8f0 !important;
+    }
+    body.battery-saver .border-slate-100,
+    body.battery-saver .border-slate-200,
+    body.battery-saver .border-slate-300 {
+      border-color: #3f3f46 !important;
+    }
+    body.battery-saver .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    body.battery-saver .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #27272a !important;
+    }
+    body.battery-saver .text-slate-900,
+    body.battery-saver .text-slate-800,
+    body.battery-saver .text-slate-700 {
+      color: #ffffff !important;
+    }
+    body.battery-saver .text-slate-600,
+    body.battery-saver .text-slate-500,
+    body.battery-saver .text-slate-400 {
+      color: #d4d4d8 !important;
+    }
+    body.battery-saver input,
+    body.battery-saver select,
+    body.battery-saver textarea {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      border-color: #52525b !important;
+    }
+    body.battery-saver thead.bg-slate-50,
+    body.battery-saver thead.bg-slate-100 {
+      background-color: #18181b !important;
+      color: #ffffff !important;
+    }
+    body.battery-saver nav.fixed,
+    body.battery-saver .mobile-bottom-nav,
+    body.battery-saver nav.hidden.md\:block {
+      background-color: #000000 !important;
+      border-color: #3f3f46 !important;
+    }
+    body.battery-saver .bg-teal-50 { background-color: #042f2e !important; color: #5eead4 !important; border-color: #14b8a6 !important; }
+    body.battery-saver .bg-sky-50 { background-color: #082f49 !important; color: #7dd3fc !important; border-color: #0ea5e9 !important; }
+    body.battery-saver .bg-amber-50 { background-color: #2b1d02 !important; color: #fde047 !important; border-color: #f59e0b !important; }
+    body.battery-saver .bg-rose-50 { background-color: #2d0a12 !important; color: #fda4af !important; border-color: #f43f5e !important; }
+    body.battery-saver .bg-emerald-50 { background-color: #052e16 !important; color: #6ee7b7 !important; border-color: #10b981 !important; }
+    body.battery-saver .bg-violet-50 { background-color: #1e1038 !important; color: #c4b5fd !important; border-color: #8b5cf6 !important; }
+    body.battery-saver .fade-in { opacity: 1 !important; transform: none !important; }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
@@ -406,11 +483,17 @@
         <button id="sound-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition border border-white/20" title="تفعيل/كتم التنبيهات الصوتية">
           🔊
         </button>
+        <button id="quick-lookup-open-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-400/95 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition border border-amber-200 flex items-center gap-1" title="وضع الاستعلام السريع بالسكنر (عرض فقط بدون إضافة أو تعديل)">
+          🪪 <span class="hidden sm:inline">استعلام</span>
+        </button>
         <button id="spotlight-open-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-extrabold transition border border-white/30" title="بحث شامل في كل التبويبات (Ctrl+K)">
           🔍
         </button>
         <button id="wakelock-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition border border-white/20" title="منع انطفاء شاشة الهاتف أثناء الجرد (Wake Lock)">
           📱
+        </button>
+        <button id="battery-saver-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition border border-white/20" title="وضع توفير البطارية والتباين العالي للشفت الطويل">
+          🔋
         </button>
         <button id="dark-mode-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition border border-white/20" title="الوضع الداكن / الفاتح">
           🌙
@@ -838,6 +921,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="actual-log-search" type="text" placeholder="ابحث بالباركود أو الاسم أو الباتش أو الرف..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button type="button" id="actual-noexp-filter-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 border border-slate-300 text-xs font-extrabold transition" title="عرض السجلات المحفوظة كـ بدون صلاحية فقط لمراجعتها">
+                ⏳ بدون صلاحية (0)
+              </button>
               <button type="button" class="merge-actual-dups-btn px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition" title="دمج السطور المكررة بنفس GTIN + الباتش + تاريخ الصلاحية">
                 🧩 دمج المكررات
               </button>
@@ -1120,6 +1206,9 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="system-log-search" type="text" placeholder="ابحث بالباركود أو الاسم أو الباتش..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <button type="button" id="system-noexp-filter-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 border border-slate-300 text-xs font-extrabold transition" title="عرض السجلات المحفوظة كـ بدون صلاحية فقط لمراجعتها">
+                ⏳ بدون صلاحية (0)
+              </button>
             </div>
           </div>
           <div id="sortbar-system-log" class="flex flex-wrap items-center gap-2 text-xs"></div>
@@ -1891,6 +1980,48 @@
     <!-- ==================== TAB: جرد (Pace Tracker, Shelves, Not Counted, Final Export, Fresh Reset) ==================== -->
     <section id="tab-stocktake" class="main-tab-panel hidden space-y-5 fade-in">
 
+      <!-- 0) Current Shift Summary Card -->
+      <div id="shift-summary-card" class="bg-white rounded-2xl p-4 md:p-5 border border-teal-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base md:text-lg font-extrabold text-slate-800">🟢 عدّاد الشفت الحالي</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              بداية الشفت: <span id="shift-start-label" class="font-bold text-slate-700">—</span>
+              • المدة المنقضية: <span id="shift-elapsed" class="font-bold text-teal-700 font-mono">0د</span>
+            </p>
+          </div>
+          <button type="button" id="shift-reset-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold whitespace-nowrap transition" title="يصفر عدّاد الشفت فقط بدون حذف أي بيانات">
+            🔄 بدء شفت جديد
+          </button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-center">
+          <div class="rounded-2xl bg-teal-50 border border-teal-200 p-2.5">
+            <div class="text-[11px] font-bold text-teal-800">أصناف فريدة</div>
+            <div id="shift-skus" class="text-xl md:text-2xl font-extrabold text-teal-900 font-mono mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-2.5">
+            <div class="text-[11px] font-bold text-sky-800">إجمالي العلب</div>
+            <div id="shift-units" class="text-xl md:text-2xl font-extrabold text-sky-900 font-mono mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-2.5">
+            <div class="text-[11px] font-bold text-amber-800">رفوف مشتغَل عليها</div>
+            <div id="shift-shelves" class="text-xl md:text-2xl font-extrabold text-amber-900 font-mono mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-2.5">
+            <div class="text-[11px] font-bold text-emerald-800">معدل الشفت</div>
+            <div id="shift-pace" class="text-lg md:text-xl font-extrabold text-emerald-900 font-mono mt-1">0/س</div>
+          </div>
+        </div>
+        <div id="stk-accuracy-strip" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs">
+          <span class="font-extrabold text-slate-800">🎯 دقة الجرد الحالية: <span id="stk-accuracy-pct" class="text-teal-700 font-mono">0%</span></span>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800">مطابق: <span id="stk-acc-match">0</span></span>
+            <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800">عجز: <span id="stk-acc-short">0</span></span>
+            <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800">زيادة: <span id="stk-acc-surplus">0</span></span>
+          </div>
+        </div>
+      </div>
+
       <!-- 1) Daily Pace Tracker -->
       <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -2110,7 +2241,12 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border border-teal-300 bg-teal-50/40">
+          <div class="text-xs text-teal-800 font-bold">🎯 دقة الجرد</div>
+          <div id="rec-accuracy-pct" class="text-xl font-extrabold text-teal-900 mt-1 font-mono">0%</div>
+          <div id="rec-accuracy-sub" class="text-[10px] text-teal-700 font-semibold mt-0.5">0 / 0 مطابق</div>
+        </div>
         <div class="bg-white rounded-2xl p-3.5 border border-emerald-200">
           <div class="text-xs text-emerald-700 font-semibold">أصناف مطابقة</div>
           <div id="rec-match-count" class="text-xl font-extrabold text-emerald-700 mt-1">0</div>
@@ -2622,6 +2758,7 @@
               <input id="dict-search-input" type="text" placeholder="ابحث بـ GTIN أو باركود الصيدلية أو الاسم..." class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 w-full md:w-64" />
               <input id="dict-filter-date" type="date" title="تصفية حسب يوم الإدخال" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
               <button id="dict-filter-date-clear" type="button" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">الكل</button>
+              <button id="dict-cleanup-btn" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 text-xs font-extrabold transition" title="إزالة المسافات الزائدة حول الأسماء والأكواد وتوحيد حروف الباتش (UPPERCASE) وفحص التكرار">🧹 تنظيف القاموس</button>
               <button id="dict-clear-all-btn" type="button" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-bold transition">🗑️ مسح الكل</button>
             </div>
           </div>
@@ -2829,6 +2966,17 @@
             <button type="button" data-test-cue="unknown" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">؟ غير مسجل</button>
             <button type="button" data-test-cue="warning" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">⚠️ تحذير</button>
           </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm md:text-base font-extrabold text-slate-800">🔋 وضع توفير البطارية والتباين العالي</h3>
+            <p class="text-[11px] text-slate-500">يوقف الحركات والتأثيرات البصرية ويستخدم خلفية سوداء عالية التباين (مثالي لشاشات OLED أثناء المسح الطويل).</p>
+          </div>
+          <button type="button" id="settings-battery-saver-toggle" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold whitespace-nowrap">
+            تفعيل وضع توفير البطارية
+          </button>
         </div>
       </div>
       <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -3350,7 +3498,10 @@
       </div>
       <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <button type="button" id="si-cancel-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs">إلغاء</button>
-        <button type="button" id="si-confirm-btn" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs md:text-sm shadow-xs">✅ تأكيد الاستيراد</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="si-export-errors-btn" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-xs">📥 تصدير صفوف الأخطاء (0)</button>
+          <button type="button" id="si-confirm-btn" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs md:text-sm shadow-xs">✅ تأكيد الاستيراد</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3377,6 +3528,87 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button id="sw-update-now-btn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-extrabold transition">حدّث الآن</button>
       <button id="sw-update-dismiss-btn" type="button" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-teal-100" title="لاحقًا">✕</button>
+    </div>
+  </div>
+
+  <!-- Custom Export Columns Modal -->
+  <div id="export-cols-modal" class="hidden fixed inset-0 z-[112] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-extrabold truncate">🎛️ اختيار أعمدة التصدير</h3>
+          <p id="ec-meta" class="text-[11px] text-emerald-100 truncate">اختر الأعمدة المطلوبة قبل إنشاء الملف</p>
+        </div>
+        <button type="button" id="ec-close-btn" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="p-3.5 border-b border-slate-100 bg-slate-50 flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" id="ec-select-all" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold">✓ تحديد الكل</button>
+        <button type="button" id="ec-select-none" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold">✕ إلغاء الكل</button>
+        <button type="button" id="ec-preset-supplier" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold" title="GTIN/الباركود + الاسم + الباتش + الصلاحية + الكمية">📦 للمورد (أساسي)</button>
+      </div>
+      <div id="ec-cols-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 flex-1"></div>
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" id="ec-cancel-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs">إلغاء</button>
+        <button type="button" id="ec-confirm-btn" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs">✅ تصدير بالأعمدة المختارة (0)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shelf Pre-Close Summary Modal -->
+  <div id="shelf-preclose-modal" class="hidden fixed inset-0 z-[110] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-emerald-700 text-white px-4 py-3 flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">📋 ملخص ما قبل إنهاء الرف</h3>
+        <button type="button" id="spc-close-btn" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs flex items-center justify-center">✕</button>
+      </div>
+      <div id="spc-body" class="p-4 space-y-3 text-xs"></div>
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button type="button" id="spc-cancel-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs">↩️ رجوع للمراجعة</button>
+        <button type="button" id="spc-confirm-btn" class="px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs">✅ تأكيد إنهاء الرف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Lookup Scanner Modal (Read-Only Instant Card) -->
+  <div id="quick-lookup-modal" class="hidden fixed inset-0 z-[105] bg-slate-950/75 backdrop-blur-sm flex items-start justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden mt-2 sm:mt-8">
+      <div class="bg-gradient-to-l from-amber-500 to-teal-700 text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-extrabold truncate">🪪 وضع الاستعلام السريع بالسكنر</h3>
+          <p class="text-[11px] text-white/90">عرض فوري فقط — لا يضيف ولا يعدّل أي سجل في الجرد</p>
+        </div>
+        <button type="button" id="ql-close-btn" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 text-white font-extrabold text-sm flex items-center justify-center shrink-0" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <form id="ql-scan-form" class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <input id="ql-scan-input" type="text" autocomplete="off" placeholder="امسح الباركود أو GS1 أو اكتب رقم/اسم الصنف..." class="w-full px-3.5 py-3 rounded-2xl border-2 border-teal-500 bg-slate-50 text-sm sm:text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-400" />
+          </div>
+          <button type="button" id="ql-cam-btn" class="px-3.5 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs sm:text-sm shrink-0" title="مسح بالكاميرا">📷</button>
+          <button type="submit" class="px-3.5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shrink-0">بحث</button>
+        </form>
+
+        <div id="ql-result-area" class="min-h-[220px]">
+          <div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-8 text-center space-y-2">
+            <div class="text-4xl">📦</div>
+            <div class="text-sm font-extrabold text-slate-700">جاهز للمسح الفوري</div>
+            <div class="text-xs text-slate-500">وجّه السكنر لأي علبة أو اضغط 📷 لفتح الكاميرا لعرض الرصيد والباتشات ومكان الرف فوراً.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-Import Error Rows Export Banner -->
+  <div id="si-errors-banner" class="hidden fixed bottom-24 md:bottom-20 left-1/2 -translate-x-1/2 z-[115] w-[calc(100%-2rem)] max-w-md bg-rose-950 text-white border border-rose-500/70 rounded-2xl shadow-2xl p-3.5 flex items-center justify-between gap-3 fade-in">
+    <div class="text-xs leading-snug min-w-0">
+      <div class="font-extrabold text-rose-200 truncate" id="si-errors-banner-title">⚠️ تم رصد صفوف بها أخطاء</div>
+      <div class="text-[11px] text-rose-100/80 mt-0.5">صدّرها في ملف Excel صغير لتصحيحها وإعادة رفعها.</div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="si-errors-banner-export" class="px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs whitespace-nowrap">📥 تصدير</button>
+      <button type="button" id="si-errors-banner-close" class="w-7 h-7 rounded-lg bg-rose-900 hover:bg-rose-800 text-rose-200 font-bold text-xs flex items-center justify-center" aria-label="إغلاق">✕</button>
     </div>
   </div>
 
@@ -10744,6 +10976,21 @@
       document.getElementById('rec-match-count').textContent = matchCount;
       document.getElementById('rec-shortage-count').textContent = shortageCount;
       document.getElementById('rec-surplus-count').textContent = surplusCount;
+      const totalRecItems = matchCount + shortageCount + surplusCount;
+      const accPct = totalRecItems > 0 ? ((matchCount / totalRecItems) * 100) : 0;
+      const accTxt = totalRecItems > 0 ? `${accPct.toFixed(1)}%` : '0%';
+      const recAccEl = document.getElementById('rec-accuracy-pct');
+      const recAccSub = document.getElementById('rec-accuracy-sub');
+      if (recAccEl) recAccEl.textContent = accTxt;
+      if (recAccSub) recAccSub.textContent = `${matchCount} / ${totalRecItems} مطابق`;
+      const stkAccEl = document.getElementById('stk-accuracy-pct');
+      const stkM = document.getElementById('stk-acc-match');
+      const stkS = document.getElementById('stk-acc-short');
+      const stkP = document.getElementById('stk-acc-surplus');
+      if (stkAccEl) stkAccEl.textContent = accTxt;
+      if (stkM) stkM.textContent = matchCount;
+      if (stkS) stkS.textContent = shortageCount;
+      if (stkP) stkP.textContent = surplusCount;
 
       const filtered = all.filter(r => {
         if (filter === 'all') return true;
@@ -10776,7 +11023,7 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="p-3 font-mono text-xs font-bold">${escapeHtml(r.barcode)}${r.pharmacyBarcode ? `<div class="text-[10px] text-indigo-700 font-semibold">${escapeHtml(r.pharmacyBarcode)}</div>` : ''}</td>
-            <td class="p-3 font-semibold">${escapeHtml(r.name || 'بدون اسم')}</td>
+            <td class="p-3 font-semibold">${escapeHtml(r.name || 'بدون اسم')}${typeof renderMultiShelfBadge === 'function' ? renderMultiShelfBadge(r.barcode) : ''}</td>
             <td class="p-3 font-bold text-teal-700">${r.actualQty}</td>
             <td class="p-3 font-semibold text-slate-600">${r.systemQty}</td>
             <td class="p-3 font-bold ${r.salesQty > 0 ? 'text-amber-700' : 'text-slate-400'}">${r.salesQty > 0 ? '-' + r.salesQty : '0'}</td>
@@ -11381,17 +11628,34 @@ const QRGen = (function() {
     }
 
     function buildMappedRecords() {
-      if (!_siCtx) return { valid: [], skipped: 0 };
+      if (!_siCtx) return { valid: [], skipped: 0, errors: [] };
       const dataRows = _siCtx.rawRows.slice(_siCtx.headerRowIdx + 1);
       const mp = _siCtx.mapping;
       const valid = [];
+      const errors = [];
       let skipped = 0;
       const get = (row, k) => (mp[k] >= 0 ? row[mp[k]] : '');
 
-      for (const row of dataRows) {
+      const seenPharmInFile = new Map();
+      const existingPharmMap = new Map();
+      if (_siCtx.targetType === 'dictionary') {
+        (state.dictionary || []).forEach(d => {
+          const pb = normalizeBarcodeKey(d.pharmacyBarcode || '');
+          const gtin = normalizeBarcodeKey(d.barcode || '');
+          if (pb) existingPharmMap.set(pb, { gtin, name: d.name || '' });
+        });
+      }
+
+      for (let i = 0; i < dataRows.length; i++) {
+        const row = dataRows[i];
+        const rowNum = _siCtx.headerRowIdx + 2 + i;
         if (!row || row.every(c => String(c ?? '').trim() === '')) continue;
         const barcode = cleanGtinCell(get(row, 'barcode'));
-        if (!barcode) { skipped++; continue; }
+        if (!barcode) {
+          skipped++;
+          errors.push({ rowNum, rawRow: row, reason: 'GTIN فارغ أو غير صالح' });
+          continue;
+        }
         const rec = { _raw: row, barcode };
         if (_siCtx.targetType === 'dictionary') {
           rec.name = String(get(row, 'name') || '').trim();
@@ -11400,20 +11664,55 @@ const QRGen = (function() {
           rec.locations = String(get(row, 'locations') || '').trim();
           rec.forms = String(get(row, 'forms') || '').trim();
           rec.units = String(get(row, 'units') || '').trim();
+          if (rec.pharmacyBarcode) {
+            const pbKey = normalizeBarcodeKey(rec.pharmacyBarcode);
+            const gtinKey = normalizeBarcodeKey(barcode);
+            const prevInFile = seenPharmInFile.get(pbKey);
+            if (prevInFile) {
+              skipped++;
+              errors.push({ rowNum, rawRow: row, reason: `باركود الصيدلية مكرر داخل الملف (مع صف ${prevInFile.rowNum})` });
+              continue;
+            }
+            const existingHit = existingPharmMap.get(pbKey);
+            if (existingHit && existingHit.gtin && existingHit.gtin !== gtinKey) {
+              skipped++;
+              errors.push({ rowNum, rawRow: row, reason: `باركود الصيدلية مسجل مسبقاً لصنف آخر بالقاموس (${existingHit.name || existingHit.gtin})` });
+              continue;
+            }
+            seenPharmInFile.set(pbKey, { rowNum, gtin: gtinKey });
+          }
         } else if (_siCtx.targetType === 'actual' || _siCtx.targetType === 'system') {
-          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+          const parsedQ = parseFloat(rawQ);
+          if (rawQ !== '' && Number.isFinite(parsedQ) && parsedQ < 0) {
+            skipped++;
+            errors.push({ rowNum, rawRow: row, reason: `كمية سالبة غير صالحة (${rawQ})` });
+            continue;
+          }
           rec.qty = Math.max(0, parseInt(rawQ, 10) || 0);
           const exp = parseSmartExpiryCell(get(row, 'expiry'));
           rec.month = exp.month; rec.year = exp.year; rec.noExpiry = exp.noExpiry; rec.expiryDate = exp.expiryDate;
           rec.batch = String(get(row, 'batch') || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
           rec.name = String(get(row, 'name') || '').trim();
         } else if (_siCtx.targetType === 'sales') {
-          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+          const parsedQ = parseFloat(rawQ);
+          if (rawQ !== '' && Number.isFinite(parsedQ) && parsedQ < 0) {
+            skipped++;
+            errors.push({ rowNum, rawRow: row, reason: `كمية سالبة غير صالحة (${rawQ})` });
+            continue;
+          }
           rec.qty = Math.max(1, parseInt(rawQ, 10) || 1);
           rec.date = parseSmartDateStr(get(row, 'date'));
           rec.note = String(get(row, 'note') || '').trim();
         } else if (_siCtx.targetType === 'orders') {
-          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+          const parsedQ = parseFloat(rawQ);
+          if (rawQ !== '' && Number.isFinite(parsedQ) && parsedQ < 0) {
+            skipped++;
+            errors.push({ rowNum, rawRow: row, reason: `كمية سالبة غير صالحة (${rawQ})` });
+            continue;
+          }
           rec.qty = Math.max(1, parseInt(rawQ, 10) || 1);
           rec.date = parseSmartDateStr(get(row, 'date'));
           rec.supplier = String(get(row, 'supplier') || '').trim();
@@ -11422,7 +11721,13 @@ const QRGen = (function() {
         } else if (_siCtx.targetType === 'transfers') {
           const dirRaw = String(get(row, 'direction') || '').trim().toLowerCase();
           rec.direction = (dirRaw.includes('منصرف') || dirRaw.includes('صادر') || dirRaw.includes('out')) ? 'out' : 'in';
-          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+          const rawQ = String(get(row, 'qty') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+          const parsedQ = parseFloat(rawQ);
+          if (rawQ !== '' && Number.isFinite(parsedQ) && parsedQ < 0) {
+            skipped++;
+            errors.push({ rowNum, rawRow: row, reason: `كمية سالبة غير صالحة (${rawQ})` });
+            continue;
+          }
           rec.qty = Math.max(1, parseInt(rawQ, 10) || 1);
           rec.branch = String(get(row, 'branch') || '').trim();
           rec.date = parseSmartDateStr(get(row, 'date'));
@@ -11430,7 +11735,7 @@ const QRGen = (function() {
         }
         valid.push(rec);
       }
-      return { valid, skipped };
+      return { valid, skipped, errors };
     }
 
     function renderSmartImportPreview() {
@@ -11454,8 +11759,22 @@ const QRGen = (function() {
 
     function commitSmartImport() {
       if (!_siCtx) return;
-      const { valid } = buildMappedRecords();
-      if (!valid.length) { showToast('لا توجد صفوف صالحة للاستيراد', 'error'); return; }
+      const { valid, errors } = buildMappedRecords();
+      const errMeta = {
+        targetType: _siCtx.targetType || 'import',
+        headers: ((_siCtx.rawRows && _siCtx.rawRows[_siCtx.headerRowIdx]) || []).slice(),
+        errors: (errors || []).slice()
+      };
+      if (!valid.length) {
+        if (errMeta.errors.length) {
+          window._lastImportErrors = errMeta;
+          if (typeof showImportErrorsBanner === 'function') showImportErrorsBanner(errMeta);
+          showToast(`⚠️ لا توجد صفوف صالحة — تم رصد ${errMeta.errors.length} صف به خطأ (يمكنك تصديرها الآن)`, 'error');
+        } else {
+          showToast('لا توجد صفوف صالحة للاستيراد', 'error');
+        }
+        return;
+      }
       const dupMode = document.getElementById('si-dup-mode')?.value || 'merge';
       const autoDD = !!document.getElementById('si-auto-dropdowns')?.checked;
       const autoDict = !!document.getElementById('si-auto-dict')?.checked;
@@ -11542,7 +11861,15 @@ const QRGen = (function() {
       saveState();
       closeSmartImport();
       refreshAll();
-      showToast(`✅ ${doneTitle}: إضافة ${added}، دمج/تحديث ${merged}، تخطي ${skipped}`);
+      const errCount = errMeta.errors.length;
+      if (errCount > 0) {
+        window._lastImportErrors = errMeta;
+        if (typeof showImportErrorsBanner === 'function') showImportErrorsBanner(errMeta);
+      } else {
+        window._lastImportErrors = null;
+        if (typeof hideImportErrorsBanner === 'function') hideImportErrorsBanner();
+      }
+      showToast(`✅ ${doneTitle}: إضافة ${added}، دمج/تحديث ${merged}، تخطي ${skipped}${errCount ? ` — ⚠️ ${errCount} صف به خطأ` : ''}`);
     }
 
     const closeSmartImport = () => { document.getElementById('smart-import-modal')?.classList.add('hidden'); _siCtx = null; };
@@ -11833,15 +12160,17 @@ const QRGen = (function() {
     // Update mapped preview to strictly show FIRST 5 ROWS live whenever any mapping changes
     renderSmartImportPreview = function() {
       if (!_siCtx) return;
-      const { valid, skipped } = buildMappedRecords();
+      const { valid, skipped, errors } = buildMappedRecords();
+      const errArr = Array.isArray(errors) ? errors : [];
       const statsEl = document.getElementById('si-stats-bar');
       if (statsEl) {
         statsEl.innerHTML = `
           <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">✅ صفوف صالحة للاستيراد: ${valid.length}</span>
           <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800">👀 معاينة أول 5 صفوف من الأعمدة المختارة</span>
-          ${skipped ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">⚠️ صفوف بدون GTIN تم تخطيها: ${skipped}</span>` : ''}
+          ${errArr.length ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">🚫 صفوف بأخطاء: ${errArr.length}</span>` : (skipped ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">⚠️ صفوف تم تخطيها: ${skipped}</span>` : '')}
         `;
       }
+      if (typeof syncSmartImportErrorBtn === 'function') syncSmartImportErrorBtn(errArr);
       const mappedFields = _siCtx.schema.fields.filter(f => (_siCtx.mapping[f.key] ?? -1) >= 0);
       const showFields = mappedFields.length ? mappedFields : _siCtx.schema.fields;
       document.getElementById('si-preview-head').innerHTML = `<tr>${showFields.map(f => {
@@ -12587,10 +12916,46 @@ const QRGen = (function() {
 
       let _timer = null;
 
+      const SP_RECENT_KEY = 'pharmacy_expiry_spotlight_recent_v1';
+      let _spSaveTimer = null;
+      function loadRecentSpotlight() {
+        try {
+          const arr = JSON.parse(localStorage.getItem(SP_RECENT_KEY) || '[]');
+          return Array.isArray(arr) ? arr.slice(0, 10) : [];
+        } catch (_) { return []; }
+      }
+      function saveRecentSpotlight(qStr) {
+        const clean = String(qStr || '').trim();
+        if (clean.length < 2) return;
+        const list = loadRecentSpotlight().filter(x => x.toLowerCase() !== clean.toLowerCase());
+        list.unshift(clean);
+        try { localStorage.setItem(SP_RECENT_KEY, JSON.stringify(list.slice(0, 10))); } catch (_) {}
+      }
+      function renderRecentSpotlightChips() {
+        const list = loadRecentSpotlight();
+        if (!list.length) {
+          resEl.innerHTML = '';
+          metaEl.textContent = 'اكتب باركود أو اسم صنف لعرض ملخصه الكامل من جميع التبويبات فورًا.';
+          return;
+        }
+        metaEl.textContent = '🕘 آخر عمليات البحث (اضغط للبحث السريع مرة أخرى)';
+        resEl.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700">آخر ${list.length} بحث</span>
+              <button type="button" id="sp-clear-recent-btn" class="text-[11px] font-bold text-rose-600 hover:underline">مسح السجل</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${list.map(term => `<button type="button" data-sp-recent="${escapeHtml(term)}" class="sp-recent-chip px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 text-xs font-bold transition">${escapeHtml(term)}</button>`).join('')}
+            </div>
+          </div>`;
+      }
+
       function openSpotlight() {
         modal.classList.remove('hidden');
         setTimeout(() => { input.focus(); input.select(); }, 60);
         if (input.value.trim()) runSpotlight(input.value);
+        else renderRecentSpotlightChips();
       }
       function closeSpotlight() {
         modal.classList.add('hidden');
@@ -12601,8 +12966,7 @@ const QRGen = (function() {
       clearBtn?.addEventListener('click', () => {
         input.value = '';
         clearBtn.classList.add('hidden');
-        resEl.innerHTML = '';
-        metaEl.textContent = 'اكتب باركود أو اسم صنف لعرض ملخصه الكامل من جميع التبويبات فورًا.';
+        renderRecentSpotlightChips();
         input.focus();
       });
       modal.addEventListener('click', (e) => { if (e.target === modal) closeSpotlight(); });
@@ -12615,10 +12979,11 @@ const QRGen = (function() {
         const q = String(rawQ || '').trim().toLowerCase();
         clearBtn?.classList.toggle('hidden', !q);
         if (!q) {
-          resEl.innerHTML = '';
-          metaEl.textContent = 'اكتب باركود أو اسم صنف لعرض ملخصه الكامل من جميع التبويبات فورًا.';
+          renderRecentSpotlightChips();
           return;
         }
+        clearTimeout(_spSaveTimer);
+        _spSaveTimer = setTimeout(() => saveRecentSpotlight(rawQ), 650);
         const qNorm = normalizeBarcodeKey(q);
         const groups = new Map();
 
@@ -12747,9 +13112,29 @@ const QRGen = (function() {
         _timer = setTimeout(() => runSpotlight(input.value), 150);
       });
 
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && input.value.trim()) saveRecentSpotlight(input.value);
+      });
+
       resEl.addEventListener('click', (e) => {
+        const clr = e.target.closest('#sp-clear-recent-btn');
+        if (clr) {
+          try { localStorage.removeItem(SP_RECENT_KEY); } catch (_) {}
+          renderRecentSpotlightChips();
+          return;
+        }
+        const chip = e.target.closest('.sp-recent-chip');
+        if (chip) {
+          const term = chip.dataset.spRecent || '';
+          input.value = term;
+          saveRecentSpotlight(term);
+          runSpotlight(term);
+          input.focus();
+          return;
+        }
         const qb = e.target.closest('.sp-qr-btn');
         if (!qb) return;
+        if (input.value.trim()) saveRecentSpotlight(input.value);
         closeSpotlight();
         if (typeof openRecAddSystemModal === 'function') {
           openRecAddSystemModal({ barcode: qb.dataset.spQr, name: qb.dataset.spName, diff: parseInt(qb.dataset.spDiff, 10) || 0 });
@@ -13268,18 +13653,28 @@ const QRGen = (function() {
         });
       }
 
+      function finalizeStickyShelfDone(active) {
+        if (!active) return;
+        if (!state.completedShelves) state.completedShelves = {};
+        state.completedShelves[active] = true;
+        ensureShelfLocationExists(active);
+        saveState();
+        renderStickyShelfUI();
+        if (typeof renderShelvesCheckpoint === 'function') renderShelvesCheckpoint();
+        renderSevenDayPlan();
+        if (typeof showToast === 'function') showToast(`✅ تم تحديد الرف "${active}" كمنتهي`);
+      }
+      window._finalizeStickyShelfDone = finalizeStickyShelfDone;
+
       if (doneBtn) {
         doneBtn.addEventListener('click', () => {
           const active = getActiveStickyShelf();
           if (!active) return;
-          if (!state.completedShelves) state.completedShelves = {};
-          state.completedShelves[active] = true;
-          ensureShelfLocationExists(active);
-          saveState();
-          renderStickyShelfUI();
-          if (typeof renderShelvesCheckpoint === 'function') renderShelvesCheckpoint();
-          renderSevenDayPlan();
-          if (typeof showToast === 'function') showToast(`✅ تم تحديد الرف "${active}" كمنتهي`);
+          if (typeof openShelfPreCloseModal === 'function') {
+            openShelfPreCloseModal(active);
+          } else {
+            finalizeStickyShelfDone(active);
+          }
         });
       }
 
@@ -13499,7 +13894,19 @@ const QRGen = (function() {
       if (!tbody) return;
 
       const q = (searchEl?.value || '').trim().toLowerCase();
-      let rows = (state[type] || []).slice();
+      const allRows = (state[type] || []).slice();
+      const isNoExp = (it) => (it && (it.noExpiry === true || !it.expiryDate));
+      const noExpCount = allRows.filter(isNoExp).length;
+      const noExpBtn = document.getElementById(`${type}-noexp-filter-btn`);
+      window._logNoExpOnly = window._logNoExpOnly || { actual: false, system: false };
+      const noExpActive = !!window._logNoExpOnly[type];
+      if (noExpBtn) {
+        noExpBtn.textContent = `⏳ بدون صلاحية (${noExpCount.toLocaleString('en-US')})`;
+        noExpBtn.className = noExpActive
+          ? 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 border border-amber-600 text-xs font-extrabold transition'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 text-slate-700 border border-slate-300 text-xs font-extrabold transition';
+      }
+      let rows = noExpActive ? allRows.filter(isNoExp) : allRows;
       if (q) {
         rows = rows.filter(it => {
           const d = (typeof lookupDictionaryEntry === 'function') ? lookupDictionaryEntry(it.barcode) : null;
@@ -13542,7 +13949,7 @@ const QRGen = (function() {
           return `
             <tr class="hover:bg-slate-50">
               <td class="p-2.5 font-mono text-xs font-bold text-slate-800">${escapeHtml(it.barcode)}</td>
-              <td class="p-2.5 font-semibold text-slate-900">${escapeHtml(it.name || 'بدون اسم')}${type === 'actual' ? renderFefoBadge(it.barcode) : ''}</td>
+              <td class="p-2.5 font-semibold text-slate-900">${escapeHtml(it.name || 'بدون اسم')}${type === 'actual' ? (renderFefoBadge(it.barcode) + (typeof renderMultiShelfBadge === 'function' ? renderMultiShelfBadge(it.barcode) : '')) : ''}</td>
               <td class="p-2.5 font-mono text-xs text-slate-700" dir="ltr">${escapeHtml(it.batch || '—')}</td>
               <td class="p-2.5 text-xs text-slate-600">${escapeHtml(locTxt)}</td>
               <td class="p-2.5 text-center font-extrabold ${type === 'actual' ? 'text-teal-700' : 'text-sky-700'}">${it.qty}</td>
@@ -14105,8 +14512,813 @@ const QRGen = (function() {
       };
     }
 
+    // === Export Import Error Rows Only ===
+    window._lastImportErrors = null;
+    let _siErrBannerTimer = null;
+
+    function syncSmartImportErrorBtn(errors) {
+      const btn = document.getElementById('si-export-errors-btn');
+      if (!btn) return;
+      const n = Array.isArray(errors) ? errors.length : 0;
+      if (n > 0) {
+        btn.classList.remove('hidden');
+        btn.textContent = `📥 تصدير صفوف الأخطاء (${n})`;
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function hideImportErrorsBanner() {
+      if (_siErrBannerTimer) { clearTimeout(_siErrBannerTimer); _siErrBannerTimer = null; }
+      document.getElementById('si-errors-banner')?.classList.add('hidden');
+    }
+
+    function showImportErrorsBanner(errMeta) {
+      const banner = document.getElementById('si-errors-banner');
+      const title = document.getElementById('si-errors-banner-title');
+      if (!banner || !errMeta || !errMeta.errors || !errMeta.errors.length) return;
+      if (title) title.textContent = `⚠️ تم تخطي ${errMeta.errors.length} صف بسبب أخطاء`;
+      banner.classList.remove('hidden');
+      if (_siErrBannerTimer) clearTimeout(_siErrBannerTimer);
+      _siErrBannerTimer = setTimeout(() => { banner.classList.add('hidden'); }, 20000);
+    }
+
+    function downloadImportErrorsExcel(errMeta) {
+      if (!errMeta || !Array.isArray(errMeta.errors) || !errMeta.errors.length) {
+        showToast('لا توجد صفوف أخطاء لتصديرها', 'error');
+        return;
+      }
+      const rawHeaders = Array.isArray(errMeta.headers) ? errMeta.headers : [];
+      let maxCols = rawHeaders.length;
+      errMeta.errors.forEach(e => {
+        if (Array.isArray(e.rawRow) && e.rawRow.length > maxCols) maxCols = e.rawRow.length;
+      });
+      const headers = [];
+      for (let i = 0; i < maxCols; i++) {
+        const h = String(rawHeaders[i] ?? '').trim();
+        headers.push(h || `Col ${colIndexToLetter ? colIndexToLetter(i) : (i + 1)}`);
+      }
+      const aoa = [['رقم الصف بالملف', 'سبب الخطأ', ...headers]];
+      errMeta.errors.forEach(e => {
+        const orig = [];
+        const rr = Array.isArray(e.rawRow) ? e.rawRow : [];
+        for (let i = 0; i < maxCols; i++) orig.push(rr[i] ?? '');
+        aoa.push([e.rowNum, e.reason, ...orig]);
+      });
+
+      const today = new Date().toISOString().slice(0, 10);
+      const tSlug = String(errMeta.targetType || 'import').replace(/[^a-z0-9_-]/gi, '');
+      const filename = `import_errors_${tSlug}_${today}.xlsx`;
+
+      if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.writeFile) {
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!cols'] = [
+          { wch: 16 },
+          { wch: 42 },
+          ...headers.map(h => ({ wch: Math.max(14, Math.min(34, String(h).length + 6)) }))
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'ErrorRows');
+        XLSX.writeFile(wb, filename);
+        showToast(`📥 تم تصدير ${errMeta.errors.length} صف خطأ في ${filename}`);
+      } else {
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csv = '\uFEFF' + aoa.map(row => row.map(esc).join(',')).join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename.replace(/\.xlsx$/, '.csv');
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        showToast(`📥 تم تصدير ${errMeta.errors.length} صف خطأ`);
+      }
+    }
+
+    document.getElementById('si-export-errors-btn')?.addEventListener('click', () => {
+      if (!_siCtx) return;
+      const { errors } = buildMappedRecords();
+      downloadImportErrorsExcel({
+        targetType: _siCtx.targetType || 'import',
+        headers: ((_siCtx.rawRows && _siCtx.rawRows[_siCtx.headerRowIdx]) || []).slice(),
+        errors: (errors || []).slice()
+      });
+    });
+    document.getElementById('si-errors-banner-export')?.addEventListener('click', () => {
+      if (window._lastImportErrors) downloadImportErrorsExcel(window._lastImportErrors);
+      hideImportErrorsBanner();
+    });
+    document.getElementById('si-errors-banner-close')?.addEventListener('click', hideImportErrorsBanner);
+
+    // === Battery-Saver / High-Contrast Mode ===
+    (function initBatterySaver() {
+      const BS_KEY = 'pharmacy_expiry_batterysaver_v1';
+      const headerBtn = document.getElementById('battery-saver-toggle-btn');
+      const settingsBtn = document.getElementById('settings-battery-saver-toggle');
+
+      function applyBatterySaver(enabled, notify) {
+        const on = !!enabled;
+        document.body.classList.toggle('battery-saver', on);
+        if (headerBtn) {
+          headerBtn.textContent = on ? '🔋⚡' : '🔋';
+          headerBtn.classList.toggle('bg-emerald-400', on);
+          headerBtn.classList.toggle('text-slate-950', on);
+          headerBtn.classList.toggle('border-emerald-200', on);
+          headerBtn.classList.toggle('bg-white/15', !on);
+          headerBtn.title = on ? 'وضع توفير البطارية مُفعّل — اضغط للإيقاف' : 'تفعيل وضع توفير البطارية والتباين العالي للشفت الطويل';
+        }
+        if (settingsBtn) {
+          settingsBtn.textContent = on ? '✓ مُفعّل — اضغط للإيقاف' : 'تفعيل وضع توفير البطارية';
+          settingsBtn.className = on
+            ? 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 border border-emerald-500 text-white text-xs font-extrabold whitespace-nowrap'
+            : 'px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-extrabold whitespace-nowrap';
+        }
+        try { localStorage.setItem(BS_KEY, on ? '1' : '0'); } catch (_) {}
+        if (notify && typeof showToast === 'function') {
+          showToast(on ? '🔋 تم تفعيل وضع توفير البطارية والتباين العالي' : 'تم إيقاف وضع توفير البطارية');
+        }
+      }
+
+      const saved = (() => { try { return localStorage.getItem(BS_KEY) === '1'; } catch (_) { return false; } })();
+      applyBatterySaver(saved, false);
+
+      const toggle = () => applyBatterySaver(!document.body.classList.contains('battery-saver'), true);
+      headerBtn?.addEventListener('click', toggle);
+      settingsBtn?.addEventListener('click', toggle);
+    })();
+
+    // === Quick Lookup Scanner Mode (Read-Only Instant Card) ===
+    (function initQuickLookup() {
+      const modal = document.getElementById('quick-lookup-modal');
+      const input = document.getElementById('ql-scan-input');
+      const form = document.getElementById('ql-scan-form');
+      const resultEl = document.getElementById('ql-result-area');
+      if (!modal || !input || !form || !resultEl) return;
+
+      function focusInputSoon() {
+        setTimeout(() => { try { input.focus(); input.select(); } catch (_) {} }, 60);
+      }
+
+      function resolveLookupQuery(raw) {
+        const trimmed = String(raw || '').trim();
+        if (!trimmed) return null;
+
+        let gtin = '';
+        let scannedBatch = '';
+        if (typeof parseGS1Rasd === 'function' && (trimmed.length >= 16 || /\(01\)/.test(trimmed) || trimmed.includes('\x1d'))) {
+          const gs1 = parseGS1Rasd(trimmed);
+          if (gs1 && gs1.ok && gs1.gtin) {
+            gtin = cleanGtinCell ? cleanGtinCell(gs1.gtin) : gs1.gtin;
+            scannedBatch = String(gs1.batch || '').trim().toUpperCase();
+          }
+        }
+        if (!gtin) {
+          const cleaned = (typeof cleanGtinCell === 'function') ? cleanGtinCell(trimmed) : trimmed;
+          if (/^\d{4,}$/.test(cleaned)) gtin = cleaned;
+        }
+
+        const norm = (k) => (typeof normalizeBarcodeKey === 'function' ? normalizeBarcodeKey(k) : String(k || '').trim());
+        const targetNorm = gtin ? norm(gtin) : '';
+
+        // Match dictionary by GTIN or Pharmacy Barcode
+        let dictHit = null;
+        if (targetNorm && typeof lookupDictionaryEntry === 'function') {
+          dictHit = lookupDictionaryEntry(gtin) || lookupDictionaryEntry(targetNorm);
+        }
+        if (!dictHit && targetNorm) {
+          dictHit = (state.dictionary || []).find(d => norm(d.pharmacyBarcode) === targetNorm || norm(d.barcode) === targetNorm) || null;
+        }
+        if (!dictHit && !gtin) {
+          const qLower = trimmed.toLowerCase();
+          dictHit = (state.dictionary || []).find(d => String(d.name || '').toLowerCase().includes(qLower)) || null;
+        }
+
+        let resolvedBarcode = dictHit ? (dictHit.barcode || gtin) : gtin;
+        let resolvedNorm = norm(resolvedBarcode);
+
+        // If still no GTIN, try matching name in actual or system
+        if (!resolvedNorm && !gtin) {
+          const qLower = trimmed.toLowerCase();
+          const aHit = (state.actual || []).find(x => String(x.name || '').toLowerCase().includes(qLower));
+          const sHit = !aHit ? (state.system || []).find(x => String(x.name || '').toLowerCase().includes(qLower)) : null;
+          const anyHit = aHit || sHit;
+          if (anyHit) {
+            resolvedBarcode = anyHit.barcode || '';
+            resolvedNorm = norm(resolvedBarcode);
+            if (!dictHit && resolvedBarcode && typeof lookupDictionaryEntry === 'function') {
+              dictHit = lookupDictionaryEntry(resolvedBarcode);
+            }
+          }
+        }
+
+        if (!resolvedNorm) return { found: false, query: trimmed, scannedBatch };
+
+        const actualRows = (state.actual || []).filter(r => norm(r.barcode) === resolvedNorm);
+        const systemRows = (state.system || []).filter(r => norm(r.barcode) === resolvedNorm);
+        const recallRows = (state.recalls || []).filter(r => norm(r.barcode) === resolvedNorm);
+
+        const found = !!(dictHit || actualRows.length || systemRows.length || recallRows.length);
+        return { found, query: trimmed, barcode: resolvedBarcode, dictHit, actualRows, systemRows, recallRows, scannedBatch };
+      }
+
+      function expiryStatusBadge(expDate, noExpiry) {
+        if (noExpiry || !expDate) return { label: 'بدون صلاحية', cls: 'bg-slate-100 text-slate-600' };
+        const d = new Date(expDate + 'T00:00:00');
+        if (isNaN(d.getTime())) return { label: 'غير محدد', cls: 'bg-slate-100 text-slate-600' };
+        const now = new Date();
+        const diffDays = Math.ceil((d - now) / 86400000);
+        if (diffDays <= 0) return { label: 'منتهي', cls: 'bg-rose-100 text-rose-800' };
+        if (diffDays <= 90) return { label: `قريب (${diffDays}ي)`, cls: 'bg-amber-100 text-amber-800' };
+        return { label: 'سليم', cls: 'bg-emerald-100 text-emerald-800' };
+      }
+
+      function formatExp(r) {
+        if (r.noExpiry || !r.expiryDate) return 'بدون صلاحية';
+        if (r.month && r.year) return `${String(r.month).padStart(2, '0')}/${r.year}`;
+        return (typeof formatExpiryLabel === 'function') ? formatExpiryLabel(r.expiryDate) : r.expiryDate;
+      }
+
+      function renderResult(raw) {
+        const res = resolveLookupQuery(raw);
+        if (!res) {
+          resultEl.innerHTML = `<div class="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm font-bold text-slate-500">امسح باركود أو اكتب اسم الصنف للعرض الفوري</div>`;
+          return;
+        }
+        if (!res.found) {
+          if (typeof playCue === 'function') playCue('unknown');
+          resultEl.innerHTML = `
+            <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-6 text-center space-y-3">
+              <div class="text-4xl">❓</div>
+              <div class="text-base font-extrabold text-amber-900">الصنف غير مسجل</div>
+              <div class="text-xs font-mono text-amber-800 break-all" dir="ltr">${escapeHtml(res.query)}</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button type="button" id="ql-jump-actual-missing" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">➕ إضافته في الفعلي</button>
+                <button type="button" id="ql-next-scan-btn" class="px-4 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-extrabold">مسح صنف آخر</button>
+              </div>
+            </div>`;
+          document.getElementById('ql-jump-actual-missing')?.addEventListener('click', () => {
+            closeQuickLookup();
+            if (typeof switchMainTab === 'function') switchMainTab('actual');
+            const inp = document.getElementById('actual-barcode');
+            if (inp) { inp.value = (typeof cleanGtinCell === 'function') ? cleanGtinCell(res.query) : res.query; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); }
+          });
+          document.getElementById('ql-next-scan-btn')?.addEventListener('click', () => { input.value = ''; focusInputSoon(); });
+          return;
+        }
+
+        const actualQty = res.actualRows.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+        const systemQty = res.systemRows.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+        const diff = actualQty - systemQty;
+        const diffCls = diff === 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : (diff < 0 ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-sky-700 bg-sky-50 border-sky-200');
+        const diffTxt = diff === 0 ? '0 (مطابق)' : (diff > 0 ? `+${diff}` : `${diff}`);
+
+        const name = (res.dictHit && res.dictHit.name) || res.actualRows[0]?.name || res.systemRows[0]?.name || 'صنف بدون اسم';
+        const pharmCode = (res.dictHit && res.dictHit.pharmacyBarcode) || '';
+        const locations = (res.dictHit && res.dictHit.locations) || res.actualRows.find(r => r.locations)?.locations || res.systemRows.find(r => r.locations)?.locations || 'غير محدد';
+        const metaChips = [
+          res.dictHit?.categories ? `🏷️ ${res.dictHit.categories}` : '',
+          res.dictHit?.forms ? `💊 ${res.dictHit.forms}` : '',
+          res.dictHit?.units ? `📦 ${res.dictHit.units}` : ''
+        ].filter(Boolean);
+
+        // Build unified sorted batch list (FEFO)
+        const allBatches = [];
+        res.actualRows.forEach(r => allBatches.push({ src: 'فعلي', batch: r.batch || '—', expiryDate: r.expiryDate || '', noExpiry: !!r.noExpiry, month: r.month, year: r.year, qty: Number(r.qty) || 0 }));
+        res.systemRows.forEach(r => allBatches.push({ src: 'سيستم', batch: r.batch || '—', expiryDate: r.expiryDate || '', noExpiry: !!r.noExpiry, month: r.month, year: r.year, qty: Number(r.qty) || 0 }));
+        allBatches.sort((a, b) => {
+          if (a.noExpiry && !b.noExpiry) return 1;
+          if (!a.noExpiry && b.noExpiry) return -1;
+          const da = a.expiryDate || '9999-12-31';
+          const db = b.expiryDate || '9999-12-31';
+          if (da !== db) return da.localeCompare(db);
+          return a.src.localeCompare(b.src);
+        });
+
+        const hasRecall = res.recallRows.length > 0;
+        if (typeof playCue === 'function') playCue(hasRecall ? 'warning' : 'success');
+
+        const batchesHtml = allBatches.length ? allBatches.map(b => {
+          const st = expiryStatusBadge(b.expiryDate, b.noExpiry);
+          const isMatched = res.scannedBatch && String(b.batch || '').toUpperCase() === res.scannedBatch;
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isMatched ? 'border-amber-400 bg-amber-50' : 'border-slate-200 bg-white'}">
+              <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${b.src === 'فعلي' ? 'bg-teal-100 text-teal-800' : 'bg-sky-100 text-sky-800'}">${b.src}</span>
+                <span class="font-mono text-xs font-extrabold text-slate-900" dir="ltr">${escapeHtml(b.batch)}</span>
+                <span class="font-mono text-xs font-bold text-slate-700" dir="ltr">${escapeHtml(formatExp(b))}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${st.cls}">${st.label}</span>
+                ${isMatched ? '<span class="px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 text-[10px] font-extrabold">الممسوح</span>' : ''}
+              </div>
+              <div class="shrink-0 text-sm font-extrabold text-slate-900 font-mono">${b.qty}</div>
+            </div>`;
+        }).join('') : `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-3 text-center text-xs text-slate-500">لا توجد باتشات مسجلة في الفعلي أو السيستم لهذا الصنف</div>`;
+
+        resultEl.innerHTML = `
+          <div class="rounded-2xl border-2 border-teal-500 bg-slate-50 p-4 space-y-3">
+            ${hasRecall ? `<div class="rounded-xl bg-rose-600 text-white px-3 py-2 text-xs font-extrabold">🚨 تنبيه سحب/إيقاف: هذا الصنف موجود في سجل السحوبات (${res.recallRows.length})</div>` : ''}
+            <div class="space-y-1">
+              <div class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${escapeHtml(name)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-slate-600">
+                <span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 font-mono" dir="ltr">GTIN: ${escapeHtml(res.barcode || '—')}</span>
+                ${pharmCode ? `<span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 font-mono" dir="ltr">باركود الصيدلية: ${escapeHtml(pharmCode)}</span>` : ''}
+                ${metaChips.map(c => `<span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200">${escapeHtml(c)}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-amber-900">📍 مكان الرف</span>
+              <span class="text-base font-extrabold text-slate-900">${escapeHtml(locations)}</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-2xl bg-teal-50 border border-teal-200 p-2.5">
+                <div class="text-[11px] font-bold text-teal-800">رصيد الفعلي</div>
+                <div class="text-2xl font-extrabold text-teal-900 font-mono mt-0.5">${actualQty}</div>
+              </div>
+              <div class="rounded-2xl bg-sky-50 border border-sky-200 p-2.5">
+                <div class="text-[11px] font-bold text-sky-800">رصيد السيستم</div>
+                <div class="text-2xl font-extrabold text-sky-900 font-mono mt-0.5">${systemQty}</div>
+              </div>
+              <div class="rounded-2xl border p-2.5 ${diffCls}">
+                <div class="text-[11px] font-bold">الفرق</div>
+                <div class="text-lg sm:text-xl font-extrabold font-mono mt-1">${diffTxt}</div>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-extrabold text-slate-700">
+                <span>🧪 الباتشات والصلاحيات (الأقرب انتهاءً أولاً)</span>
+                <span class="text-[11px] text-slate-500">${allBatches.length} سجل</span>
+              </div>
+              <div class="space-y-1.5 max-h-56 overflow-y-auto">${batchesHtml}</div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" id="ql-jump-actual-btn" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">➕ فتح في تبويب الفعلي</button>
+              <button type="button" id="ql-scan-another-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-extrabold">🔄 مسح صنف آخر</button>
+            </div>
+          </div>`;
+
+        document.getElementById('ql-jump-actual-btn')?.addEventListener('click', () => {
+          closeQuickLookup();
+          if (typeof switchMainTab === 'function') switchMainTab('actual');
+          const inp = document.getElementById('actual-barcode');
+          if (inp) { inp.value = res.barcode || ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); }
+        });
+        document.getElementById('ql-scan-another-btn')?.addEventListener('click', () => {
+          input.value = '';
+          focusInputSoon();
+        });
+      }
+
+      function openQuickLookup() {
+        modal.classList.remove('hidden');
+        focusInputSoon();
+      }
+
+      function closeQuickLookup() {
+        modal.classList.add('hidden');
+      }
+
+      window.openQuickLookup = openQuickLookup;
+      window.closeQuickLookup = closeQuickLookup;
+
+      document.getElementById('quick-lookup-open-btn')?.addEventListener('click', openQuickLookup);
+      document.getElementById('ql-close-btn')?.addEventListener('click', closeQuickLookup);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeQuickLookup(); });
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        renderResult(input.value);
+        input.value = '';
+        focusInputSoon();
+      });
+      document.getElementById('ql-cam-btn')?.addEventListener('click', () => {
+        if (typeof openScanner === 'function') openScanner('ql-scan-input');
+      });
+      input.addEventListener('change', () => {
+        if (modal.classList.contains('hidden')) return;
+        const v = String(input.value || '').trim();
+        if (v && (v.length >= 12 || /\(01\)/.test(v))) {
+          renderResult(v);
+          input.value = '';
+          focusInputSoon();
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeQuickLookup();
+        if (e.altKey && (e.key === 'q' || e.key === 'Q' || e.key === 'ض')) {
+          e.preventDefault();
+          openQuickLookup();
+        }
+      });
+    })();
+
+    // === No-Expiry Audit Filter Listeners ===
+    window._logNoExpOnly = window._logNoExpOnly || { actual: false, system: false };
+    ['actual', 'system'].forEach(type => {
+      document.getElementById(`${type}-noexp-filter-btn`)?.addEventListener('click', () => {
+        window._logNoExpOnly[type] = !window._logNoExpOnly[type];
+        if (typeof _logPagerState === 'object' && _logPagerState) _logPagerState[type] = 1;
+        if (typeof renderEntityLogTable === 'function') renderEntityLogTable(type);
+      });
+    });
+
+    // === Current Shift Summary Card ===
+    (function initShiftSummary() {
+      const SHIFT_KEY = 'pharmacy_expiry_shift_v1';
+
+      function getShiftStart() {
+        try {
+          const raw = localStorage.getItem(SHIFT_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Number.isFinite(parsed.startedAt) && parsed.startedAt > 0) return parsed.startedAt;
+          }
+        } catch (_) {}
+        const now = Date.now();
+        try { localStorage.setItem(SHIFT_KEY, JSON.stringify({ startedAt: now })); } catch (_) {}
+        return now;
+      }
+
+      function renderShiftSummary() {
+        const skusEl = document.getElementById('shift-skus');
+        const unitsEl = document.getElementById('shift-units');
+        const shelvesEl = document.getElementById('shift-shelves');
+        const paceEl = document.getElementById('shift-pace');
+        const startEl = document.getElementById('shift-start-label');
+        const elapsedEl = document.getElementById('shift-elapsed');
+        if (!skusEl) return;
+
+        const startedAt = getShiftStart();
+        const now = Date.now();
+        const mins = Math.max(0, Math.floor((now - startedAt) / 60000));
+        const hrs = Math.floor(mins / 60);
+        const remMins = mins % 60;
+        const elapsedTxt = hrs > 0 ? `${hrs}س ${remMins}د` : `${remMins}د`;
+
+        const norm = (k) => (typeof normalizeBarcodeKey === 'function' ? normalizeBarcodeKey(k) : String(k || '').trim());
+        const skuSet = new Set();
+        const shelfSet = new Set();
+        let units = 0;
+
+        (state.actual || []).forEach(r => {
+          const t = Number(r.createdAt) || 0;
+          if (t >= startedAt) {
+            const k = norm(r.barcode);
+            if (k) skuSet.add(k);
+            units += (Number(r.qty) || 0);
+            const loc = (typeof valToText === 'function' ? valToText(r.locations) : String(r.locations || '')).trim();
+            if (loc) {
+              loc.split(/[،,;]/).forEach(part => {
+                const p = part.trim();
+                if (p) shelfSet.add(p);
+              });
+            }
+          }
+        });
+
+        const hoursFloat = Math.max(1 / 60, (now - startedAt) / 3600000);
+        const pace = Math.round(skuSet.size / hoursFloat);
+
+        skusEl.textContent = skuSet.size.toLocaleString('en-US');
+        unitsEl.textContent = units.toLocaleString('en-US');
+        shelvesEl.textContent = shelfSet.size.toLocaleString('en-US');
+        if (paceEl) paceEl.textContent = `${pace.toLocaleString('en-US')}/س`;
+        if (elapsedEl) elapsedEl.textContent = elapsedTxt;
+        if (startEl) {
+          try {
+            startEl.textContent = new Date(startedAt).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+          } catch (_) {
+            startEl.textContent = new Date(startedAt).toTimeString().slice(0, 5);
+          }
+        }
+      }
+
+      window.renderShiftSummary = renderShiftSummary;
+
+      document.getElementById('shift-reset-btn')?.addEventListener('click', () => {
+        if (!confirm('هل تريد تصفير عدّاد الشفت الحالي وبدء شفت جديد؟ (لن يتم حذف أي بيانات مسجلة)')) return;
+        try { localStorage.setItem(SHIFT_KEY, JSON.stringify({ startedAt: Date.now() })); } catch (_) {}
+        renderShiftSummary();
+        if (typeof showToast === 'function') showToast('🟢 تم بدء شفت جديد وتصفير العدّاد');
+      });
+
+      if (typeof refreshAll === 'function') {
+        const _origRefreshForShift = refreshAll;
+        refreshAll = function() {
+          _origRefreshForShift.apply(this, arguments);
+          renderShiftSummary();
+        };
+      }
+
+      renderShiftSummary();
+      setInterval(renderShiftSummary, 60000);
+    })();
+
+    // === Multi-Shelf Alert Helper ===
+    function getShelvesForBarcode(barcode) {
+      const norm = (k) => (typeof normalizeBarcodeKey === 'function' ? normalizeBarcodeKey(k) : String(k || '').trim());
+      const target = norm(barcode);
+      if (!target) return [];
+      const set = new Set();
+      (state.actual || []).forEach(r => {
+        if (norm(r.barcode) !== target) return;
+        const loc = (typeof valToText === 'function' ? valToText(r.locations) : String(r.locations || '')).trim();
+        if (!loc) return;
+        loc.split(/[،,;]/).forEach(part => {
+          const p = part.trim();
+          if (p) set.add(p);
+        });
+      });
+      return Array.from(set);
+    }
+
+    function renderMultiShelfBadge(barcode) {
+      const shelves = getShelvesForBarcode(barcode);
+      if (shelves.length < 2) return '';
+      const shortList = shelves.slice(0, 3).join(' • ') + (shelves.length > 3 ? ` +${shelves.length - 3}` : '');
+      return `<div class="mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap" title="موجود في أكثر من رف: ${escapeHtml(shelves.join(', '))}">📍 في ${shelves.length} رفوف: ${escapeHtml(shortList)}</div>`;
+    }
+
+    // === One-Tap Dictionary Cleanup ===
+    function runDictionaryCleanup() {
+      const cleanStr = (v) => String(v ?? '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+      const cleanCode = (v) => String(v ?? '').replace(/[\u200B-\u200D\uFEFF\s]+/g, '').trim();
+      let dictFixed = 0;
+      let batchFixed = 0;
+      let emptyGtin = 0;
+      let dupPharm = 0;
+      const seenPharm = new Map();
+
+      (state.dictionary || []).forEach(d => {
+        if (!d) return;
+        let changed = false;
+        ['barcode', 'pharmacyBarcode'].forEach(k => {
+          const before = String(d[k] ?? '');
+          const after = cleanCode(before);
+          if (after !== before) { d[k] = after; changed = true; }
+        });
+        ['name', 'categories', 'locations', 'forms', 'units'].forEach(k => {
+          if (d[k] == null || typeof d[k] === 'object') return;
+          const before = String(d[k]);
+          const after = cleanStr(before);
+          if (after !== before) { d[k] = after; changed = true; }
+        });
+        if (!d.barcode) emptyGtin++;
+        if (d.pharmacyBarcode) {
+          const pk = (typeof normalizeBarcodeKey === 'function') ? normalizeBarcodeKey(d.pharmacyBarcode) : d.pharmacyBarcode;
+          if (seenPharm.has(pk)) dupPharm++;
+          else seenPharm.set(pk, d.barcode || '?');
+        }
+        if (changed) dictFixed++;
+      });
+
+      ['actual', 'system'].forEach(t => {
+        (state[t] || []).forEach(r => {
+          if (!r || !r.batch) return;
+          const before = String(r.batch);
+          const after = cleanStr(before).toUpperCase();
+          if (after !== before) { r.batch = after; batchFixed++; }
+        });
+      });
+
+      if (typeof invalidateDictIndex === 'function') invalidateDictIndex();
+      saveState();
+      refreshAll();
+
+      const parts = [
+        `✅ تم التنظيف:`,
+        `• سجلات القاموس المعدّلة: ${dictFixed}`,
+        `• باتشات وُحّدت (UPPERCASE): ${batchFixed}`,
+        `• GTIN فارغ بالقاموس: ${emptyGtin}`,
+        `• باركود صيدلية مكرر: ${dupPharm}`
+      ];
+      alert(parts.join('\n'));
+      if (typeof showToast === 'function') showToast(`🧹 تنظيف القاموس: عدّلنا ${dictFixed} سجل و${batchFixed} باتش`);
+    }
+    document.getElementById('dict-cleanup-btn')?.addEventListener('click', runDictionaryCleanup);
+
+    // === Shelf Pre-Close Check Modal ===
+    (function initShelfPreClose() {
+      const modal = document.getElementById('shelf-preclose-modal');
+      const body = document.getElementById('spc-body');
+      let _pendingShelf = '';
+      if (!modal || !body) return;
+
+      function closeModal() { modal.classList.add('hidden'); _pendingShelf = ''; }
+
+      function openShelfPreCloseModal(shelfName) {
+        const active = String(shelfName || '').trim();
+        if (!active) return;
+        _pendingShelf = active;
+        const norm = (k) => (typeof normalizeBarcodeKey === 'function' ? normalizeBarcodeKey(k) : String(k || '').trim());
+
+        const rows = (state.actual || []).filter(r => {
+          const loc = (typeof valToText === 'function' ? valToText(r.locations) : String(r.locations || '')).trim();
+          if (!loc) return false;
+          return loc.split(/[،,;]/).map(s => s.trim()).includes(active);
+        });
+
+        const skuSet = new Set();
+        let units = 0;
+        let noExpCount = 0;
+        const missingDictSet = new Set();
+
+        rows.forEach(r => {
+          const k = norm(r.barcode);
+          if (k) skuSet.add(k);
+          units += (Number(r.qty) || 0);
+          if (r.noExpiry || !r.expiryDate) noExpCount++;
+          const d = (typeof lookupDictionaryEntry === 'function') ? lookupDictionaryEntry(r.barcode) : null;
+          const incomplete = !d || !String(d.barcode || '').trim() || !String(d.pharmacyBarcode || '').trim() || !String(d.name || '').trim() || !String(typeof valToText === 'function' ? valToText(d.categories) : (d.categories || '')).trim();
+          if (incomplete && k) missingDictSet.add(k);
+        });
+
+        const alerts = [];
+        if (rows.length === 0) alerts.push(`<div class="rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-amber-900 font-bold">⚠️ لم يتم تسجيل أي صنف في الفعلي على هذا الرف بعد.</div>`);
+        if (missingDictSet.size > 0) alerts.push(`<div class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-rose-900 font-bold">⚠️ يوجد <strong>${missingDictSet.size}</strong> صنف على هذا الرف غير مكتمل بالقاموس (ناقص GTIN أو باركود الصيدلية أو الاسم أو التصنيف).</div>`);
+        if (noExpCount > 0) alerts.push(`<div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-amber-900 font-bold">⏳ يوجد <strong>${noExpCount}</strong> سجل محفوظ كـ «بدون صلاحية» على هذا الرف.</div>`);
+        if (!alerts.length) alerts.push(`<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-emerald-900 font-bold">✅ كل أصناف الرف مكتملة بالقاموس ولها تواريخ صلاحية محددة.</div>`);
+
+        body.innerHTML = `
+          <div class="text-center rounded-2xl bg-teal-50 border border-teal-200 py-2.5 px-3">
+            <div class="text-[11px] font-bold text-teal-700">الرف المراد إنهاؤه</div>
+            <div class="text-lg font-extrabold text-teal-950 mt-0.5">📍 ${escapeHtml(active)}</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2">
+              <div class="text-[10px] font-bold text-slate-600">أصناف فريدة</div>
+              <div class="text-lg font-extrabold text-slate-900 font-mono">${skuSet.size}</div>
+            </div>
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2">
+              <div class="text-[10px] font-bold text-slate-600">سجلات</div>
+              <div class="text-lg font-extrabold text-slate-900 font-mono">${rows.length}</div>
+            </div>
+            <div class="rounded-xl bg-teal-50 border border-teal-200 p-2">
+              <div class="text-[10px] font-bold text-teal-700">إجمالي العلب</div>
+              <div class="text-lg font-extrabold text-teal-900 font-mono">${units}</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">${alerts.join('')}</div>
+        `;
+        modal.classList.remove('hidden');
+      }
+
+      window.openShelfPreCloseModal = openShelfPreCloseModal;
+      document.getElementById('spc-close-btn')?.addEventListener('click', closeModal);
+      document.getElementById('spc-cancel-btn')?.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.getElementById('spc-confirm-btn')?.addEventListener('click', () => {
+        const sh = _pendingShelf;
+        closeModal();
+        if (sh && typeof window._finalizeStickyShelfDone === 'function') {
+          window._finalizeStickyShelfDone(sh);
+        }
+      });
+    })();
+
+    // === Custom Export Columns Picker ===
+    (function initCustomExportColumns() {
+      const EC_KEY = 'pharmacy_expiry_export_cols_v1';
+      const modal = document.getElementById('export-cols-modal');
+      const metaEl = document.getElementById('ec-meta');
+      const listEl = document.getElementById('ec-cols-list');
+      const confirmBtn = document.getElementById('ec-confirm-btn');
+      if (!modal || !listEl || !confirmBtn || typeof deliverExport !== 'function') return;
+
+      const _origDeliverExport = deliverExport;
+      let _pendingOpts = null;
+      let _pendingCols = [];
+
+      function loadSavedMap() {
+        try { return JSON.parse(localStorage.getItem(EC_KEY) || '{}') || {}; } catch (_) { return {}; }
+      }
+      function saveColsForKey(k, cols) {
+        try {
+          const map = loadSavedMap();
+          map[k] = cols;
+          localStorage.setItem(EC_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      function updateConfirmCount() {
+        const n = listEl.querySelectorAll('input[type="checkbox"]:checked').length;
+        confirmBtn.textContent = `✅ تصدير بالأعمدة المختارة (${n})`;
+        confirmBtn.disabled = n === 0;
+        confirmBtn.classList.toggle('opacity-50', n === 0);
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+        _pendingOpts = null;
+        _pendingCols = [];
+      }
+
+      function isSupplierCoreCol(colName) {
+        const c = String(colName || '').toLowerCase();
+        return (
+          c.includes('باركود') || c.includes('gtin') ||
+          c.includes('اسم الصنف') || c.includes('الصنف') ||
+          c.includes('باتش') || c.includes('تشغيلة') || c.includes('batch') ||
+          c.includes('صلاحية') || c.includes('انتهاء') || c.includes('expiry') ||
+          c.includes('كمية') || c.includes('الكمية') || c.includes('qty')
+        );
+      }
+
+      function openExportColsModal(opts, cols) {
+        _pendingOpts = opts;
+        _pendingCols = cols;
+        const savedMap = loadSavedMap();
+        const key = String(opts.fileBase || opts.title || 'default');
+        const savedCols = Array.isArray(savedMap[key]) ? savedMap[key] : null;
+
+        if (metaEl) {
+          const fmtLbl = (opts.format || 'xlsx').toUpperCase();
+          metaEl.textContent = `${opts.title || 'تصدير'} • ${opts.rows.length} صف • ${fmtLbl}`;
+        }
+
+        listEl.innerHTML = cols.map((col, idx) => {
+          const checked = savedCols ? savedCols.includes(col) : true;
+          return `
+            <label class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-emerald-50 cursor-pointer text-xs font-bold text-slate-800 select-none">
+              <input type="checkbox" data-ec-idx="${idx}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-700 rounded" />
+              <span class="truncate">${escapeHtml(col)}</span>
+            </label>`;
+        }).join('');
+        updateConfirmCount();
+        modal.classList.remove('hidden');
+      }
+
+      listEl.addEventListener('change', updateConfirmCount);
+      document.getElementById('ec-close-btn')?.addEventListener('click', closeModal);
+      document.getElementById('ec-cancel-btn')?.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      document.getElementById('ec-select-all')?.addEventListener('click', () => {
+        listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
+        updateConfirmCount();
+      });
+      document.getElementById('ec-select-none')?.addEventListener('click', () => {
+        listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        updateConfirmCount();
+      });
+      document.getElementById('ec-preset-supplier')?.addEventListener('click', () => {
+        let anyHit = false;
+        listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          const col = _pendingCols[parseInt(cb.dataset.ecIdx, 10)];
+          const hit = isSupplierCoreCol(col);
+          cb.checked = hit;
+          if (hit) anyHit = true;
+        });
+        if (!anyHit) {
+          listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
+        }
+        updateConfirmCount();
+      });
+
+      confirmBtn.addEventListener('click', () => {
+        if (!_pendingOpts) return;
+        const selectedCols = [];
+        listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          if (cb.checked) selectedCols.push(_pendingCols[parseInt(cb.dataset.ecIdx, 10)]);
+        });
+        if (!selectedCols.length) {
+          if (typeof showToast === 'function') showToast('اختر عموداً واحداً على الأقل للتصدير', 'error');
+          return;
+        }
+        const opts = _pendingOpts;
+        const key = String(opts.fileBase || opts.title || 'default');
+        saveColsForKey(key, selectedCols);
+        const filteredRows = (opts.rows || []).map(row => {
+          const obj = {};
+          selectedCols.forEach(c => { obj[c] = row[c]; });
+          return obj;
+        });
+        closeModal();
+        _origDeliverExport({ ...opts, rows: filteredRows, _colsChosen: true });
+      });
+
+      deliverExport = async function(opts) {
+        if (
+          opts &&
+          !opts._colsChosen &&
+          (opts.format === 'xlsx' || opts.format === 'csv') &&
+          !(Array.isArray(opts.sheets) && opts.sheets.length > 0) &&
+          Array.isArray(opts.rows) &&
+          opts.rows.length > 0
+        ) {
+          const cols = Object.keys(opts.rows[0] || {});
+          if (cols.length >= 2) {
+            openExportColsModal(opts, cols);
+            return;
+          }
+        }
+        return _origDeliverExport.apply(this, arguments);
+      };
+    })();
+
   </script>
-  <script>
+<script>
     (function setupSwUpdatePrompt() {
       if (!('serviceWorker' in navigator)) return;
       const banner = document.getElementById('sw-update-banner');
