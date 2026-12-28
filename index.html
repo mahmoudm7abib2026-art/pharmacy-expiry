@@ -2875,22 +2875,23 @@
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-xs md:text-sm text-right border-collapse">
-            <thead class="bg-yellow-50 text-yellow-950 border-b border-yellow-200 text-xs">
+          <table class="w-full text-xs md:text-sm text-right border-collapse whitespace-nowrap">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
               <tr>
-                <th class="p-2.5 font-extrabold">GTIN</th>
-                <th class="p-2.5 font-extrabold">باركود الصيدلية</th>
-                <th class="p-2.5 font-extrabold">اسم الصنف</th>
-                <th class="p-2.5 font-extrabold text-center">السعر</th>
-                <th class="p-2.5 font-extrabold text-center">الفعلي</th>
-                <th class="p-2.5 font-extrabold text-center">السيستم</th>
-                <th class="p-2.5 font-extrabold text-center">أقرب صلاحية</th>
-                <th class="p-2.5 font-extrabold text-center">إجراء</th>
+                <th class="p-3 font-bold">GTIN</th>
+                <th class="p-3 font-bold">باركود الصيدلية</th>
+                <th class="p-3 font-bold">اسم الصنف</th>
+                <th class="p-3 font-bold text-center">السعر</th>
+                <th class="p-3 font-bold text-center">الفعلي</th>
+                <th class="p-3 font-bold text-center">السيستم</th>
+                <th class="p-3 font-bold text-center">أقرب صلاحية</th>
+                <th class="p-3 font-bold text-center">إجراء</th>
               </tr>
             </thead>
             <tbody id="records-focus-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
+        <div id="pager-records-focus"></div>
       </div>
 
 </section>
@@ -3082,48 +3083,59 @@
       <!-- Sub-section: بيانات غير مكتملة في القاموس -->
       <!-- Sub-section: أصناف اللستة (Focus / Commission Items) -->
       <div id="dictionary-sub-focus" class="dictionary-sub-panel hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 md:p-6 border border-yellow-300 shadow-sm space-y-4">
+        <div class="bg-white rounded-2xl p-4 md:p-6 border border-slate-200 shadow-sm space-y-4">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm md:text-base font-extrabold text-slate-900">⭐ أصناف اللستة (أولوية البيع والربح)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">ابحث بـ GTIN أو باركود الصيدلية لإضافة أي صنف إلى اللستة أو إزالته منها، مع تصدير واستيراد مستقل.</p>
+              <h3 class="text-sm md:text-base font-extrabold text-slate-800">⭐ أصناف اللستة (أولوية البيع والربح)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">ابحث بـ GTIN أو باركود الصيدلية لإضافة أي صنف للستة أو إزالته منها. حد أقصى 20 سجلًا في الصفحة.</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" id="focus-export-xlsx-btn" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">📥 تصدير Excel</button>
-              <button type="button" id="focus-export-json-btn" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">📤 تصدير JSON</button>
-              <label class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">
-                📂 استيراد JSON
-                <input id="focus-import-json-input" type="file" accept=".json" class="hidden" />
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3.5 py-2 text-xs rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold cursor-pointer transition shrink-0">
+                📥 استيراد (Excel / CSV / JSON)
+                <input id="focus-import-any-input" type="file" accept=".xlsx,.xls,.csv,.json" class="hidden" />
               </label>
+              <div class="inline-flex flex-wrap items-center gap-2">
+                <select id="exp-fmt-dict-focus" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="xlsx">📊 Excel (.xlsx)</option>
+                  <option value="csv">📄 CSV (.csv)</option>
+                  <option value="pdf">📕 PDF</option>
+                </select>
+                <select id="exp-dst-dict-focus" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                  <option value="device">📱 تخزين على الهاتف</option>
+                  <option value="telegram">✈️ إرسال عبر تيليجرام</option>
+                </select>
+                <button type="button" id="dict-focus-unified-export-btn" class="px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير</button>
+              </div>
             </div>
           </div>
 
-          <form id="focus-toggle-form" class="flex flex-wrap gap-2 items-center bg-yellow-50/70 border border-yellow-200 rounded-2xl p-3">
-            <input id="focus-code-input" type="text" placeholder="امسح أو اكتب GTIN أو باركود الصيدلية..." class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-yellow-300 bg-white text-xs md:text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-yellow-500" />
-            <button type="button" id="focus-add-btn" class="px-4 py-2.5 rounded-xl bg-yellow-600 hover:bg-yellow-700 text-white text-xs font-extrabold">⭐ إضافة للستة</button>
-            <button type="button" id="focus-remove-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">✕ إزالة من اللستة</button>
+          <form id="focus-toggle-form" class="flex flex-wrap gap-2 items-center bg-slate-50 border border-slate-200 rounded-2xl p-3">
+            <input id="focus-code-input" type="text" placeholder="امسح أو اكتب GTIN أو باركود الصيدلية..." class="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs md:text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <button type="button" id="focus-add-btn" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold">⭐ إضافة للستة</button>
+            <button type="button" id="focus-remove-btn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">✕ إزالة</button>
           </form>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <input id="focus-search-input" type="text" placeholder="تصفية داخل أصناف اللستة..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-64 focus:outline-none focus:ring-2 focus:ring-yellow-500" />
-            <span id="focus-count-label" class="text-xs font-extrabold text-yellow-900">0 صنف</span>
+            <input id="focus-search-input" type="text" placeholder="تصفية داخل أصناف اللستة..." class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs w-64 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <span id="focus-count-label" class="text-xs font-extrabold text-slate-600">إجمالي السجلات: 0</span>
           </div>
 
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-xs md:text-sm text-right border-collapse whitespace-nowrap">
-              <thead class="bg-yellow-50 text-slate-700 border-b border-yellow-200 text-xs">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
                 <tr>
-                  <th class="p-2.5 font-bold">GTIN</th>
-                  <th class="p-2.5 font-bold">باركود الصيدلية</th>
-                  <th class="p-2.5 font-bold">اسم الصنف</th>
-                  <th class="p-2.5 font-bold">السعر</th>
-                  <th class="p-2.5 font-bold">التصنيف</th>
-                  <th class="p-2.5 font-bold text-center">إزالة</th>
+                  <th class="p-3 font-bold">GTIN</th>
+                  <th class="p-3 font-bold">باركود الصيدلية</th>
+                  <th class="p-3 font-bold">اسم الصنف</th>
+                  <th class="p-3 font-bold">السعر</th>
+                  <th class="p-3 font-bold">التصنيف</th>
+                  <th class="p-3 font-bold text-center">إجراء</th>
                 </tr>
               </thead>
               <tbody id="focus-list-tbody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+          <div id="pager-dict-focus"></div>
         </div>
       </div>
 
@@ -3966,6 +3978,13 @@
         <button type="button" id="ec-select-all" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold">✓ تحديد الكل</button>
         <button type="button" id="ec-select-none" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-extrabold">✕ إلغاء الكل</button>
         <button type="button" id="ec-preset-supplier" class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold" title="GTIN/الباركود + الاسم + الباتش + الصلاحية + الكمية">📦 للمورد (أساسي)</button>
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-slate-200 mt-1">
+          <input id="ec-sheet-name" type="text" placeholder="اسم الورقة (Sheet Name)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="ec-sheet-format" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="xlsx">📊 Excel (.xlsx)</option>
+            <option value="csv">📄 CSV (.csv)</option>
+          </select>
+        </div>
       </div>
       <div id="ec-cols-list" class="p-3.5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 border-b border-slate-100"></div>
       <div id="ec-preview-wrap" class="p-3 bg-slate-50/80 space-y-1.5 overflow-y-auto flex-1">
@@ -4863,32 +4882,30 @@
       const delBtn = wrap.querySelector(`button[data-dd-del-key="${meta.key}"]`);
 
       delBtn?.addEventListener('click', () => {
-        const targetVal = (sel.value || manualInput.value || '').trim();
+        const targetVal = (manualInput.value || sel.value || '').trim();
         if (!targetVal) {
-          showToast(`اختر عنصرًا من قائمة ${meta.label} أو اكتبه لحذفه`, 'info');
+          showToast(`اكتب اسم العنصر أو اختره من قائمة ${meta.label} لحذفه نهائيًا`, 'info');
           return;
         }
         const list = Array.isArray(state.dropdowns[meta.key]) ? state.dropdowns[meta.key] : [];
-        const idx = list.indexOf(targetVal);
+        const tLower = targetVal.toLowerCase();
+        const idx = list.findIndex(x => String(x || '').trim().toLowerCase() === tLower);
         if (idx === -1) {
           showToast(`العنصر "${targetVal}" غير موجود في قائمة ${meta.label}`, 'info');
           return;
         }
+        const removed = list[idx];
         state.dropdowns[meta.key].splice(idx, 1);
-        if (sel.value === targetVal) sel.value = '';
-        if (manualInput.value.trim() === targetVal) manualInput.value = '';
+        if (String(sel.value || '').trim().toLowerCase() === tLower) sel.value = '';
+        if (manualInput.value.trim().toLowerCase() === tLower) manualInput.value = '';
         saveState();
-        renderAllDropdowns();
-        if (typeof showUndoToast === 'function') {
-          showUndoToast(`تم حذف "${targetVal}" من ${meta.label}`, () => {
-            if (!Array.isArray(state.dropdowns[meta.key])) state.dropdowns[meta.key] = [];
-            state.dropdowns[meta.key].splice(Math.min(idx, state.dropdowns[meta.key].length), 0, targetVal);
-            saveState();
-            renderAllDropdowns();
+        if (typeof renderAllDropdowns === 'function') renderAllDropdowns();
+        else {
+          Array.from(sel.options).forEach(o => {
+            if (String(o.value || '').trim().toLowerCase() === tLower) o.remove();
           });
-        } else {
-          showToast(`تم حذف "${targetVal}" من قائمة ${meta.label}`);
         }
+        showToast(`🗑️ تم حذف "${removed}" نهائيًا من قائمة ${meta.label}`);
       });
 
       const commitManual = () => {
@@ -11576,7 +11593,7 @@
             <td class="p-2"><input type="text" data-rec-note-key="${escapeHtml(r.barcode)}" value="${escapeHtml(noteVal)}" placeholder="سبب الفرق..." class="rec-note-input w-28 md:w-36 px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] focus:outline-none focus:ring-2 focus:ring-teal-500" /></td>
             <td class="p-2 text-center">
               <div class="inline-flex items-center gap-1">
-                ${r.diff !== 0 ? `<button type="button" data-recount-code="${escapeHtml(r.barcode)}" data-recount-name="${escapeHtml(r.name || '')}" data-recount-sys="${r.netSystemQty}" data-recount-act="${r.actualQty}" data-recount-diff="${r.diff}" class="quick-recount-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold" title="إضافة إلى قائمة إعادة العدّ السريعة">🔄 إعادة عدّ</button>` : ''}
+                ${r.diff !== 0 ? `<button type="button" data-recount-code="${escapeHtml(r.barcode)}" data-recount-name="${escapeHtml(r.name || '')}" data-recount-sys="${r.netSystemQty}" data-recount-act="${r.actualQty}" data-recount-diff="${r.diff}" class="quick-recount-btn w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 inline-flex items-center justify-center text-xs font-extrabold" title="إضافة إلى قائمة إعادة العدّ السريعة" aria-label="إعادة عدّ">🔄</button>` : ''}
                 <button type="button" data-rec-act-edit="${escapeHtml(r.barcode)}" title="تعديل" class="rec-act-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
                 <button type="button" data-rec-act-det="${escapeHtml(r.barcode)}" title="التفاصيل" class="rec-act-det-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-extrabold">!</button>
                 <button type="button" data-rec-act-addsys="${escapeHtml(r.barcode)}" title="إضافة لرصيد السيستم + QR" class="rec-act-addsys-btn w-7 h-7 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-300 inline-flex items-center justify-center text-xs font-extrabold">➕</button>
@@ -15860,6 +15877,10 @@ const QRGen = (function() {
           const fmtLbl = (opts.format || 'xlsx').toUpperCase();
           metaEl.textContent = `${opts.title || 'تصدير'} • ${opts.rows.length} صف • ${fmtLbl}`;
         }
+        const snInp = document.getElementById('ec-sheet-name');
+        const sfSel = document.getElementById('ec-sheet-format');
+        if (snInp) snInp.value = String(opts.title || opts.fileBase || 'Sheet1').slice(0, 31);
+        if (sfSel) sfSel.value = (opts.format === 'csv') ? 'csv' : 'xlsx';
 
         listEl.innerHTML = cols.map((col, idx) => {
           const checked = savedCols ? savedCols.includes(col) : true;
@@ -15918,13 +15939,34 @@ const QRGen = (function() {
           selectedCols.forEach(c => { obj[c] = row[c]; });
           return obj;
         });
+        const customSheet = (document.getElementById('ec-sheet-name')?.value || '').trim();
+        const customFmt = document.getElementById('ec-sheet-format')?.value || opts.format || 'xlsx';
         closeModal();
-        _origDeliverExport({ ...opts, rows: filteredRows, _colsChosen: true });
+        _origDeliverExport({
+          ...opts,
+          title: customSheet || opts.title,
+          format: customFmt,
+          rows: filteredRows,
+          _colsChosen: true
+        });
       });
 
       window._openExportColsModal = openExportColsModal;
-      // Direct immediate export (original behavior without blocking popup)
       deliverExport = async function(opts) {
+        if (
+          opts &&
+          !opts._colsChosen &&
+          (opts.format === 'xlsx' || opts.format === 'csv') &&
+          !(Array.isArray(opts.sheets) && opts.sheets.length > 0) &&
+          Array.isArray(opts.rows) &&
+          opts.rows.length > 0
+        ) {
+          const cols = Object.keys(opts.rows[0] || {});
+          if (cols.length >= 2) {
+            openExportColsModal(opts, cols);
+            return;
+          }
+        }
         return _origDeliverExport(opts);
       };
     })();
@@ -16136,21 +16178,32 @@ const QRGen = (function() {
         const hay = `${d.barcode || ''} ${d.pharmacyBarcode || ''} ${d.name || ''}`;
         return hay.toLowerCase().includes(qLower) || (qNorm && normalizeArabicFuzzy(hay).includes(qNorm));
       }) : allFocus;
-      if (countLbl) countLbl.textContent = `${rows.length} صنف`;
+      if (countLbl) countLbl.textContent = `إجمالي السجلات: ${rows.length}`;
       if (!tbody) return;
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400">لا توجد أصناف في اللستة بعد</td></tr>';
+        if (typeof renderPagerUI === 'function') renderPagerUI('pager-dict-focus', 'dictFocus', 0, renderFocusListTab);
         return;
       }
-      tbody.innerHTML = rows.slice(0, 200).map(d => `
-        <tr class="hover:bg-yellow-50/50">
-          <td class="p-2.5 font-mono text-xs font-bold">${escapeHtml(d.barcode || '—')}</td>
-          <td class="p-2.5 font-mono text-xs text-indigo-700 font-bold">${escapeHtml(d.pharmacyBarcode || '—')}</td>
-          <td class="p-2.5 font-semibold text-slate-900">${escapeHtml(d.name || 'بدون اسم')}</td>
-          <td class="p-2.5 font-mono text-xs font-bold text-emerald-700">${d.price != null && d.price !== '' ? escapeHtml(String(d.price)) : '—'}</td>
-          <td class="p-2.5 text-xs text-slate-600">${escapeHtml(typeof valToText === 'function' ? valToText(d.categories) : (d.categories || '—'))}</td>
-          <td class="p-2.5 text-center"><button type="button" data-unfocus-gtin="${escapeHtml(d.barcode)}" class="unfocus-row-btn px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">✕ إزالة</button></td>
+      const sorted = (typeof sortDataArray === 'function') ? sortDataArray(rows, 'dictFocus') : rows;
+      const pageRows = (typeof paginateList === 'function') ? paginateList(sorted, 'dictFocus') : sorted.slice(0, 20);
+      tbody.innerHTML = pageRows.map(d => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono text-xs font-bold">${escapeHtml(d.barcode || '—')}</td>
+          <td class="p-3 font-mono text-xs text-indigo-700 font-bold">${escapeHtml(d.pharmacyBarcode || '—')}</td>
+          <td class="p-3 font-semibold text-slate-900">⭐ ${escapeHtml(d.name || 'بدون اسم')}</td>
+          <td class="p-3 font-mono text-xs font-bold text-emerald-700">${d.price != null && d.price !== '' ? escapeHtml(String(d.price)) : '—'}</td>
+          <td class="p-3 text-xs text-slate-600">${escapeHtml(typeof valToText === 'function' ? valToText(d.categories) : (d.categories || '—'))}</td>
+          <td class="p-2 text-center">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" data-focus-edit="${escapeHtml(d.barcode)}" title="تعديل الصنف" class="focus-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
+              <button type="button" data-focus-det="${escapeHtml(d.barcode)}" title="التفاصيل" class="focus-det-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-extrabold">!</button>
+              <button type="button" data-unfocus-gtin="${escapeHtml(d.barcode)}" title="إزالة من اللستة" class="unfocus-row-btn w-7 h-7 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 inline-flex items-center justify-center text-xs font-bold">✕</button>
+            </div>
+          </td>
         </tr>`).join('');
+      if (typeof placeSortBarAboveTable === 'function') placeSortBarAboveTable('focus-list-tbody', 'dictFocus', renderFocusListTab);
+      if (typeof renderPagerUI === 'function') renderPagerUI('pager-dict-focus', 'dictFocus', sorted.length, renderFocusListTab);
     }
     window.renderFocusListTab = renderFocusListTab;
 
@@ -16184,13 +16237,92 @@ const QRGen = (function() {
       });
       document.getElementById('focus-search-input')?.addEventListener('input', renderFocusListTab);
       document.getElementById('focus-list-tbody')?.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.focus-edit-btn');
+        if (editBtn) {
+          const code = editBtn.dataset.focusEdit;
+          const hit = findByCode(code);
+          if (hit && typeof startEditDictionaryEntry === 'function') startEditDictionaryEntry(hit.barcode);
+          else if (hit && typeof switchMainTab === 'function') {
+            switchMainTab('dictionary');
+            if (typeof switchSubSection === 'function') switchSubSection('dictionary', 'manual');
+            const bEl = document.getElementById('dict-barcode');
+            if (bEl) { bEl.value = hit.barcode; bEl.dispatchEvent(new Event('input', { bubbles: true })); }
+          }
+          return;
+        }
+        const detBtn = e.target.closest('.focus-det-btn');
+        if (detBtn) {
+          const code = detBtn.dataset.focusDet;
+          if (typeof openReconcileDetailsModal === 'function') openReconcileDetailsModal(code);
+          return;
+        }
         const btn = e.target.closest('.unfocus-row-btn');
         if (!btn) return;
         const hit = findByCode(btn.dataset.unfocusGtin);
         if (!hit) return;
         hit.isFocusList = false;
         saveState(); renderFocusListTab();
+        if (typeof renderRecordsFocusTab === 'function') renderRecordsFocusTab();
         if (typeof renderReconcileTab === 'function') renderReconcileTab();
+        showToast('تمت إزالة الصنف من اللستة');
+      });
+
+      document.getElementById('dict-focus-unified-export-btn')?.addEventListener('click', () => {
+        const fmt = document.getElementById('exp-fmt-dict-focus')?.value || 'xlsx';
+        const dst = document.getElementById('exp-dst-dict-focus')?.value || 'device';
+        const rows = (state.dictionary || []).filter(d => d && d.isFocusList).map(d => ({
+          'GTIN': d.barcode || '',
+          'باركود الصيدلية': d.pharmacyBarcode || '',
+          'اسم الصنف': d.name || '',
+          'السعر': d.price != null && d.price !== '' ? d.price : '',
+          'التصنيف': typeof valToText === 'function' ? valToText(d.categories) : (d.categories || '')
+        }));
+        if (!rows.length) { showToast('لا توجد أصناف في اللستة لتصديرها', 'error'); return; }
+        deliverExport({ title: 'أصناف اللستة', fileBase: `أصناف_اللستة_${toLocalDateStr()}`, format: fmt, destination: dst, rows });
+      });
+
+      document.getElementById('focus-import-any-input')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const nameLower = (file.name || '').toLowerCase();
+          let updated = 0;
+          if (nameLower.endsWith('.json')) {
+            const arr = JSON.parse(await file.text());
+            if (!Array.isArray(arr)) throw new Error('JSON غير صالح');
+            arr.forEach(item => {
+              const code = item.barcode || item.GTIN || item.pharmacyBarcode;
+              if (!code) return;
+              const hit = findByCode(code);
+              if (hit) { hit.isFocusList = true; if (item.price != null && item.price !== '') hit.price = Number(item.price); updated++; }
+            });
+          } else if (typeof XLSX !== 'undefined') {
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const jsonRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            jsonRows.forEach(r => {
+              const code = r['GTIN'] || r['الباركود'] || r['الباركود / GTIN'] || r['باركود الصيدلية'] || r['barcode'] || r['gtin'] || Object.values(r)[0];
+              if (!code) return;
+              const hit = findByCode(String(code));
+              if (hit) {
+                hit.isFocusList = true;
+                const pr = r['السعر'] ?? r['price'] ?? '';
+                if (pr !== '' && !isNaN(Number(toEnglishDigits(String(pr))))) hit.price = Number(toEnglishDigits(String(pr)));
+                updated++;
+              }
+            });
+          }
+          saveState();
+          renderFocusListTab();
+          if (typeof renderRecordsFocusTab === 'function') renderRecordsFocusTab();
+          if (typeof renderReconcileTab === 'function') renderReconcileTab();
+          showToast(`✅ تم استيراد وتفعيل ${updated} صنف في اللستة`);
+        } catch (err) {
+          showToast('تعذر قراءة الملف — تأكد من أنه Excel / CSV / JSON صالح', 'error');
+        } finally {
+          e.target.value = '';
+        }
       });
       document.getElementById('focus-export-json-btn')?.addEventListener('click', () => {
         const data = (state.dictionary || []).filter(d => d && d.isFocusList);
@@ -16631,27 +16763,36 @@ const QRGen = (function() {
 
       if (!rows.length) {
         tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400">لا توجد أصناف مسجلة ضمن اللستة بعد</td></tr>';
+        if (typeof renderPagerUI === 'function') renderPagerUI('pager-records-focus', 'recordsFocus', 0, renderRecordsFocusTab);
         return;
       }
 
-      tbody.innerHTML = rows.slice(0, 250).map(r => {
+      const sorted = (typeof sortDataArray === 'function') ? sortDataArray(rows, 'recordsFocus') : rows;
+      const pageRows = (typeof paginateList === 'function') ? paginateList(sorted, 'recordsFocus') : sorted.slice(0, 20);
+      tbody.innerHTML = pageRows.map(r => {
         const expHtml = r.earliestExpiry
           ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-bold ${(typeof getExpiryStatus === 'function' ? getExpiryStatus(getDaysRemaining(r.earliestExpiry)).badge : 'bg-slate-50 border-slate-200')}">${escapeHtml(formatExpiryLabel(r.earliestExpiry))}</span>`
           : '<span class="text-slate-400">—</span>';
         return `
-          <tr class="hover:bg-yellow-50/40">
-            <td class="p-2.5 font-mono text-xs font-bold">${escapeHtml(r.barcode)}</td>
-            <td class="p-2.5 font-mono text-xs text-indigo-700 font-bold">${escapeHtml(r.pharmacyBarcode || '—')}</td>
-            <td class="p-2.5 font-semibold text-slate-900">⭐ ${escapeHtml(r.name || 'بدون اسم')}</td>
-            <td class="p-2.5 text-center font-mono text-xs font-bold text-emerald-700">${r.price !== null && !isNaN(r.price) ? escapeHtml(String(r.price)) : '—'}</td>
-            <td class="p-2.5 text-center font-bold text-teal-800">${r.actualQty}</td>
-            <td class="p-2.5 text-center font-bold text-sky-800">${r.systemQty}</td>
-            <td class="p-2.5 text-center">${expHtml}</td>
-            <td class="p-2.5 text-center">
-              <button type="button" data-rf-unfocus="${escapeHtml(r.barcode)}" class="rf-unfocus-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">✕ إزالة</button>
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-mono text-xs font-bold">${escapeHtml(r.barcode)}</td>
+            <td class="p-3 font-mono text-xs text-indigo-700 font-bold">${escapeHtml(r.pharmacyBarcode || '—')}</td>
+            <td class="p-3 font-semibold text-slate-900">⭐ ${escapeHtml(r.name || 'بدون اسم')}</td>
+            <td class="p-3 text-center font-mono text-xs font-bold text-emerald-700">${r.price !== null && !isNaN(r.price) ? escapeHtml(String(r.price)) : '—'}</td>
+            <td class="p-3 text-center font-bold text-teal-800">${r.actualQty}</td>
+            <td class="p-3 text-center font-bold text-sky-800">${r.systemQty}</td>
+            <td class="p-3 text-center">${expHtml}</td>
+            <td class="p-2 text-center">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-rf-edit="${escapeHtml(r.barcode)}" title="تعديل" class="rf-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
+                <button type="button" data-rf-det="${escapeHtml(r.barcode)}" title="التفاصيل" class="rf-det-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-extrabold">!</button>
+                <button type="button" data-rf-unfocus="${escapeHtml(r.barcode)}" title="إزالة من اللستة" class="rf-unfocus-btn w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center text-xs font-bold">✕</button>
+              </div>
             </td>
           </tr>`;
       }).join('');
+      if (typeof placeSortBarAboveTable === 'function') placeSortBarAboveTable('records-focus-tbody', 'recordsFocus', renderRecordsFocusTab);
+      if (typeof renderPagerUI === 'function') renderPagerUI('pager-records-focus', 'recordsFocus', sorted.length, renderRecordsFocusTab);
     }
     window.renderRecordsFocusTab = renderRecordsFocusTab;
 
@@ -16681,6 +16822,21 @@ const QRGen = (function() {
         if (inp) inp.value = '';
       });
       document.getElementById('records-focus-tbody')?.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.rf-edit-btn');
+        if (editBtn) {
+          const target = norm(editBtn.dataset.rfEdit);
+          const actItem = (state.actual || []).find(x => x && norm(x.barcode) === target);
+          const sysItem = (state.system || []).find(x => x && norm(x.barcode) === target);
+          if (actItem && typeof openEditModal === 'function') openEditModal('actual', actItem);
+          else if (sysItem && typeof openEditModal === 'function') openEditModal('system', sysItem);
+          else if (typeof openReconcileDetailsModal === 'function') openReconcileDetailsModal(editBtn.dataset.rfEdit);
+          return;
+        }
+        const detBtn = e.target.closest('.rf-det-btn');
+        if (detBtn) {
+          if (typeof openReconcileDetailsModal === 'function') openReconcileDetailsModal(detBtn.dataset.rfDet);
+          return;
+        }
         const btn = e.target.closest('.rf-unfocus-btn');
         if (!btn) return;
         const target = norm(btn.dataset.rfUnfocus);
