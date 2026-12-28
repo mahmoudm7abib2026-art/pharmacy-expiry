@@ -10169,19 +10169,20 @@
         return `<div class="text-[11px] text-slate-500 text-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold">إجمالي السجلات: <strong>${totalItems.toLocaleString('en-US')}</strong> (صفحة 1 من 1)</div>`;
       }
       return `
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs shadow-sm">
-          <div class="font-semibold text-slate-600">عرض <strong>${from.toLocaleString('en-US')}–${to.toLocaleString('en-US')}</strong> من <strong>${totalItems.toLocaleString('en-US')}</strong></div>
-          <div class="flex flex-wrap items-center gap-1">
-            <button type="button" data-pg-act="first" ${page <= 1 ? 'disabled' : ''} title="الأولى" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">«</button>
-            <button type="button" data-pg-act="prev" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">السابق</button>
-            <div class="inline-flex items-center gap-1 bg-white border border-teal-400 rounded-lg px-1.5 py-0.5">
-              <span class="text-[11px] text-slate-500 font-bold">صفحة</span>
-              <input type="number" min="1" max="${totalPages}" value="${page}" data-pg-jump-input="1" class="w-14 text-center text-xs font-mono font-extrabold text-teal-800 bg-transparent focus:outline-none" aria-label="رقم الصفحة" />
-              <span class="text-[11px] text-slate-400 font-mono">/ ${totalPages.toLocaleString('en-US')}</span>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <span class="font-semibold text-slate-600">عرض <strong>${from.toLocaleString('en-US')}–${to.toLocaleString('en-US')}</strong> من <strong>${totalItems.toLocaleString('en-US')}</strong></span>
+            <span class="font-mono font-bold text-teal-700">${page} / ${totalPages.toLocaleString('en-US')}</span>
+          </div>
+          <div class="flex items-center justify-between gap-1 flex-nowrap overflow-x-auto">
+            <button type="button" data-pg-act="first" ${page <= 1 ? 'disabled' : ''} title="الأولى" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40 shrink-0">«</button>
+            <button type="button" data-pg-act="prev" ${page <= 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40 shrink-0">السابق</button>
+            <div class="inline-flex items-center gap-1 bg-white border border-teal-400 rounded-lg px-1 py-0.5 shrink-0">
+              <input type="number" min="1" max="${totalPages}" value="${page}" data-pg-jump-input="1" class="w-12 text-center text-xs font-mono font-extrabold text-teal-800 bg-transparent focus:outline-none" aria-label="رقم الصفحة" />
               <button type="button" data-pg-act="jump" class="px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold">انتقال</button>
             </div>
-            <button type="button" data-pg-act="next" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">التالي</button>
-            <button type="button" data-pg-act="last" ${page >= totalPages ? 'disabled' : ''} title="الأخيرة" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">»</button>
+            <button type="button" data-pg-act="next" ${page >= totalPages ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40 shrink-0">التالي</button>
+            <button type="button" data-pg-act="last" ${page >= totalPages ? 'disabled' : ''} title="الأخيرة" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40 shrink-0">»</button>
           </div>
         </div>
       `;
@@ -10316,9 +10317,9 @@
     };
 
     // Initial render for updated layouts
-    renderDictionaryTab();
-    renderBatchesSection();
-    renderRecordsTab();
+    try { renderDictionaryTab(); } catch (_e) { console.error(_e); }
+    try { renderBatchesSection(); } catch (_e) { console.error(_e); }
+    try { renderRecordsTab(); } catch (_e) { console.error(_e); }
 
   
     // ==================== NO EXPIRY TOGGLE («بدون صلاحية») ====================
@@ -10793,9 +10794,9 @@
     }
 
     // Re-run sort bars & initial paginated render on load
-    renderRecordsTab();
-    if (typeof renderRecallWatchlist === 'function') renderRecallWatchlist();
-    if (typeof renderRecordsSearch === 'function') renderRecordsSearch();
+    try { renderRecordsTab(); } catch (_e) { console.error(_e); }
+    try { if (typeof renderRecallWatchlist === 'function') renderRecallWatchlist(); } catch (_e) { console.error(_e); }
+    try { if (typeof renderRecordsSearch === 'function') renderRecordsSearch(); } catch (_e) { console.error(_e); }
 
   
     // ==================== #1 INDEXEDDB STORAGE LAYER (10,000+ SKUs) ====================
@@ -11165,8 +11166,7 @@
       });
     });
 
-    // Re-render reconcile with new enhancements
-    renderReconcileTab();
+    try { renderReconcileTab(); } catch (_e) { console.error(_e); }
 
   
     // ==================== «حفظ + باتش/صلاحية أخرى لنفس الصنف» ====================
@@ -11707,6 +11707,7 @@
                 ${r.diff !== 0 ? `<button type="button" data-recount-code="${escapeHtml(r.barcode)}" data-recount-name="${escapeHtml(r.name || '')}" data-recount-sys="${r.netSystemQty}" data-recount-act="${r.actualQty}" data-recount-diff="${r.diff}" class="quick-recount-btn w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 inline-flex items-center justify-center text-xs font-extrabold" title="إضافة إلى قائمة إعادة العدّ السريعة" aria-label="إعادة عدّ">🔄</button>` : ''}
                 <button type="button" data-rec-act-edit="${escapeHtml(r.barcode)}" title="تعديل" class="rec-act-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
                 <button type="button" data-rec-act-det="${escapeHtml(r.barcode)}" title="التفاصيل" class="rec-act-det-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-extrabold">!</button>
+                <button type="button" data-rec-act-qr="${escapeHtml(r.barcode)}" data-rec-act-name="${escapeHtml(r.name || '')}" title="رمز QR وحالة اللستة" class="rec-act-qr-btn px-1.5 h-7 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 inline-flex items-center justify-center text-[10px] font-extrabold">QR</button>
                 <button type="button" data-rec-act-addsys="${escapeHtml(r.barcode)}" title="إضافة لرصيد السيستم + QR" class="rec-act-addsys-btn w-7 h-7 rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-300 inline-flex items-center justify-center text-xs font-extrabold">➕</button>
               </div>
             </td>
@@ -11727,6 +11728,11 @@
     };
 
     document.getElementById('reconcile-table-body')?.addEventListener('click', (e) => {
+      const qrBtn = e.target.closest('.rec-act-qr-btn');
+      if (qrBtn) {
+        if (typeof window.openProductQrModal === 'function') window.openProductQrModal(qrBtn.dataset.recActQr, qrBtn.dataset.recActName || '');
+        return;
+      }
       const detBtn = e.target.closest('.rec-act-det-btn');
       if (detBtn) { openReconcileDetailsModal(detBtn.dataset.recActDet); return; }
 
@@ -17440,6 +17446,145 @@ const QRGen = (function() {
         if (typeof showToast === 'function') showToast(newVal ? 'تم الحفظ وإضافة الصنف للستة ⭐' : 'تم الحفظ وإزالة الصنف من اللستة', 'success');
         closeModal();
       });
+    })();
+  </script>
+
+
+  <!-- ==================== v17 INDEPENDENT GUARANTEE SCRIPT ==================== -->
+  <script>
+    (function ensureSpeedPickerAndHeaderV17() {
+      // 1. Guarantee Expiry Speed Picker initializes and shows live month/year badges (never "—")
+      function bindSpeedPickerIndependent() {
+        var mSel = document.getElementById('actual-exp-month');
+        var ySel = document.getElementById('actual-exp-year');
+        var mBadge = document.getElementById('sp-month-badge');
+        var yBadge = document.getElementById('sp-year-badge');
+        if (!mSel || !ySel) return;
+
+        // Ensure dropdowns have options
+        if (!mSel.options.length) {
+          var arMonths = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+          arMonths.forEach(function(nm, idx) {
+            var opt = document.createElement('option');
+            opt.value = String(idx + 1);
+            opt.textContent = (idx + 1) + ' - ' + nm;
+            mSel.appendChild(opt);
+          });
+        }
+        if (!ySel.options.length) {
+          var cy = new Date().getFullYear();
+          for (var y = cy - 1; y <= cy + 10; y++) {
+            var yo = document.createElement('option');
+            yo.value = String(y);
+            yo.textContent = String(y);
+            ySel.appendChild(yo);
+          }
+        }
+        if (!mSel.value) mSel.value = String(new Date().getMonth() + 1);
+        if (!ySel.value) ySel.value = String(new Date().getFullYear() + 1);
+
+        var syncBadges = function() {
+          var mv = parseInt(mSel.value, 10) || 0;
+          var yv = String(ySel.value || '');
+          if (mBadge) mBadge.textContent = (mv >= 1 && mv <= 12) ? ('شهر ' + mv) : '—';
+          if (yBadge) yBadge.textContent = yv || '—';
+          document.querySelectorAll('.sp-month-btn').forEach(function(btn) {
+            var bv = parseInt(btn.getAttribute('data-sp-month'), 10);
+            var active = bv === mv;
+            btn.classList.toggle('bg-teal-600', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('border-teal-700', active);
+            btn.classList.toggle('bg-white', !active);
+          });
+          document.querySelectorAll('.sp-year-btn').forEach(function(btn) {
+            var active = String(btn.getAttribute('data-sp-year')) === yv;
+            btn.classList.toggle('bg-sky-600', active);
+            btn.classList.toggle('text-white', active);
+            btn.classList.toggle('border-sky-700', active);
+            btn.classList.toggle('bg-white', !active);
+          });
+        };
+
+        if (!mSel.dataset.v17SpBound) {
+          mSel.dataset.v17SpBound = '1';
+          var lastTap = 0;
+          var setM = function(val) {
+            var c = Math.min(12, Math.max(1, val));
+            var plain = String(c);
+            var pad = c < 10 ? ('0' + c) : plain;
+            var opts = Array.from(mSel.options).map(function(o) { return o.value; });
+            mSel.value = opts.indexOf(plain) >= 0 ? plain : (opts.indexOf(pad) >= 0 ? pad : plain);
+            mSel.dispatchEvent(new Event('change', { bubbles: true }));
+            syncBadges();
+          };
+          var setY = function(yr) {
+            var c = Math.min(2045, Math.max(2020, parseInt(yr, 10) || new Date().getFullYear()));
+            var ys = String(c);
+            if (!Array.from(ySel.options).some(function(o) { return o.value === ys; })) {
+              var opt = document.createElement('option');
+              opt.value = ys; opt.textContent = ys;
+              ySel.appendChild(opt);
+            }
+            ySel.value = ys;
+            ySel.dispatchEvent(new Event('change', { bubbles: true }));
+            syncBadges();
+          };
+
+          // Bind only if main speed picker didn't already bind
+          if (typeof window._syncExpirySpeedPickerUI !== 'function') {
+            document.querySelectorAll('.sp-month-btn').forEach(function(btn) {
+              btn.addEventListener('click', function() {
+                var v = parseInt(btn.getAttribute('data-sp-month'), 10) || 1;
+                var now = Date.now();
+                var cur = parseInt(mSel.value, 10) || 0;
+                if (now - lastTap < 1800 && cur > 0) setM(cur + v);
+                else setM(v);
+                lastTap = now;
+              });
+            });
+            document.getElementById('sp-month-dec')?.addEventListener('click', function() {
+              var cur = parseInt(mSel.value, 10) || 1;
+              setM(cur <= 1 ? 12 : cur - 1);
+            });
+            document.getElementById('sp-month-inc')?.addEventListener('click', function() {
+              var cur = parseInt(mSel.value, 10) || 0;
+              setM(cur >= 12 ? 1 : cur + 1);
+            });
+            document.getElementById('sp-month-clear')?.addEventListener('click', function() {
+              lastTap = 0; mSel.value = '';
+              mSel.dispatchEvent(new Event('change', { bubbles: true }));
+              syncBadges();
+            });
+            document.querySelectorAll('.sp-year-btn').forEach(function(btn) {
+              btn.addEventListener('click', function() { setY(btn.getAttribute('data-sp-year')); });
+            });
+            document.getElementById('sp-year-dec')?.addEventListener('click', function() {
+              setY((parseInt(ySel.value, 10) || new Date().getFullYear()) - 1);
+            });
+            document.getElementById('sp-year-inc')?.addEventListener('click', function() {
+              setY((parseInt(ySel.value, 10) || new Date().getFullYear()) + 1);
+            });
+            window._syncExpirySpeedPickerUI = syncBadges;
+          }
+          mSel.addEventListener('change', syncBadges);
+          ySel.addEventListener('change', syncBadges);
+        }
+        syncBadges();
+      }
+
+      // 2. Fallback dark mode toggle if main listener was never reached
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() { setTimeout(bindSpeedPickerIndependent, 30); });
+      } else {
+        setTimeout(bindSpeedPickerIndependent, 30);
+      }
+
+      // 3. Ensure Service Worker checks for updates immediately
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration().then(function(reg) {
+          if (reg && reg.update) reg.update().catch(function(){});
+        }).catch(function(){});
+      }
     })();
   </script>
 
