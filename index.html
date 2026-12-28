@@ -173,7 +173,6 @@
       .main-tab-panel:not(.hidden) { display: block !important; }
     }
   </style>
-  <link rel="manifest" href="./manifest.json" />
 </head>
 <body class="min-h-screen flex flex-col pb-20 md:pb-8">
 
@@ -4677,6 +4676,7 @@
           <button type="button" data-action="edit" data-type="${type}" data-id="${id}" title="تعديل" class="row-action-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold transition">✏️</button>
           <button type="button" data-action="delete" data-type="${type}" data-id="${id}" title="حذف" class="row-action-btn w-7 h-7 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 inline-flex items-center justify-center text-xs font-bold transition">✕</button>
           <button type="button" data-action="details" data-type="${type}" data-id="${id}" title="التفاصيل" class="row-action-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-black transition">!</button>
+          <button type="button" data-action="qr" data-type="${type}" data-id="${id}" title="رمز QR وحالة اللستة" class="row-action-btn px-1.5 h-7 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 inline-flex items-center justify-center text-[10px] font-extrabold transition">QR</button>
           <button type="button" data-action="archive" data-type="${type}" data-id="${id}" title="نقل للأرشيف" class="row-action-btn w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 inline-flex items-center justify-center text-xs font-bold transition">📦</button>
         </div>
       `;
@@ -4712,6 +4712,8 @@
             openDetailsModal(type, item);
           } else if (action === 'edit') {
             openEditModal(type, item);
+          } else if (action === 'qr') {
+            if (typeof window.openProductQrModal === 'function') window.openProductQrModal(item.barcode, item.name || '');
           } else if (action === 'archive') {
             openArchiveModal(type, item);
           }
@@ -6959,6 +6961,7 @@
               <button type="button" data-dict-edit="${escapeHtml(item.barcode)}" title="تعديل" class="dict-edit-btn w-8 h-8 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 inline-flex items-center justify-center text-sm font-bold">✏️</button>
               <button type="button" data-dict-del="${escapeHtml(item.barcode)}" title="حذف" class="dict-del-btn w-8 h-8 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 inline-flex items-center justify-center text-sm font-bold">✕</button>
               <button type="button" data-dict-info="${escapeHtml(item.barcode)}" title="تفاصيل" class="dict-info-btn w-8 h-8 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 inline-flex items-center justify-center text-sm font-extrabold">!</button>
+              <button type="button" data-dict-qr="${escapeHtml(item.barcode)}" title="رمز QR وحالة اللستة" class="dict-qr-btn px-1.5 h-8 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 inline-flex items-center justify-center text-[10px] font-extrabold">QR</button>
             </div>
           </td>
         </tr>
@@ -9232,8 +9235,8 @@
 
 
     // ==================== GLOBAL PAGINATION (20 ITEMS / PAGE) ====================
-    const PAGE_SIZE = 20;
-    const pagerState = {};
+    var PAGE_SIZE = 20;
+    var pagerState = pagerState || {};
 
     function paginateList(list, key) {
       const total = list.length;
@@ -9262,14 +9265,33 @@
       el.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
           <div class="font-semibold text-slate-600">عرض <strong>${from}–${to}</strong> من <strong>${totalItems}</strong> صنف (صفحة ${page} من ${totalPages})</div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-pg-act="first" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">«</button>
             <button type="button" data-pg-act="prev" ${page <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">السابق</button>
+            <div class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-1.5 py-0.5">
+              <span class="text-[11px] text-slate-500 font-semibold">صفحة</span>
+              <input type="number" min="1" max="${totalPages}" value="${page}" data-pg-jump-input="1" class="w-14 text-center text-xs font-mono font-bold text-slate-800 bg-transparent focus:outline-none" aria-label="رقم الصفحة" />
+              <span class="text-[11px] text-slate-400">/ ${totalPages}</span>
+              <button type="button" data-pg-act="jump" class="px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold">انتقال</button>
+            </div>
             <button type="button" data-pg-act="next" ${page >= totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">التالي</button>
             <button type="button" data-pg-act="last" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">»</button>
           </div>
         </div>
       `;
+      const jumpInput = el.querySelector('[data-pg-jump-input]');
+      const doJump = () => {
+        const raw = parseInt(jumpInput ? jumpInput.value : '', 10);
+        if (!isNaN(raw)) {
+          pagerState[key] = Math.min(Math.max(1, raw), totalPages);
+          onChangeFn();
+        }
+      };
+      if (jumpInput) {
+        jumpInput.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); doJump(); }
+        });
+      }
       el.querySelectorAll('[data-pg-act]').forEach(btn => {
         btn.addEventListener('click', () => {
           const act = btn.dataset.pgAct;
@@ -9277,6 +9299,7 @@
           else if (act === 'prev') pagerState[key] = Math.max(1, page - 1);
           else if (act === 'next') pagerState[key] = Math.min(totalPages, page + 1);
           else if (act === 'last') pagerState[key] = totalPages;
+          else if (act === 'jump') { doJump(); return; }
           onChangeFn();
         });
       });
@@ -9759,6 +9782,13 @@
       `;
       document.getElementById('dict-info-modal').classList.remove('hidden');
     });
+    document.getElementById('dict-list-tbody')?.addEventListener('click', e => {
+      const qrBtn = e.target.closest('.dict-qr-btn');
+      if (!qrBtn) return;
+      const code = qrBtn.dataset.dictQr;
+      const item = lookupDictionaryEntry(code);
+      if (typeof window.openProductQrModal === 'function') window.openProductQrModal(code, item ? item.name : '');
+    });
     const closeDictInfo = () => document.getElementById('dict-info-modal')?.classList.add('hidden');
     document.getElementById('dict-info-close')?.addEventListener('click', closeDictInfo);
     document.getElementById('dict-info-ok')?.addEventListener('click', closeDictInfo);
@@ -9799,7 +9829,7 @@
     });
 
     // ==================== UNIFIED SORTING + 20-ITEM PAGINATION ====================
-    const sortState = {};
+    var sortState = {};
     const SORT_FIELDS = [
       { v: 'default', l: 'الافتراضي' },
       { v: 'name', l: 'اسم الصنف' },
@@ -10274,6 +10304,7 @@
 
     // ==================== DATA-LEVEL SORT HELPER (FAST FOR 10,000+ ITEMS) ====================
     function sortDataArray(arr, sortKey) {
+      if (!sortState) sortState = {};
       const st = sortState[sortKey];
       if (!st || st.field === 'default') return arr;
       const dir = st.dir === 'desc' ? -1 : 1;
@@ -12930,6 +12961,7 @@ const QRGen = (function() {
     }
 
     function renderPaceTracker() {
+      if (!state.paceConfig || typeof state.paceConfig !== "object") state.paceConfig = { totalItems: Math.max(32000, (state.dictionary || []).length, (state.system || []).length), totalDays: 7 };
       const targetEl = document.getElementById('stk-total-target');
       const daysEl = document.getElementById('stk-total-days');
       const totalTarget = Math.max(1, parseInt(targetEl?.value || state.paceConfig.totalItems, 10) || 32000);
@@ -16198,6 +16230,7 @@ const QRGen = (function() {
             <div class="inline-flex items-center gap-1">
               <button type="button" data-focus-edit="${escapeHtml(d.barcode)}" title="تعديل الصنف" class="focus-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
               <button type="button" data-focus-det="${escapeHtml(d.barcode)}" title="التفاصيل" class="focus-det-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-extrabold">!</button>
+              <button type="button" data-focus-qr="${escapeHtml(d.barcode)}" title="رمز QR وحالة اللستة" class="focus-qr-btn px-1.5 h-7 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 inline-flex items-center justify-center text-[10px] font-extrabold">QR</button>
               <button type="button" data-unfocus-gtin="${escapeHtml(d.barcode)}" title="إزالة من اللستة" class="unfocus-row-btn w-7 h-7 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 inline-flex items-center justify-center text-xs font-bold">✕</button>
             </div>
           </td>
@@ -16248,6 +16281,13 @@ const QRGen = (function() {
             const bEl = document.getElementById('dict-barcode');
             if (bEl) { bEl.value = hit.barcode; bEl.dispatchEvent(new Event('input', { bubbles: true })); }
           }
+          return;
+        }
+        const qrBtn = e.target.closest('.focus-qr-btn');
+        if (qrBtn) {
+          const code = qrBtn.dataset.focusQr;
+          const hit = findByCode(code);
+          if (typeof window.openProductQrModal === 'function') window.openProductQrModal(code, hit ? hit.name : '');
           return;
         }
         const detBtn = e.target.closest('.focus-det-btn');
@@ -16786,6 +16826,7 @@ const QRGen = (function() {
               <div class="inline-flex items-center gap-1">
                 <button type="button" data-rf-edit="${escapeHtml(r.barcode)}" title="تعديل" class="rf-edit-btn w-7 h-7 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 inline-flex items-center justify-center text-xs font-bold">✏️</button>
                 <button type="button" data-rf-det="${escapeHtml(r.barcode)}" title="التفاصيل" class="rf-det-btn w-7 h-7 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 inline-flex items-center justify-center text-xs font-extrabold">!</button>
+                <button type="button" data-rf-qr="${escapeHtml(r.barcode)}" title="رمز QR وحالة اللستة" class="rf-qr-btn px-1.5 h-7 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 inline-flex items-center justify-center text-[10px] font-extrabold">QR</button>
                 <button type="button" data-rf-unfocus="${escapeHtml(r.barcode)}" title="إزالة من اللستة" class="rf-unfocus-btn w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 inline-flex items-center justify-center text-xs font-bold">✕</button>
               </div>
             </td>
@@ -16830,6 +16871,13 @@ const QRGen = (function() {
           if (actItem && typeof openEditModal === 'function') openEditModal('actual', actItem);
           else if (sysItem && typeof openEditModal === 'function') openEditModal('system', sysItem);
           else if (typeof openReconcileDetailsModal === 'function') openReconcileDetailsModal(editBtn.dataset.rfEdit);
+          return;
+        }
+        const qrBtn = e.target.closest('.rf-qr-btn');
+        if (qrBtn) {
+          const code = qrBtn.dataset.rfQr;
+          const entry = typeof lookupDictionaryEntry === 'function' ? lookupDictionaryEntry(code) : null;
+          if (typeof window.openProductQrModal === 'function') window.openProductQrModal(code, entry ? entry.name : '');
           return;
         }
         const detBtn = e.target.closest('.rf-det-btn');
@@ -16987,7 +17035,7 @@ const QRGen = (function() {
     })();
 
     // === 11. Cycle Counting (نظام الجرد الدوري الجزئي) ===
-    const CYCLE_DAYS = [
+    var CYCLE_DAYS = [
       { id: 'sat', name: 'السبت', jsDay: 6 },
       { id: 'sun', name: 'الأحد', jsDay: 0 },
       { id: 'mon', name: 'الإثنين', jsDay: 1 },
@@ -17191,5 +17239,141 @@ const QRGen = (function() {
     })();
 
   </script>
+
+  <!-- ==================== PRODUCT QR & FOCUS LIST MODAL (v14) ==================== -->
+  <div id="product-qr-modal" class="hidden fixed inset-0 z-[120] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+      <div class="px-4 py-3 bg-violet-700 text-white flex items-center justify-between">
+        <div class="font-extrabold text-sm">📱 رمز QR وحالة اللستة</div>
+        <button type="button" id="pqr-close-btn" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 inline-flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-center">
+        <div id="pqr-name" class="font-extrabold text-slate-900 text-sm">—</div>
+        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-mono">
+          <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700">GTIN: <strong id="pqr-barcode">—</strong></span>
+          <span id="pqr-ph-wrap" class="hidden px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-700">صيدلية: <strong id="pqr-ph-barcode">—</strong></span>
+        </div>
+        <div id="pqr-qr-box" class="mx-auto flex items-center justify-center bg-white border border-slate-200 rounded-xl p-3 min-h-[176px] w-fit"></div>
+        <label class="flex items-center justify-center gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="pqr-is-focus" class="w-4 h-4 accent-amber-600 rounded" />
+          <span class="text-xs font-extrabold text-amber-900">⭐ صنف من اللستة (عمولة / تركيز بيع)</span>
+        </label>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="pqr-save-btn" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold shadow-sm">💾 حفظ</button>
+          <button type="button" id="pqr-cancel-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function initProductQrModal() {
+      var _pqrBarcode = '';
+      var _pqrName = '';
+      function normCode(s) {
+        return String(s || '').trim().replace(/^0+/, '') || String(s || '').trim();
+      }
+      function closeModal() {
+        var m = document.getElementById('product-qr-modal');
+        if (m) m.classList.add('hidden');
+      }
+      window.openProductQrModal = function(barcode, fallbackName) {
+        var code = String(barcode || '').trim();
+        if (!code) return;
+        _pqrBarcode = code;
+        var entry = (typeof lookupDictionaryEntry === 'function') ? lookupDictionaryEntry(code) : null;
+        if (!entry && Array.isArray(state.dictionary)) {
+          var nc = normCode(code);
+          entry = state.dictionary.find(function(d) {
+            return d && (normCode(d.barcode) === nc || (d.pharmacyBarcode && normCode(d.pharmacyBarcode) === nc));
+          }) || null;
+        }
+        var nc2 = normCode(code);
+        var actHit = Array.isArray(state.actual) ? state.actual.find(function(x) { return x && normCode(x.barcode) === nc2; }) : null;
+        var sysHit = Array.isArray(state.system) ? state.system.find(function(x) { return x && normCode(x.barcode) === nc2; }) : null;
+        _pqrName = (entry && entry.name) || fallbackName || (actHit && actHit.name) || (sysHit && sysHit.name) || 'بدون اسم';
+
+        var nameEl = document.getElementById('pqr-name');
+        var bcEl = document.getElementById('pqr-barcode');
+        var phWrap = document.getElementById('pqr-ph-wrap');
+        var phEl = document.getElementById('pqr-ph-barcode');
+        var focusCb = document.getElementById('pqr-is-focus');
+        var qrBox = document.getElementById('pqr-qr-box');
+
+        if (nameEl) nameEl.textContent = _pqrName;
+        if (bcEl) bcEl.textContent = code;
+        if (phWrap && phEl) {
+          if (entry && entry.pharmacyBarcode) {
+            phEl.textContent = entry.pharmacyBarcode;
+            phWrap.classList.remove('hidden');
+          } else {
+            phWrap.classList.add('hidden');
+          }
+        }
+        var isFocus = Boolean((entry && entry.isFocusList) || (actHit && actHit.isFocusList) || (sysHit && sysHit.isFocusList));
+        if (focusCb) focusCb.checked = isFocus;
+
+        if (qrBox) {
+          qrBox.innerHTML = '';
+          if (typeof QRCode === 'function') {
+            try {
+              new QRCode(qrBox, { text: code, width: 156, height: 156, correctLevel: QRCode.CorrectLevel.M });
+            } catch (err) {
+              qrBox.innerHTML = '<div class="font-mono text-sm font-bold text-slate-700 p-4">' + (typeof escapeHtml === 'function' ? escapeHtml(code) : code) + '</div>';
+            }
+          } else {
+            qrBox.innerHTML = '<div class="font-mono text-xs text-center text-slate-600 p-3">QR غير متاح بدون إنترنت<br><strong class="text-base text-slate-900">' + (typeof escapeHtml === 'function' ? escapeHtml(code) : code) + '</strong></div>';
+          }
+        }
+        var modal = document.getElementById('product-qr-modal');
+        if (modal) modal.classList.remove('hidden');
+      };
+
+      document.getElementById('pqr-close-btn')?.addEventListener('click', closeModal);
+      document.getElementById('pqr-cancel-btn')?.addEventListener('click', closeModal);
+      document.getElementById('product-qr-modal')?.addEventListener('click', function(ev) {
+        if (ev.target && ev.target.id === 'product-qr-modal') closeModal();
+      });
+      document.getElementById('pqr-save-btn')?.addEventListener('click', function() {
+        if (!_pqrBarcode) return;
+        var focusCb = document.getElementById('pqr-is-focus');
+        var newVal = Boolean(focusCb && focusCb.checked);
+        var nc = normCode(_pqrBarcode);
+        if (!Array.isArray(state.dictionary)) state.dictionary = [];
+        var found = false;
+        state.dictionary.forEach(function(d) {
+          if (d && (normCode(d.barcode) === nc || (d.pharmacyBarcode && normCode(d.pharmacyBarcode) === nc))) {
+            d.isFocusList = newVal;
+            d.updatedAt = new Date().toISOString();
+            found = true;
+          }
+        });
+        if (!found) {
+          state.dictionary.unshift({
+            barcode: _pqrBarcode,
+            name: _pqrName || 'بدون اسم',
+            pharmacyBarcode: '',
+            isFocusList: newVal,
+            updatedAt: new Date().toISOString()
+          });
+        }
+        if (Array.isArray(state.actual)) {
+          state.actual.forEach(function(x) { if (x && normCode(x.barcode) === nc) x.isFocusList = newVal; });
+        }
+        if (Array.isArray(state.system)) {
+          state.system.forEach(function(x) { if (x && normCode(x.barcode) === nc) x.isFocusList = newVal; });
+        }
+        if (typeof rebuildDictIndex === 'function') rebuildDictIndex();
+        if (typeof saveState === 'function') saveState();
+        if (typeof renderFocusListTab === 'function') renderFocusListTab();
+        if (typeof renderRecordsFocusTab === 'function') renderRecordsFocusTab();
+        if (typeof renderDictionaryTable === 'function') renderDictionaryTable();
+        if (typeof renderReconcileTab === 'function') renderReconcileTab();
+        if (typeof refreshAll === 'function') refreshAll();
+        if (typeof showToast === 'function') showToast(newVal ? 'تم الحفظ وإضافة الصنف للستة ⭐' : 'تم الحفظ وإزالة الصنف من اللستة', 'success');
+        closeModal();
+      });
+    })();
+  </script>
+
 </body>
 </html>
