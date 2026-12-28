@@ -4920,8 +4920,8 @@
         showToast(`✅ تمت إضافة "${savedVal}" وحفظها في قائمة ${meta.label}`);
       };
 
-      addBtn.addEventListener('click', commitManual);
-      manualInput.addEventListener('keydown', (e) => {
+      addBtn?.addEventListener('click', commitManual);
+      manualInput?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
           commitManual();
@@ -4939,9 +4939,9 @@
       container.innerHTML = '';
       FIELD_META.forEach(meta => {
         const wrap = buildDropdownFieldWithManual(meta);
-        const sel = wrap.querySelector('select[data-dd-key]');
-        if (prevVals[meta.key]) sel.value = prevVals[meta.key];
-        container.appendChild(wrap);
+        const sel = wrap ? wrap.querySelector('select[data-dd-key]') : null;
+        if (sel && prevVals[meta.key]) sel.value = prevVals[meta.key];
+        if (wrap) container.appendChild(wrap);
       });
     }
 
@@ -5010,7 +5010,7 @@
             <button type="button" class="add-opt-btn px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold" data-add-key="${meta.key}">إضافة</button>
           </div>
         `;
-        grid.appendChild(box);
+        if (grid) grid.appendChild(box);
       });
 
       card.querySelectorAll('.add-opt-btn').forEach(btn => {
@@ -14751,10 +14751,10 @@ const QRGen = (function() {
       if (typeof refreshAll === 'function') {
         const _origRefreshAllForLogs = refreshAll;
         refreshAll = function() {
-          invalidateFefoCache();
-          _origRefreshAllForLogs.apply(this, arguments);
-          renderEntityLogTable('actual');
-          renderEntityLogTable('system');
+          try { invalidateFefoCache(); } catch (_e) {}
+          try { _origRefreshAllForLogs.apply(this, arguments); } catch (_e) { console.error('refreshAll logs err:', _e); }
+          try { renderEntityLogTable('actual'); } catch (_e) {}
+          try { renderEntityLogTable('system'); } catch (_e) {}
         };
       }
 
@@ -15019,10 +15019,10 @@ const QRGen = (function() {
     if (typeof refreshAll === 'function') {
       const _origRefBundle = refreshAll;
       refreshAll = function() {
-        _origRefBundle.apply(this, arguments);
-        renderActualRecent5();
-        renderMonthlyExpirySummary();
-        renderDictIncompleteTable();
+        try { _origRefBundle.apply(this, arguments); } catch (_e) { console.error('refreshAll bundle err:', _e); }
+        try { renderActualRecent5(); } catch (_e) {}
+        try { renderMonthlyExpirySummary(); } catch (_e) {}
+        try { renderDictIncompleteTable(); } catch (_e) {}
       };
     }
     if (typeof renderDictionaryTab === 'function') {
@@ -15727,8 +15727,8 @@ const QRGen = (function() {
       if (typeof refreshAll === 'function') {
         const _origRefreshForShift = refreshAll;
         refreshAll = function() {
-          _origRefreshForShift.apply(this, arguments);
-          renderShiftSummary();
+          try { _origRefreshForShift.apply(this, arguments); } catch (_e) { console.error('refreshAll shift err:', _e); }
+          try { renderShiftSummary(); } catch (_e) {}
         };
       }
 
@@ -16645,7 +16645,12 @@ const QRGen = (function() {
 
       if (typeof refreshAll === 'function') {
         const _origRefVSM = refreshAll;
-        refreshAll = function() { _origRefVSM.apply(this, arguments); renderVSM(); renderRQ(); renderFocusListTab(); };
+        refreshAll = function() {
+        try { _origRefVSM.apply(this, arguments); } catch (_e) { console.error('refreshAll base err:', _e); }
+        try { renderVSM(); } catch (_e) {}
+        try { renderRQ(); } catch (_e) {}
+        try { if (typeof renderFocusListTab === 'function') renderFocusListTab(); } catch (_e) {}
+      };
       }
       renderVSM();
       renderRQ();
@@ -17584,6 +17589,147 @@ const QRGen = (function() {
         navigator.serviceWorker.getRegistration().then(function(reg) {
           if (reg && reg.update) reg.update().catch(function(){});
         }).catch(function(){});
+      }
+    })();
+  </script>
+
+
+  <!-- ==================== v18 ZERO-DEPENDENCY DELEGATED GUARANTEE ==================== -->
+  <script>
+    (function ensureControlsV18() {
+      function normDigits(s) {
+        return String(s || '')
+          .replace(/[٠-٩]/g, function(d) { return String(d.charCodeAt(0) - 1632); })
+          .replace(/[۰-۹]/g, function(d) { return String(d.charCodeAt(0) - 1776); });
+      }
+
+      // 1. GUARANTEED QUICK QTY (+1/+5/+10/+20/-1/مسح) — works even if main script halted earlier
+      document.addEventListener('click', function(e) {
+        var qb = e.target && e.target.closest ? e.target.closest('.quick-qty-btn') : null;
+        if (!qb) return;
+        // Skip if main script handler already handled this exact event
+        if (e._v18QtyDone) return;
+        var prefix = qb.getAttribute('data-quick-qty');
+        var inp = document.getElementById(prefix + '-qty');
+        if (!inp) return;
+        // Record value before microtask to detect if main listener changed it
+        var beforeVal = inp.value;
+        e._v18QtyDone = true;
+        setTimeout(function() {
+          if (inp.value !== beforeVal) return; // main listener already worked!
+          if (qb.getAttribute('data-qty-reset')) {
+            inp.value = '';
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.focus();
+            return;
+          }
+          var add = parseInt(qb.getAttribute('data-add'), 10);
+          if (isNaN(add)) return;
+          var cur = parseInt(normDigits(beforeVal), 10);
+          var base = (isNaN(cur) || cur < 0) ? 0 : cur;
+          var next = Math.max(1, base + add);
+          inp.value = String(next);
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+        }, 0);
+      }, false);
+
+      // 2. GUARANTEED HEADER 6 BUTTONS (safe fallback only if main handler didn't act)
+      var wakeLockRef = null;
+      document.addEventListener('click', function(e) {
+        var target = e.target && e.target.closest ? e.target : null;
+        if (!target) return;
+
+        var darkBtn = target.closest('#dark-mode-toggle-btn');
+        if (darkBtn) {
+          var hadDark = document.body.classList.contains('dark-mode') || document.documentElement.classList.contains('dark-mode');
+          setTimeout(function() {
+            var nowDark = document.body.classList.contains('dark-mode') || document.documentElement.classList.contains('dark-mode');
+            if (nowDark !== hadDark) return;
+            var nextDark = !hadDark;
+            document.body.classList.toggle('dark-mode', nextDark);
+            document.documentElement.classList.toggle('dark-mode', nextDark);
+            try { localStorage.setItem('pharmacy_dark_mode', nextDark ? 'on' : 'off'); } catch (_e) {}
+            darkBtn.textContent = nextDark ? '☀️' : '🌙';
+          }, 0);
+          return;
+        }
+
+        var batBtn = target.closest('#battery-saver-toggle-btn');
+        if (batBtn) {
+          var hadBat = document.body.classList.contains('battery-saver-mode');
+          setTimeout(function() {
+            if (document.body.classList.contains('battery-saver-mode') !== hadBat) return;
+            var nextBat = !hadBat;
+            document.body.classList.toggle('battery-saver-mode', nextBat);
+            batBtn.classList.toggle('bg-emerald-400', nextBat);
+            batBtn.classList.toggle('text-slate-900', nextBat);
+          }, 0);
+          return;
+        }
+
+        var wakeBtn = target.closest('#wakelock-toggle-btn');
+        if (wakeBtn && navigator.wakeLock && navigator.wakeLock.request) {
+          setTimeout(function() {
+            if (wakeLockRef) {
+              wakeLockRef.release().catch(function(){});
+              wakeLockRef = null;
+              wakeBtn.classList.remove('bg-emerald-400');
+            } else {
+              navigator.wakeLock.request('screen').then(function(l) {
+                wakeLockRef = l;
+                wakeBtn.classList.add('bg-emerald-400');
+              }).catch(function(){});
+            }
+          }, 0);
+          return;
+        }
+
+        var spotBtn = target.closest('#spotlight-open-btn');
+        if (spotBtn) {
+          setTimeout(function() {
+            var m = document.getElementById('spotlight-modal');
+            if (m && m.classList.contains('hidden')) {
+              m.classList.remove('hidden');
+              var inp = document.getElementById('spotlight-input');
+              if (inp) inp.focus();
+            }
+          }, 0);
+          return;
+        }
+
+        var qlBtn = target.closest('#quick-lookup-open-btn');
+        if (qlBtn) {
+          setTimeout(function() {
+            var m = document.getElementById('quick-lookup-modal');
+            if (m && m.classList.contains('hidden')) {
+              m.classList.remove('hidden');
+              var inp = document.getElementById('quick-lookup-input');
+              if (inp) inp.focus();
+            }
+          }, 0);
+          return;
+        }
+
+        var sndBtn = target.closest('#sound-toggle-btn');
+        if (sndBtn) {
+          var prevTxt = sndBtn.textContent;
+          setTimeout(function() {
+            if (sndBtn.textContent !== prevTxt) return;
+            var muted = prevTxt.indexOf('🔇') >= 0;
+            sndBtn.textContent = muted ? '🔊' : '🔇';
+            try { localStorage.setItem('pharmacy_sound_enabled', muted ? 'on' : 'off'); } catch (_e) {}
+          }, 0);
+        }
+      }, false);
+
+      // 3. GUARANTEED RELOAD WHEN NEW SERVICE WORKER ACTIVATES
+      if ('serviceWorker' in navigator) {
+        var _reloading = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function() {
+          if (_reloading) return;
+          _reloading = true;
+          try { window.location.reload(); } catch (_e) {}
+        });
       }
     })();
   </script>
