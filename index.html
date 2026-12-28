@@ -11526,23 +11526,33 @@
     function openRecAddSystemModal(r) {
       const modal = document.getElementById('reconcile-add-system-modal');
       if (!modal || !r) return;
-      document.getElementById('rec-add-sys-barcode').value = r.barcode;
-      document.getElementById('rec-add-sys-name').textContent = `${r.name || 'صنف'} (الفرق الحالي: ${r.diff > 0 ? '+' + r.diff : r.diff})`;
-      document.getElementById('rec-add-sys-gtin-label').textContent = r.barcode;
-      document.getElementById('rec-add-sys-qty').value = r.diff > 0 ? r.diff : 1;
-      document.getElementById('rec-add-sys-batch').value = '';
+      const bcEl = document.getElementById('rec-add-sys-barcode');
+      const nmEl = document.getElementById('rec-add-sys-name');
+      const gtEl = document.getElementById('rec-add-sys-gtin-label');
+      const qEl = document.getElementById('rec-add-sys-qty');
+      const bEl = document.getElementById('rec-add-sys-batch');
+      const fEl = document.getElementById('rec-add-sys-focus');
+      if (bcEl) bcEl.value = r.barcode;
+      if (nmEl) nmEl.textContent = `${r.name || 'صنف'} (الفرق الحالي: ${r.diff > 0 ? '+' + r.diff : r.diff})`;
+      if (gtEl) gtEl.textContent = r.barcode;
+      if (qEl) qEl.value = r.diff > 0 ? r.diff : 1;
+      if (bEl) bEl.value = '';
+      if (fEl) {
+        const dEntry = (typeof lookupDictionaryEntry === 'function') ? lookupDictionaryEntry(r.barcode) : null;
+        fEl.checked = Boolean(r.isFocusList || (dEntry && dEntry.isFocusList));
+      }
 
-      // Populate month/year dropdowns
-      const mSel = document.getElementById('rec-sys-exp-month');
-      const ySel = document.getElementById('rec-sys-exp-year');
+      // Populate month/year dropdowns using real HTML IDs (rec-qr-*)
+      const mSel = document.getElementById('rec-qr-exp-month') || document.getElementById('rec-sys-exp-month');
+      const ySel = document.getElementById('rec-qr-exp-year') || document.getElementById('rec-sys-exp-year');
       const curY = new Date().getFullYear();
-      if (mSel && !mSel.options.length) mSel.innerHTML = MONTHS_AR.map(m => `<option value="${m.v}">${m.n}</option>`).join('');
+      if (mSel && !mSel.options.length && Array.isArray(MONTHS_AR)) mSel.innerHTML = MONTHS_AR.map(m => `<option value="${m.v}">${m.n}</option>`).join('');
       if (ySel && !ySel.options.length) {
         let yh = '';
         for (let y = curY - 1; y <= curY + 10; y++) yh += `<option value="${y}">${y}</option>`;
         ySel.innerHTML = yh;
       }
-      if (typeof setNoExpiryState === 'function') setNoExpiryState('rec-sys', false);
+      if (typeof setNoExpiryState === 'function') setNoExpiryState('rec-qr', false);
 
       // Generate GTIN QR Code
       const qrBox = document.getElementById('rec-add-sys-qr');
@@ -11568,30 +11578,45 @@
 
     document.getElementById('rec-add-sys-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const barcode = document.getElementById('rec-add-sys-barcode').value.trim();
-      const qty = parseInt(document.getElementById('rec-add-sys-qty').value, 10) || 1;
-      const batch = (document.getElementById('rec-add-sys-batch').value || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
-      const noExpiry = !!document.getElementById('rec-sys-no-expiry-btn')?.classList.contains('active-no-exp');
-      const month = noExpiry ? null : parseInt(document.getElementById('rec-sys-exp-month').value, 10);
-      const year = noExpiry ? null : parseInt(document.getElementById('rec-sys-exp-year').value, 10);
-      const expiryDate = noExpiry ? 'NO_EXPIRY' : calcLastDayOfMonth(year, month);
+      const barcode = (document.getElementById('rec-add-sys-barcode')?.value || '').trim();
+      if (!barcode) return;
+      const qty = parseInt(document.getElementById('rec-add-sys-qty')?.value || '1', 10) || 1;
+      const batch = (document.getElementById('rec-add-sys-batch')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9\-_\/.\s]/g, '');
+      const noExpiryBtn = document.getElementById('rec-qr-no-expiry-btn') || document.getElementById('rec-sys-no-expiry-btn');
+      const noExpiry = !!noExpiryBtn?.classList.contains('active-no-exp');
+      const mEl = document.getElementById('rec-qr-exp-month') || document.getElementById('rec-sys-exp-month');
+      const yEl = document.getElementById('rec-qr-exp-year') || document.getElementById('rec-sys-exp-year');
+      const actMatch = (state.actual || []).find(a => a && String(a.barcode).trim() === barcode && a.expiryDate && a.expiryDate !== 'NO_EXPIRY');
+      const month = noExpiry ? null : (parseInt(mEl?.value || '', 10) || (actMatch ? actMatch.month : null));
+      const year = noExpiry ? null : (parseInt(yEl?.value || '', 10) || (actMatch ? actMatch.year : null));
+      const expiryDate = noExpiry ? 'NO_EXPIRY' : (actMatch && actMatch.expiryDate ? actMatch.expiryDate : (year && month ? calcLastDayOfMonth(year, month) : 'NO_EXPIRY'));
+      const isFocus = !!document.getElementById('rec-add-sys-focus')?.checked;
       const d = lookupDictionaryEntry(barcode);
+      if (d && d.isFocusList !== isFocus) {
+        d.isFocusList = isFocus;
+        d.updatedAt = new Date().toISOString();
+      }
       const extra = {};
       if (d) ['units', 'locations', 'forms', 'categories'].forEach(k => { if (valToText(d[k])) extra[k] = d[k]; });
       state.system.unshift({
         id: `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         barcode,
-        name: (d && d.name) || '',
+        name: (d && d.name) || (actMatch && actMatch.name) || '',
         qty,
         month,
         year,
-        noExpiry,
+        noExpiry: expiryDate === 'NO_EXPIRY',
         expiryDate,
         batch,
+        isFocusList: isFocus,
         createdAt: Date.now(),
         ...extra
       });
+      if (typeof rebuildDictIndex === 'function') rebuildDictIndex();
       saveState();
+      if (typeof renderFocusListTab === 'function') renderFocusListTab();
+      if (typeof renderRecordsFocusTab === 'function') renderRecordsFocusTab();
+      if (typeof renderDictionaryTab === 'function') renderDictionaryTab();
       closeRecAddSys();
       refreshAll();
       showSaveBanner('تمت الإضافة لرصيد السيستم بنجاح', `${(d && d.name) || barcode} (+${qty})`);
