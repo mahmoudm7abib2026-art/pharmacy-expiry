@@ -6966,6 +6966,7 @@
           </td>
         </tr>
       `).join('');
+      if (typeof renderPagerUI === 'function') renderPagerUI('pager-dict', 'dict', filtered.length, renderDictionaryTab);
 
       tbody.querySelectorAll('.dict-edit-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -10161,7 +10162,93 @@
       });
     }
 
-    // Override renderPagerUI so sort controls go ABOVE table, and pagination stays BELOW table
+    // ==================== UNIFIED TOP + BOTTOM JUMP-TO-PAGE ENGINE (v15) ====================
+    window.buildJumpPagerMarkup = function(page, totalPages, totalItems, from, to) {
+      if (totalItems <= 0) return '';
+      if (totalPages <= 1) {
+        return `<div class="text-[11px] text-slate-500 text-center bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-semibold">إجمالي السجلات: <strong>${totalItems.toLocaleString('en-US')}</strong> (صفحة 1 من 1)</div>`;
+      }
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-xs shadow-sm">
+          <div class="font-semibold text-slate-600">عرض <strong>${from.toLocaleString('en-US')}–${to.toLocaleString('en-US')}</strong> من <strong>${totalItems.toLocaleString('en-US')}</strong></div>
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" data-pg-act="first" ${page <= 1 ? 'disabled' : ''} title="الأولى" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">«</button>
+            <button type="button" data-pg-act="prev" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">السابق</button>
+            <div class="inline-flex items-center gap-1 bg-white border border-teal-400 rounded-lg px-1.5 py-0.5">
+              <span class="text-[11px] text-slate-500 font-bold">صفحة</span>
+              <input type="number" min="1" max="${totalPages}" value="${page}" data-pg-jump-input="1" class="w-14 text-center text-xs font-mono font-extrabold text-teal-800 bg-transparent focus:outline-none" aria-label="رقم الصفحة" />
+              <span class="text-[11px] text-slate-400 font-mono">/ ${totalPages.toLocaleString('en-US')}</span>
+              <button type="button" data-pg-act="jump" class="px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-extrabold">انتقال</button>
+            </div>
+            <button type="button" data-pg-act="next" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">التالي</button>
+            <button type="button" data-pg-act="last" ${page >= totalPages ? 'disabled' : ''} title="الأخيرة" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">»</button>
+          </div>
+        </div>
+      `;
+    };
+
+    window.bindJumpPagerEvents = function(containerEl, page, totalPages, onGoPage) {
+      if (!containerEl || totalPages <= 1) return;
+      const jumpInput = containerEl.querySelector('[data-pg-jump-input]');
+      const doJump = () => {
+        const raw = parseInt(jumpInput ? jumpInput.value : '', 10);
+        if (!isNaN(raw)) {
+          onGoPage(Math.min(Math.max(1, raw), totalPages));
+        }
+      };
+      if (jumpInput) {
+        jumpInput.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); doJump(); }
+        });
+      }
+      containerEl.querySelectorAll('[data-pg-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.pgAct;
+          if (act === 'first') onGoPage(1);
+          else if (act === 'prev') onGoPage(Math.max(1, page - 1));
+          else if (act === 'next') onGoPage(Math.min(totalPages, page + 1));
+          else if (act === 'last') onGoPage(totalPages);
+          else if (act === 'jump') doJump();
+        });
+      });
+    };
+
+    window.ensureTopPagerDiv = function(containerId, tbodyId) {
+      if (!containerId) return null;
+      const topId = containerId + '-top';
+      let topEl = document.getElementById(topId);
+      if (topEl) return topEl;
+      if (!tbodyId) return null;
+      const tbody = document.getElementById(tbodyId);
+      const table = tbody ? tbody.closest('table') : null;
+      if (!table || !table.parentNode) return null;
+      const wrapper = table.parentNode.classList && table.parentNode.classList.contains('overflow-x-auto')
+        ? table.parentNode
+        : table;
+      if (!wrapper || !wrapper.parentNode) return null;
+      topEl = document.createElement('div');
+      topEl.id = topId;
+      topEl.className = 'mb-2';
+      wrapper.parentNode.insertBefore(topEl, wrapper);
+      return topEl;
+    };
+
+    window.renderSyncedJumpPagers = function(containerId, tbodyId, page, totalPages, totalItems, from, to, onGoPage) {
+      const html = window.buildJumpPagerMarkup(page, totalPages, totalItems, from, to);
+      const bottomEl = document.getElementById(containerId);
+      if (bottomEl) {
+        bottomEl.innerHTML = html;
+        if (html) bottomEl.classList.add('mt-2');
+        window.bindJumpPagerEvents(bottomEl, page, totalPages, onGoPage);
+      }
+      const topEl = window.ensureTopPagerDiv(containerId, tbodyId);
+      if (topEl) {
+        topEl.innerHTML = html;
+        window.bindJumpPagerEvents(topEl, page, totalPages, onGoPage);
+      }
+    };
+
+    // Override renderPagerUI so sort bar + Jump-to-Page counter BOTH sit ABOVE table, AND pager repeats BELOW table
     const _prevRenderPagerUI = renderPagerUI;
     renderPagerUI = function(containerId, key, totalItems, onChangeFn) {
       const mapTbody = {
@@ -10171,56 +10258,36 @@
         reconcile: 'reconcile-table-body',
         expiry: 'expiry-table-body',
         dict: 'dict-list-tbody',
+        dictFocus: 'focus-list-tbody',
+        recordsFocus: 'records-focus-tbody',
         'records-daily': 'records-daily-tbody',
         'records-expiry': 'records-expiry-tbody',
         'records-archive': 'records-archive-tbody',
         'records-search': 'records-search-tbody',
         'recall-watchlist': 'recall-watchlist-tbody',
+        'not-counted': 'not-counted-tbody',
+        orders: 'orders-table-body',
         batches: 'batches-table-body'
       };
-      // Call base pager only (no sort bar appended inside pager)
-      const el = document.getElementById(containerId);
-      if (el) {
-        if (totalItems <= PAGE_SIZE) {
-          el.innerHTML = totalItems > 0 ? `<div class="text-[11px] text-slate-400 text-center mt-2">إجمالي السجلات: ${totalItems}</div>` : '';
-        } else {
-          const totalPages = Math.ceil(totalItems / PAGE_SIZE);
-          const page = Math.min(Math.max(1, pagerState[key] || 1), totalPages);
-          pagerState[key] = page;
-          const from = (page - 1) * PAGE_SIZE + 1;
-          const to = Math.min(totalItems, page * PAGE_SIZE);
-          el.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs mt-2">
-              <div class="font-semibold text-slate-600">عرض <strong>${from}–${to}</strong> من <strong>${totalItems}</strong> صنف (صفحة ${page} من ${totalPages})</div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-pg-act="first" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">«</button>
-                <button type="button" data-pg-act="prev" ${page <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">السابق</button>
-                <button type="button" data-pg-act="next" ${page >= totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">التالي</button>
-                <button type="button" data-pg-act="last" ${page >= totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">»</button>
-              </div>
-            </div>
-          `;
-          el.querySelectorAll('[data-pg-act]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const act = btn.dataset.pgAct;
-              if (act === 'first') pagerState[key] = 1;
-              else if (act === 'prev') pagerState[key] = Math.max(1, page - 1);
-              else if (act === 'next') pagerState[key] = Math.min(totalPages, page + 1);
-              else if (act === 'last') pagerState[key] = totalPages;
-              onChangeFn();
-            });
-          });
-        }
-      }
-      if (mapTbody[key]) {
-        placeSortBarAboveTable(mapTbody[key], key, () => {
-          applyUniversalSort(mapTbody[key], key);
+      const tbodyId = mapTbody[key] || null;
+      if (tbodyId) {
+        placeSortBarAboveTable(tbodyId, key, () => {
+          applyUniversalSort(tbodyId, key);
         });
-        applyUniversalSort(mapTbody[key], key);
       }
+      const totalPages = totalItems > 0 ? Math.max(1, Math.ceil(totalItems / PAGE_SIZE)) : 0;
+      const page = totalPages > 0 ? Math.min(Math.max(1, pagerState[key] || 1), totalPages) : 1;
+      if (totalPages > 0) pagerState[key] = page;
+      const from = totalItems > 0 ? (page - 1) * PAGE_SIZE + 1 : 0;
+      const to = totalItems > 0 ? Math.min(totalItems, page * PAGE_SIZE) : 0;
+      window.renderSyncedJumpPagers(containerId, tbodyId, page, totalPages, totalItems, from, to, (nextPage) => {
+        pagerState[key] = nextPage;
+        onChangeFn();
+      });
+      if (tbodyId) applyUniversalSort(tbodyId, key);
     };
 
-    // Also update paginateStaticTbody so its sort bar goes ABOVE the table and pager stays BELOW
+    // Update paginateStaticTbody to use the exact same top + bottom Jump-to-Page counter
     paginateStaticTbody = function(tbodyId, pagerId, key, rowsPerPage = 20) {
       const tbody = document.getElementById(tbodyId);
       const pager = document.getElementById(pagerId);
@@ -10232,31 +10299,19 @@
       applyUniversalSort(tbodyId, key);
       const rows = Array.from(tbody.querySelectorAll('tr'));
       const total = rows.length;
-      if (total === 0) { pager.innerHTML = ''; return; }
+      if (total === 0) {
+        window.renderSyncedJumpPagers(pagerId, tbodyId, 1, 0, 0, 0, 0, () => {});
+        return;
+      }
       const totalPages = Math.max(1, Math.ceil(total / rowsPerPage));
       let page = Math.min(Math.max(1, pagerState[key] || 1), totalPages);
       pagerState[key] = page;
       const start = (page - 1) * rowsPerPage;
       const end = start + rowsPerPage;
       rows.forEach((r, idx) => { r.style.display = (idx >= start && idx < end) ? '' : 'none'; });
-      if (total <= rowsPerPage) {
-        pager.innerHTML = `<div class="text-[11px] text-slate-400 text-center mt-2">إجمالي السجلات: ${total}</div>`;
-        return;
-      }
-      pager.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs mt-2">
-          <div class="text-slate-600 font-semibold">عرض <strong>${start + 1}–${Math.min(total, end)}</strong> من <strong>${total}</strong> صنف (صفحة ${page} من ${totalPages})</div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" data-spg="prev" ${page <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">السابق</button>
-            <button type="button" data-spg="next" ${page >= totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">التالي</button>
-          </div>
-        </div>
-      `;
-      pager.querySelectorAll('[data-spg]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          pagerState[key] = btn.dataset.spg === 'prev' ? Math.max(1, page - 1) : Math.min(totalPages, page + 1);
-          paginateStaticTbody(tbodyId, pagerId, key, rowsPerPage);
-        });
+      window.renderSyncedJumpPagers(pagerId, tbodyId, page, totalPages, total, start + 1, Math.min(total, end), (nextPage) => {
+        pagerState[key] = nextPage;
+        paginateStaticTbody(tbodyId, pagerId, key, rowsPerPage);
       });
     };
 
@@ -14599,21 +14654,14 @@ const QRGen = (function() {
         if (typeof bindRowActions === 'function') bindRowActions(tbody);
       }
 
-      if (pagerEl) {
-        if (rows.length <= perPage) {
-          pagerEl.innerHTML = '';
-        } else {
-          const p = _logPagerState[type];
-          pagerEl.innerHTML = `
-            <div class="flex items-center justify-between gap-2 text-xs text-slate-600">
-              <span>صفحة <strong>${p}</strong> من <strong>${totalPages}</strong> (إجمالي ${rows.length.toLocaleString('en-US')})</span>
-              <div class="flex gap-1.5">
-                <button type="button" data-log-pg="${type}" data-pg="${p - 1}" ${p <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">السابق</button>
-                <button type="button" data-log-pg="${type}" data-pg="${p + 1}" ${p >= totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">التالي</button>
-              </div>
-            </div>
-          `;
-        }
+      if (typeof window.renderSyncedJumpPagers === 'function') {
+        const pLog = _logPagerState[type] || 1;
+        const fromLog = rows.length > 0 ? (pLog - 1) * perPage + 1 : 0;
+        const toLog = rows.length > 0 ? Math.min(rows.length, pLog * perPage) : 0;
+        window.renderSyncedJumpPagers(`pager-${type}-log`, `${type}-log-tbody`, pLog, rows.length > 0 ? totalPages : 0, rows.length, fromLog, toLog, (nextPage) => {
+          _logPagerState[type] = nextPage;
+          renderEntityLogTable(type);
+        });
       }
     }
 
@@ -14902,19 +14950,14 @@ const QRGen = (function() {
         }).join('');
       }
 
-      if (pager) {
-        if (rows.length <= perPage) pager.innerHTML = '';
-        else {
-          pager.innerHTML = `
-            <div class="flex items-center justify-between gap-2 text-xs text-slate-600">
-              <span>صفحة <strong>${_dictIncState.page}</strong> من <strong>${totalPages}</strong> (إجمالي ${rows.length.toLocaleString('en-US')})</span>
-              <div class="flex gap-1.5">
-                <button type="button" data-inc-pg="${_dictIncState.page - 1}" ${_dictIncState.page <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">السابق</button>
-                <button type="button" data-inc-pg="${_dictIncState.page + 1}" ${_dictIncState.page >= totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">التالي</button>
-              </div>
-            </div>
-          `;
-        }
+      if (typeof window.renderSyncedJumpPagers === 'function') {
+        const pInc = _dictIncState.page || 1;
+        const fromInc = rows.length > 0 ? (pInc - 1) * perPage + 1 : 0;
+        const toInc = rows.length > 0 ? Math.min(rows.length, pInc * perPage) : 0;
+        window.renderSyncedJumpPagers('pager-dict-incomplete', 'dict-incomplete-tbody', pInc, rows.length > 0 ? totalPages : 0, rows.length, fromInc, toInc, (nextPage) => {
+          _dictIncState.page = nextPage;
+          renderDictIncompleteTable();
+        });
       }
     }
 
