@@ -486,7 +486,7 @@
         </div>
         <div>
           <h1 class="text-lg md:text-xl font-extrabold leading-tight">صيدلية برو</h1>
-          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v20</span></p>
+          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v21</span></p>
         </div>
       </div>
 
@@ -3151,8 +3151,21 @@
               <p class="text-[11px] text-slate-500 mt-0.5">يفحص أهم 4 حقول: <strong>GTIN</strong> + <strong>باركود الصيدلية</strong> + <strong>اسم الصنف</strong> + <strong>التصنيف العام</strong>.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="dict-incomplete-search" type="text" placeholder="ابحث بالباركود أو الاسم..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-52 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              <button type="button" id="dict-incomplete-export-btn" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold transition shrink-0">📥 تصدير Excel</button>
+              <input id="dict-incomplete-search" type="text" placeholder="🔍 ابحث بالباركود، الاسم، التصنيف أو الحقل الناقص..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-64 max-w-full focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <label for="dict-incomplete-import-input" class="cursor-pointer px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition shrink-0">📥 استيراد (Excel / CSV)</label>
+              <input id="dict-incomplete-import-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+              <select id="exp-fmt-dict-incomplete" class="px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                <option value="xlsx">📊 Excel (.xlsx)</option>
+                <option value="csv">📄 CSV (.csv)</option>
+                <option value="json">🗂️ JSON (.json)</option>
+              </select>
+              <select id="exp-dst-dict-incomplete" class="px-2 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                <option value="download">📱 تخزين على الهاتف</option>
+                <option value="share">📤 مشاركة</option>
+                <option value="copy">📋 نسخ</option>
+                <option value="whatsapp">💬 واتساب</option>
+              </select>
+              <button type="button" id="dict-incomplete-unified-export-btn" class="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-extrabold transition shrink-0">📤 تصدير</button>
             </div>
           </div>
           <div id="sortbar-dict-incomplete" class="flex flex-wrap items-center gap-2 text-xs"></div>
@@ -8226,6 +8239,23 @@
           'الاستخدام': valToText(x.usages)
         }));
         deliverExport({ title: 'قاموس الأصناف (شامل السعر واللستة)', fileBase: `قاموس_الأصناف_${toLocalDateStr()}`, format: fmt, destination: dst, rows });
+      } else if (key === 'dict-incomplete') {
+        const incList = (typeof getIncompleteDictionaryItems === 'function') ? getIncompleteDictionaryItems() : [];
+        if (!incList.length) { showToast('لا توجد أصناف غير مكتملة للتصدير', 'info'); return; }
+        rows = incList.map(({ item, missing }) => ({
+          'الباركود / GTIN': item.barcode || '',
+          'باركود الصيدلية': item.pharmacyBarcode || '',
+          'اسم الصنف': item.name || '',
+          'التصنيف العام': valToText(item.categories) || '',
+          'المكان بالصيدلية': valToText(item.locations) || '',
+          'الشكل': valToText(item.forms) || '',
+          'الوحدة': valToText(item.units) || '',
+          'السعر': item.price != null ? item.price : '',
+          'اللستة': item.isFocusList ? 'نعم' : 'لا',
+          'البيانات الناقصة': (missing || []).join('، ')
+        }));
+        title = 'بيانات_القاموس_غير_المكتملة';
+        sheetName = 'غير مكتملة';
       } else if (key === 'focus') {
         const rows = (typeof buildRecordsFocusRows === 'function' ? buildRecordsFocusRows() : (state.dictionary || []).filter(d => d && d.isFocusList)).map(r => ({
           'GTIN': r.barcode || '',
@@ -14947,7 +14977,12 @@ const QRGen = (function() {
       }
 
       const q = (document.getElementById('dict-incomplete-search')?.value || '').trim().toLowerCase();
-      let rows = q ? allInc.filter(r => [r.item.barcode, r.item.pharmacyBarcode, r.item.name, valToText(r.item.categories)].filter(Boolean).join(' ').toLowerCase().includes(q)) : allInc;
+      let rows = q ? allInc.filter(r => [
+        r.item.barcode, r.item.pharmacyBarcode, r.item.name,
+        valToText(r.item.categories), valToText(r.item.locations),
+        valToText(r.item.forms), valToText(r.item.units),
+        (r.missing || []).join(' ')
+      ].filter(Boolean).join(' ').toLowerCase().includes(q)) : allInc;
 
       rows.sort((a, b) => {
         if (_dictIncState.col === 'missingCount') {
@@ -14976,7 +15011,10 @@ const QRGen = (function() {
               <td class="p-2.5 text-xs">${escapeHtml(catTxt || '—')}</td>
               <td class="p-2.5"><div class="flex flex-wrap gap-1">${missing.map(m => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${m}</span>`).join('')}</div></td>
               <td class="p-2.5 text-center">
-                <button type="button" data-inc-edit="${escapeHtml(item.barcode)}" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-extrabold">✏️ استكمال</button>
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-inc-edit="${escapeHtml(item.barcode)}" title="استكمال وتعديل بيانات الصنف" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-extrabold">✏️ استكمال</button>
+                  <button type="button" data-inc-qr="${escapeHtml(item.barcode)}" data-inc-name="${escapeHtml(item.name || '')}" title="رمز QR وحالة اللستة" class="inc-qr-btn px-1.5 h-7 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 inline-flex items-center justify-center text-[10px] font-extrabold">QR</button>
+                </div>
               </td>
             </tr>
           `;
@@ -15004,18 +15042,54 @@ const QRGen = (function() {
       renderDictIncompleteTable();
     });
     document.getElementById('dict-incomplete-tbody')?.addEventListener('click', (e) => {
+      const qb = e.target.closest('.inc-qr-btn');
+      if (qb) {
+        if (typeof window.openProductQrModal === 'function') window.openProductQrModal(qb.dataset.incQr, qb.dataset.incName || '');
+        return;
+      }
       const eb = e.target.closest('[data-inc-edit]');
       if (!eb) return;
       const code = eb.dataset.incEdit;
-      const item = (state.dictionary || []).find(x => x.barcode === code);
+      const item = (state.dictionary || []).find(x => x && x.barcode === code);
       if (!item) return;
-      document.querySelector('[data-sub-target="dictionary"][data-sub="manual"]')?.click();
-      document.getElementById('dict-barcode').value = item.barcode || '';
-      document.getElementById('dict-name').value = item.name || '';
+      if (typeof switchSubSection === 'function') switchSubSection('dictionary', 'manual');
+      else document.querySelector('[data-sub-target="dictionary"][data-sub="manual"]')?.click();
+      const bEl = document.getElementById('dict-barcode');
+      const nEl = document.getElementById('dict-name');
       const ph = document.getElementById('dict-pharmacy-barcode');
+      const pr = document.getElementById('dict-price');
+      const fc = document.getElementById('dict-is-focus');
+      if (bEl) bEl.value = item.barcode || '';
+      if (nEl) nEl.value = item.name || '';
       if (ph) ph.value = item.pharmacyBarcode || '';
-      document.getElementById('dict-barcode').dispatchEvent(new Event('input', { bubbles: true }));
-      setTimeout(() => document.getElementById('dict-name')?.focus(), 80);
+      if (pr) pr.value = (item.price !== undefined && item.price !== null) ? String(item.price) : '';
+      if (fc) fc.checked = !!item.isFocusList;
+      if (typeof applyDropdownValues === 'function') {
+        try { applyDropdownValues('dict', item); } catch (_e) {}
+      }
+      if (bEl) bEl.dispatchEvent(new Event('input', { bubbles: true }));
+      setTimeout(() => {
+        if (!item.name) nEl?.focus();
+        else if (!item.pharmacyBarcode) ph?.focus();
+        else nEl?.focus();
+      }, 100);
+      showToast('تم تحميل الصنف لاستكمال البيانات الناقصة', 'info');
+    });
+
+    // Wire Smart Import Wizard (same as Dictionary) for #dict-incomplete-import-input
+    document.getElementById('dict-incomplete-import-input')?.addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (f && typeof openSmartImportWizard === 'function') {
+        openSmartImportWizard('dictionary', f);
+      } else if (f) {
+        showToast('تعذر فتح معالج الاستيراد الذكي', 'error');
+      }
+      e.target.value = '';
+    });
+
+    // Wire Unified Export button for #dict-incomplete-unified-export-btn
+    document.getElementById('dict-incomplete-unified-export-btn')?.addEventListener('click', () => {
+      if (typeof runUnifiedExport === 'function') runUnifiedExport('dict-incomplete');
     });
 
     if (typeof refreshAll === 'function') {
