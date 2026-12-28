@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -484,7 +486,7 @@
         </div>
         <div>
           <h1 class="text-lg md:text-xl font-extrabold leading-tight">صيدلية برو</h1>
-          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة</p>
+          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v20</span></p>
         </div>
       </div>
 
@@ -9265,7 +9267,7 @@
 
       el.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-          <div class="font-semibold text-slate-600">عرض <strong>${from}–${to}</strong> من <strong>${totalItems}</strong> صنف (صفحة ${page} من ${totalPages})</div>
+          <div class="font-semibold text-slate-600">عرض <strong>${from}–${to}</strong> من <strong>${totalItems}</strong> — <strong>${page} / ${totalPages}</strong></div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-pg-act="first" ${page <= 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">«</button>
             <button type="button" data-pg-act="prev" ${page <= 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-300 bg-white font-bold disabled:opacity-40">السابق</button>
@@ -9333,8 +9335,8 @@
       bEl.addEventListener('input', update);
       bEl.addEventListener('change', update);
     }
-    setupCompactDictPreview('actual');
-    setupCompactDictPreview('system');
+    try { setupCompactDictPreview('actual'); } catch (_e) { console.error(_e); }
+    try { setupCompactDictPreview('system'); } catch (_e) { console.error(_e); }
 
     // ==================== TRANSFERS TAB ====================
     let pendingUploadTransfers = [];
@@ -9565,7 +9567,7 @@
         }
       });
     }
-    initTransfersBindings();
+    try { initTransfersBindings(); } catch (_e) { console.error(_e); }
 
     // ==================== DAMAGED & EXPIRED TAB ====================
     function updateDamagedBadges() {
@@ -9706,7 +9708,7 @@
         }
       });
     }
-    initDamagedBindings();
+    try { initDamagedBindings(); } catch (_e) { console.error(_e); }
 
 
     // ==================== NUMERIC-ONLY GTIN ENFORCEMENT ====================
@@ -9752,7 +9754,7 @@
     document.getElementById('records-refresh-dict-btn')?.addEventListener('click', refreshAllRecordsFromDictionary);
 
     // Ensure initial render shows Records tab properly
-    renderRecordsTab();
+    try { renderRecordsTab(); } catch (_e) { console.error(_e); }
 
 
     // ==================== NUMERIC-ONLY PHARMACY BARCODE ====================
@@ -9990,7 +9992,7 @@
       if (mapTbody[key]) applyUniversalSort(mapTbody[key], key);
     };
 
-    renderRecordsTab();
+    try { renderRecordsTab(); } catch (_e) { console.error(_e); }
 
 
     // ==================== HEADER REFRESH BUTTON (GTIN-LINKED SYNC) ====================
@@ -11771,8 +11773,8 @@
     });
 
     // Initial render
-    renderOrdersTab();
-    renderReconcileTab();
+    try { renderOrdersTab(); } catch (_e) { console.error(_e); }
+    try { renderReconcileTab(); } catch (_e) { console.error(_e); }
 
   
     // ==================== 100% OFFLINE INLINE QR CODE GENERATOR ====================
