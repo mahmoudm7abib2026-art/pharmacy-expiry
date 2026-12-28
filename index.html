@@ -486,7 +486,7 @@
         </div>
         <div>
           <h1 class="text-lg md:text-xl font-extrabold leading-tight">صيدلية برو</h1>
-          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v21</span></p>
+          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v22</span></p>
         </div>
       </div>
 
@@ -3908,6 +3908,7 @@
       <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <button type="button" id="si-cancel-btn" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs">إلغاء</button>
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="si-import-errors-btn" class="hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs shadow-xs">⚠️ استيراد الأخطاء لبيانات غير مكتملة (0)</button>
           <button type="button" id="si-export-errors-btn" class="hidden px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs shadow-xs">📥 تصدير صفوف الأخطاء (0)</button>
           <button type="button" id="si-confirm-btn" class="px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-extrabold text-xs md:text-sm shadow-xs">✅ تأكيد الاستيراد</button>
         </div>
@@ -6923,7 +6924,7 @@
 
     // ==================== DICTIONARY (GTIN -> NAME) ====================
     function renderDictionaryTab() {
-      const list = state.dictionary || [];
+      const list = (state.dictionary || []).filter(it => it && !it._isImportError);
       const countTxt = `إجمالي الأصناف في القاموس: ${list.length}`;
       const b1 = document.getElementById('dict-import-count-badge');
       const b2 = document.getElementById('dict-list-count-badge');
@@ -8242,7 +8243,8 @@
       } else if (key === 'dict-incomplete') {
         const incList = (typeof getIncompleteDictionaryItems === 'function') ? getIncompleteDictionaryItems() : [];
         if (!incList.length) { showToast('لا توجد أصناف غير مكتملة للتصدير', 'info'); return; }
-        rows = incList.map(({ item, missing }) => ({
+        rows = incList.map(({ item, missing, reason }) => ({
+          'سبب الخطأ': reason || '',
           'الباركود / GTIN': item.barcode || '',
           'باركود الصيدلية': item.pharmacyBarcode || '',
           'اسم الصنف': item.name || '',
@@ -8629,8 +8631,21 @@
         pendingUploadDict = [];
         document.getElementById('dict-upload-preview-wrap').classList.add('hidden');
         document.getElementById('dict-upload-input').value = '';
+        if (window._editingIncompleteId) {
+          const oldIncIdx = (state.dictionary || []).findIndex(x => x && x._incId === window._editingIncompleteId);
+          if (oldIncIdx >= 0) state.dictionary.splice(oldIncIdx, 1);
+          window._editingIncompleteId = null;
+        }
+        const savedIdx = (state.dictionary || []).findIndex(x => x && x.barcode === code && !x._isImportError);
+        const savedAny = savedIdx >= 0 ? state.dictionary[savedIdx] : (state.dictionary || []).find(x => x && x.barcode === code);
+        if (savedAny) {
+          delete savedAny._isImportError;
+          delete savedAny._importErrorReason;
+          delete savedAny._incId;
+        }
         saveState();
         renderDictionaryTab();
+        if (typeof renderDictIncompleteTable === 'function') renderDictIncompleteTable();
         showToast('تم دمج وتحديث قاموس الأصناف بنجاح');
       });
 
@@ -14934,12 +14949,14 @@ const QRGen = (function() {
 
     function getIncompleteDictionaryItems() {
       return (state.dictionary || []).map(item => {
+        if (!item) return null;
         const missing = [];
         if (!String(item.barcode || '').trim()) missing.push('GTIN');
         if (!String(item.pharmacyBarcode || '').trim()) missing.push('باركود الصيدلية');
         if (!String(item.name || '').trim()) missing.push('اسم الصنف');
         if (!(typeof valToText === 'function' ? valToText(item.categories) : String(item.categories || '')).trim()) missing.push('التصنيف العام');
-        return missing.length ? { item, missing, missingCount: missing.length } : null;
+        const reason = item._isImportError ? String(item._importErrorReason || 'بيانات تحتاج مراجعة') : '';
+        return (missing.length || item._isImportError) ? { item, missing, missingCount: missing.length + (item._isImportError ? 1 : 0), reason } : null;
       }).filter(Boolean);
     }
 
@@ -14981,7 +14998,7 @@ const QRGen = (function() {
         r.item.barcode, r.item.pharmacyBarcode, r.item.name,
         valToText(r.item.categories), valToText(r.item.locations),
         valToText(r.item.forms), valToText(r.item.units),
-        (r.missing || []).join(' ')
+        (r.missing || []).join(' '), r.reason || ''
       ].filter(Boolean).join(' ').toLowerCase().includes(q)) : allInc;
 
       rows.sort((a, b) => {
@@ -15001,19 +15018,23 @@ const QRGen = (function() {
       if (!pageRows.length) {
         tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-emerald-700 font-bold">🎉 ممتاز! جميع أصناف القاموس مكتملة الحقول الأساسية الأربعة.</td></tr>';
       } else {
-        tbody.innerHTML = pageRows.map(({ item, missing }) => {
+        tbody.innerHTML = pageRows.map(({ item, missing, reason }) => {
           const catTxt = valToText(item.categories);
+          const editKey = item._incId || item.barcode || '';
+          const errBadge = reason ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold">⚠️ ${escapeHtml(reason)}</span>` : '';
+          const delBtn = item._incId ? `<button type="button" data-inc-del="${escapeHtml(item._incId)}" title="حذف الصف من غير المكتملة" class="px-1.5 h-7 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 inline-flex items-center justify-center text-[11px] font-bold">🗑️</button>` : '';
           return `
             <tr class="hover:bg-amber-50/40">
               <td class="p-2.5 font-mono text-xs font-bold">${escapeHtml(item.barcode || '—')}</td>
               <td class="p-2.5 font-mono text-xs">${escapeHtml(item.pharmacyBarcode || '—')}</td>
               <td class="p-2.5 font-semibold">${escapeHtml(item.name || '—')}</td>
               <td class="p-2.5 text-xs">${escapeHtml(catTxt || '—')}</td>
-              <td class="p-2.5"><div class="flex flex-wrap gap-1">${missing.map(m => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${m}</span>`).join('')}</div></td>
+              <td class="p-2.5"><div class="flex flex-wrap gap-1">${errBadge}${missing.map(m => `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold">${m}</span>`).join('')}</div></td>
               <td class="p-2.5 text-center">
                 <div class="inline-flex items-center gap-1">
-                  <button type="button" data-inc-edit="${escapeHtml(item.barcode)}" title="استكمال وتعديل بيانات الصنف" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-extrabold">✏️ استكمال</button>
-                  <button type="button" data-inc-qr="${escapeHtml(item.barcode)}" data-inc-name="${escapeHtml(item.name || '')}" title="رمز QR وحالة اللستة" class="inc-qr-btn px-1.5 h-7 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 inline-flex items-center justify-center text-[10px] font-extrabold">QR</button>
+                  <button type="button" data-inc-edit="${escapeHtml(editKey)}" data-inc-id="${escapeHtml(item._incId || '')}" title="استكمال وتعديل بيانات الصنف" class="px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11px] font-extrabold">✏️ استكمال</button>
+                  <button type="button" data-inc-qr="${escapeHtml(item.barcode || '')}" data-inc-name="${escapeHtml(item.name || '')}" title="رمز QR وحالة اللستة" class="inc-qr-btn px-1.5 h-7 rounded-lg bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200 inline-flex items-center justify-center text-[10px] font-extrabold">QR</button>
+                  ${delBtn}
                 </div>
               </td>
             </tr>
@@ -15047,11 +15068,26 @@ const QRGen = (function() {
         if (typeof window.openProductQrModal === 'function') window.openProductQrModal(qb.dataset.incQr, qb.dataset.incName || '');
         return;
       }
+      const db = e.target.closest('[data-inc-del]');
+      if (db) {
+        const delId = db.dataset.incDel;
+        const idx = (state.dictionary || []).findIndex(x => x && x._incId === delId);
+        if (idx >= 0) {
+          state.dictionary.splice(idx, 1);
+          saveState();
+          renderDictionaryTab();
+          renderDictIncompleteTable();
+          showToast('تم حذف الصف من بيانات غير مكتملة', 'info');
+        }
+        return;
+      }
       const eb = e.target.closest('[data-inc-edit]');
       if (!eb) return;
+      const incId = eb.dataset.incId || '';
       const code = eb.dataset.incEdit;
-      const item = (state.dictionary || []).find(x => x && x.barcode === code);
+      const item = (state.dictionary || []).find(x => x && ((incId && x._incId === incId) || (!incId && x.barcode === code)));
       if (!item) return;
+      window._editingIncompleteId = item._incId || null;
       if (typeof switchSubSection === 'function') switchSubSection('dictionary', 'manual');
       else document.querySelector('[data-sub-target="dictionary"][data-sub="manual"]')?.click();
       const bEl = document.getElementById('dict-barcode');
@@ -15315,15 +15351,84 @@ const QRGen = (function() {
 
     function syncSmartImportErrorBtn(errors) {
       const btn = document.getElementById('si-export-errors-btn');
-      if (!btn) return;
+      const impBtn = document.getElementById('si-import-errors-btn');
       const n = Array.isArray(errors) ? errors.length : 0;
-      if (n > 0) {
-        btn.classList.remove('hidden');
-        btn.textContent = `📥 تصدير صفوف الأخطاء (${n})`;
-      } else {
-        btn.classList.add('hidden');
+      if (btn) {
+        if (n > 0) {
+          btn.classList.remove('hidden');
+          btn.textContent = `📥 تصدير صفوف الأخطاء (${n})`;
+        } else {
+          btn.classList.add('hidden');
+        }
+      }
+      if (impBtn) {
+        const isDict = typeof _siCtx !== 'undefined' && _siCtx && _siCtx.targetType === 'dictionary';
+        if (n > 0 && isDict) {
+          impBtn.classList.remove('hidden');
+          impBtn.textContent = `⚠️ استيراد الأخطاء لبيانات غير مكتملة (${n})`;
+        } else {
+          impBtn.classList.add('hidden');
+        }
       }
     }
+
+    function importSmartErrorRowsToIncomplete() {
+      if (typeof _siCtx === 'undefined' || !_siCtx || _siCtx.targetType !== 'dictionary') return;
+      const { errors } = buildMappedRecords();
+      const errArr = Array.isArray(errors) ? errors : [];
+      if (!errArr.length) {
+        showToast('لا توجد صفوف بها أخطاء للاستيراد', 'info');
+        return;
+      }
+      const mp = _siCtx.mapping || {};
+      const get = (row, k) => (mp[k] >= 0 && row ? row[mp[k]] : '');
+      const autoDD = !!document.getElementById('si-auto-dropdowns')?.checked;
+      if (!Array.isArray(state.dictionary)) state.dictionary = [];
+      let added = 0;
+      const now = Date.now();
+      errArr.forEach((err, i) => {
+        const row = err.rawRow || [];
+        const barcode = (typeof cleanGtinCell === 'function') ? cleanGtinCell(get(row, 'barcode')) : String(get(row, 'barcode') || '').trim();
+        const pharmacyBarcode = (typeof cleanGtinCell === 'function') ? cleanGtinCell(get(row, 'pharmacyBarcode')) : String(get(row, 'pharmacyBarcode') || '').trim();
+        const name = String(get(row, 'name') || '').trim();
+        const rawPrice = String(get(row, 'price') ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.\-]/g, '').trim();
+        const pVal = rawPrice !== '' ? parseFloat(rawPrice) : NaN;
+        const rawFocus = String(get(row, 'isFocusList') ?? '').trim().toLowerCase();
+        const isFocusList = ['1', 'true', 'yes', 'y', 'نعم', 'ايوه', 'أيوه', 'لستة', 'لسته', 'مفعل', 'صح', '⭐', '★', 'x'].includes(rawFocus);
+        const entry = {
+          _incId: `inc_${now}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+          _isImportError: true,
+          _importErrorReason: String(err.reason || 'خطأ أثناء الاستيراد'),
+          barcode: barcode || '',
+          pharmacyBarcode: pharmacyBarcode || '',
+          name: name || '',
+          isFocusList,
+          createdAt: now
+        };
+        if (Number.isFinite(pVal) && pVal >= 0) entry.price = pVal;
+        ['categories', 'locations', 'forms', 'units'].forEach(k => {
+          const val = String(get(row, k) || '').trim();
+          if (val) {
+            entry[k] = val;
+            if (autoDD && state.dropdowns && Array.isArray(state.dropdowns[k]) && !state.dropdowns[k].includes(val)) {
+              state.dropdowns[k].push(val);
+            }
+          }
+        });
+        state.dictionary.push(entry);
+        added++;
+      });
+      saveState();
+      if (typeof invalidateDictIndex === 'function') invalidateDictIndex();
+      if (typeof closeSmartImport === 'function') closeSmartImport();
+      if (typeof renderDictionaryTab === 'function') renderDictionaryTab();
+      if (typeof renderDictIncompleteTable === 'function') renderDictIncompleteTable();
+      if (typeof switchSubSection === 'function') switchSubSection('dictionary', 'incomplete');
+      else document.querySelector('[data-sub-target="dictionary"][data-sub="incomplete"]')?.click();
+      showToast(`⚠️ تم استيراد ${added} صف إلى بيانات غير مكتملة — عند استكمالها ستنتقل تلقائياً إلى سجل القاموس`);
+    }
+
+    document.getElementById('si-import-errors-btn')?.addEventListener('click', importSmartErrorRowsToIncomplete);
 
     function hideImportErrorsBanner() {
       if (_siErrBannerTimer) { clearTimeout(_siErrBannerTimer); _siErrBannerTimer = null; }
