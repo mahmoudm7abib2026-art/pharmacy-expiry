@@ -6,6 +6,7 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>صيدلية برو — إدارة تواريخ الصلاحية والمخزون</title>
@@ -486,7 +487,7 @@
         </div>
         <div>
           <h1 class="text-lg md:text-xl font-extrabold leading-tight">صيدلية برو</h1>
-          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v22</span></p>
+          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v23</span></p>
         </div>
       </div>
 
@@ -17903,13 +17904,28 @@ const QRGen = (function() {
         }
       }, false);
 
-      // 3. GUARANTEED RELOAD WHEN NEW SERVICE WORKER ACTIVATES
+      // 3. REGISTER SERVICE WORKER + AUTO-CLEAR STALE CACHES (v23)
       if ('serviceWorker' in navigator) {
         var _reloading = false;
+        var APP_VER = 'v23';
         navigator.serviceWorker.addEventListener('controllerchange', function() {
           if (_reloading) return;
           _reloading = true;
           try { window.location.reload(); } catch (_e) {}
+        });
+        window.addEventListener('load', function() {
+          try {
+            if (window.caches && caches.keys) {
+              caches.keys().then(function(keys) {
+                keys.forEach(function(k) {
+                  if (k !== 'pharmacy-pro-v23') caches.delete(k).catch(function(){});
+                });
+              }).catch(function(){});
+            }
+          } catch (_e) {}
+          navigator.serviceWorker.register('./sw.js?v=' + APP_VER, { updateViaCache: 'none' }).then(function(reg) {
+            if (reg && reg.update) reg.update().catch(function(){});
+          }).catch(function(){});
         });
       }
     })();

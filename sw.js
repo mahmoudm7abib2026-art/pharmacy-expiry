@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pharmacy-pro-v22';
+const CACHE_NAME = 'pharmacy-pro-v23';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (event) => {
