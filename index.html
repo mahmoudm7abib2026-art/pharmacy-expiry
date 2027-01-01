@@ -487,7 +487,7 @@
         </div>
         <div>
           <h1 class="text-lg md:text-xl font-extrabold leading-tight">صيدلية برو</h1>
-          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v46</span></p>
+          <p class="text-xs text-teal-100">إدارة تواريخ الصلاحية والمطابقة <span class="text-[10px] font-mono bg-white/20 px-1.5 py-0.5 rounded-full">v49</span></p>
         </div>
       </div>
 
@@ -746,7 +746,7 @@
               <input id="ft-name-input" type="text" placeholder="اسم الصنف (اختياري للموجود بالقاموس)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
               <label for="ft-cat-input" class="block text-[11px] font-bold text-slate-600 mb-1">التصنيف العام (اختياري)</label>
               <input id="ft-cat-input" type="text" placeholder="مثال: دواء" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
@@ -762,7 +762,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <button type="button" id="ft-add-btn" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs md:text-sm font-extrabold shadow-xs transition">⭐ إضافة للستة الخاصة</button>
-            <button type="button" id="ft-clear-quick-btn" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">🗑️ تفريغ اللستة بالكامل</button>
+            <button type="button" id="ft-clear-quick-btn" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition">🗑️ تفريغ اللستة بالكامل</button>
           </div>
         </div>
 
@@ -1736,7 +1736,23 @@
       </div>
 
       <!-- Manual Order Entry -->
-      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
+            <!-- v49: Orders Sub-tab Bar -->
+      <div class="bg-white rounded-2xl p-2.5 border border-violet-200 shadow-xs flex flex-wrap gap-2">
+        <button type="button" data-ord-sub="new" class="ord-sub-btn flex-1 min-w-[100px] px-3 py-2 rounded-xl text-xs font-extrabold transition bg-violet-600 text-white shadow-xs">➕ إضافة</button>
+        <button type="button" data-ord-sub="scan" class="ord-sub-btn flex-1 min-w-[110px] px-3 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 text-slate-700 hover:bg-violet-50">🧾 مسح فاتورة</button>
+        <button type="button" data-ord-sub="upload" class="ord-sub-btn flex-1 min-w-[100px] px-3 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 text-slate-700 hover:bg-violet-50">📤 رفع ملف</button>
+        <button type="button" data-ord-sub="log" class="ord-sub-btn flex-1 min-w-[100px] px-3 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 text-slate-700 hover:bg-violet-50">📋 السجل</button>
+      </div>
+
+      <!-- v49: Moved paper invoice scanner panel -->
+      <div id="ord-pane-scan" class="ord-sub-panel hidden bg-white rounded-2xl p-5 border border-indigo-200 shadow-xs space-y-3 text-center">
+        <div class="text-2xl">🧾</div>
+        <h3 class="text-sm font-extrabold text-indigo-950">مسح فاتورة ورقية (تحويل تلقائي إلى الطلبية)</h3>
+        <p class="text-xs text-slate-500">صوّر الفاتورة الورقية أو ارفع صورتها لاستخراج الأصناف والكميات وإضافتها للطلبية مباشرة.</p>
+        <button type="button" id="open-invoice-scanner-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-extrabold shadow-xs transition">🧾 فتح ماسح الفاتورة الورقية</button>
+      </div>
+
+      <div id="ord-pane-new" class="ord-sub-panel bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
         <h3 class="text-sm font-extrabold text-slate-800 mb-3">➕ إضافة صنف من الطلبية</h3>
         <form id="orders-form" class="space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1782,7 +1798,7 @@
       </div>
 
       <!-- Bulk Excel Upload for Orders -->
-      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
+      <div id="ord-pane-upload" class="ord-sub-panel hidden bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
             <h3 class="text-sm font-extrabold text-slate-800">📤 استيراد ملف الطلبية (Excel / CSV)</h3>
@@ -1800,7 +1816,7 @@
       </div>
 
       <!-- Orders Table -->
-      <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
+      <div id="ord-pane-log" class="ord-sub-panel hidden bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="text-sm font-extrabold text-slate-800">📋 سجل الطلبية</h3>
           <input id="orders-search-input" type="text" placeholder="ابحث بالباركود أو الاسم أو المورد..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-full sm:w-64" />
@@ -2261,6 +2277,13 @@
     <!-- ==================== TAB 4: المطابقة والتقارير ==================== -->
     <!-- ==================== TAB: جرد (Pace Tracker, Shelves, Not Counted, Final Export, Fresh Reset) ==================== -->
     <section id="tab-stocktake" class="main-tab-panel hidden space-y-5 fade-in">
+      <!-- v49: Clear role header for جرد -->
+      <div class="bg-teal-50/80 border border-teal-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-[11px] text-teal-900 font-bold">
+          📋 <span class="font-extrabold">دور تبويبة جرد:</span> خريطة الرفوف، عدّاد الشفت، وقائمة إعادة العدّ فقط.
+        </div>
+        <button type="button" onclick="if(typeof switchMainTab==='function')switchMainTab('reconcile');" class="px-2.5 py-1 rounded-lg bg-white border border-teal-300 text-teal-800 hover:bg-teal-100 text-[10px] font-extrabold transition">⚖️ فتح المطابقة</button>
+      </div>
 
       <!-- 0) Current Shift Summary Card -->
       <div id="shift-summary-card" class="bg-white rounded-2xl p-4 md:p-5 border border-teal-200 shadow-sm space-y-3">
@@ -2313,7 +2336,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="vsm-refresh-btn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold">🔄 تحديث</button>
-            <button type="button" id="open-invoice-scanner-btn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">🧾 مسح فاتورة ورقية</button>
+            
           </div>
         </div>
         <div id="visual-shelf-map-grid" class="vsm-grid"></div>
@@ -2536,6 +2559,13 @@
     </section>
 
     <section id="tab-followup" class="main-tab-panel hidden space-y-4 fade-in">
+      <!-- v49: Clear role header for متابعة -->
+      <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-[11px] text-indigo-950 font-bold">
+          🔍 <span class="font-extrabold">دور تبويبة متابعة:</span> تقفيلة الدورة (من تاريخ ← إلى تاريخ) وحفظ الأرشيف السنوي والتقارير المفصلة فقط.
+        </div>
+        <button type="button" onclick="if(typeof switchMainTab==='function')switchMainTab('reconcile');" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 text-[10px] font-extrabold transition">⚖️ الشغل اليومي</button>
+      </div>
       <!-- v37: Sub-tab Switcher inside متابعة -->
       <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-indigo-200 shadow-xs">
         <button type="button" data-fu-sub="closing" class="fu-sub-btn flex-1 min-w-[170px] px-3 py-2.5 rounded-xl text-xs md:text-sm font-extrabold transition bg-indigo-600 text-white shadow-xs">
@@ -2864,8 +2894,12 @@
     <section id="tab-reconcile" class="main-tab-panel hidden space-y-5 fade-in">
       <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 class="text-base md:text-lg font-extrabold text-slate-800">⚖️ مطابقة الرصيد الفعلي مع رصيد السيستم</h2>
+          <h2 class="text-base md:text-lg font-extrabold text-slate-800">⚖️ المطابقة اليومية وكشف الناقص أثناء الجرد</h2>
           <p class="text-xs text-slate-500 mt-1">مقارنة تلقائية حسب الباركود: <strong>صافي السيستم = السيستم − المبيعات + الطلبية + وارد التحويلات − منصرف التحويلات (− التالف المخصوم)</strong>، والفرق = <strong>الفعلي − صافي السيستم</strong>.</p>
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-extrabold">🎯 الدور: الشغل اليومي وكشف الناقص</span>
+            <button type="button" onclick="if(typeof switchMainTab==='function')switchMainTab('followup');" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold transition">📑 الانتقال لتقفيلة الدورة</button>
+          </div>
         </div>
         <div class="flex flex-wrap gap-2">
           <select id="reconcile-filter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
@@ -3082,8 +3116,8 @@
             <button type="button" data-sub-target="records" data-sub="batches" class="records-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">
               🏷️ الباتش
             </button>
-            <button type="button" data-sub-target="records" data-sub="archive" class="records-sub-btn px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs md:text-sm font-bold transition">
-              📦 الأرشيف
+            <button type="button" data-sub-target="records" data-sub="archive" class="records-sub-btn px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-100 text-xs md:text-sm font-bold transition flex items-center gap-1.5">
+              <span>🗑️</span> المحذوفات <span id="records-trash-pill-count" class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold">0</span>
             </button>
           </div>
         </div>
@@ -3196,41 +3230,50 @@
 
       <!-- Records Sub-section 3: الأرشيف -->
       <div id="records-sub-archive" class="records-sub-panel hidden space-y-4">
-        <div class="bg-white rounded-2xl p-4 md:p-5 border border-slate-200 shadow-sm space-y-4">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-4 md:p-5 border border-rose-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 class="text-base font-extrabold text-slate-800">📦 الأرشيف (الأصناف التي تم تصريفها قبل انتهاء الصلاحية)</h2>
-              <p class="text-xs text-slate-500 mt-0.5">الأصناف التي تم بيعها أو إرجاعها للمخزن أو تحويلها لصيدلية أخرى.</p>
+              <h2 class="text-base font-extrabold text-rose-900 flex items-center gap-2">
+                <span>🗑️</span> سجل المحذوفات (سلة المهملات)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">أي صنف يتم حذفه من أي قسم يظهر هنا تلقائياً — يمكنك <b>استرجاعه</b> أو <b>حذفه نهائياً</b>.</p>
             </div>
-            <div class="inline-flex flex-wrap items-center gap-2">
-      <select id="exp-fmt-archive" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
-        <option value="xlsx">📊 Excel (.xlsx)</option>
-        <option value="csv">📄 CSV (.csv)</option>
-        <option value="pdf">📕 PDF</option>
-      </select>
-      <select id="exp-dst-archive" class="px-2.5 py-2 text-xs rounded-xl border border-slate-300 bg-white font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500">
-        <option value="device">📱 تخزين على الهاتف</option>
-        <option value="telegram">✈️ إرسال عبر تيليجرام</option>
-      </select>
-      <button type="button" data-unified-export="archive" class="unified-export-btn px-3.5 py-2 text-xs rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm transition shrink-0">📤 تصدير</button>
-    </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="trash-restore-all-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">↩️ استرجاع الكل</button>
+              <button type="button" id="trash-empty-btn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition">🗑️ إفراغ نهائي</button>
+            </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-sm text-right border-collapse">
-              <thead>
-                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
-                  <th class="p-3 font-bold">المصدر الأصلي</th>
-                  <th class="p-3 font-bold">الباركود</th>
-                  <th class="p-3 font-bold">اسم الصنف</th>
-                  <th class="p-3 font-bold">الكمية</th>
-                  <th class="p-3 font-bold">الصلاحية</th>
-                  <th class="p-3 font-bold">سبب الأرشفة</th>
-                  <th class="p-3 font-bold text-center">استرجاع / حذف</th>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="trash-search-input" type="search" placeholder="🔍 ابحث بالباركود أو اسم الصنف..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <select id="trash-source-sel" class="px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+              <option value="__ALL__">جميع المصادر</option>
+              <option value="actual">📦 الفعلي</option>
+              <option value="system">💻 السيستم</option>
+              <option value="sales">🛒 المبيعات</option>
+              <option value="orders">📦 الطلبية</option>
+              <option value="transfers">🔄 التحويلات</option>
+              <option value="damaged">🗑️ التالف</option>
+              <option value="dictionary">📚 القاموس</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-right border-collapse">
+              <thead class="bg-rose-50 text-rose-950 font-extrabold">
+                <tr>
+                  <th class="p-2.5 whitespace-nowrap">المصدر</th>
+                  <th class="p-2.5 whitespace-nowrap">الباركود</th>
+                  <th class="p-2.5 whitespace-nowrap">اسم الصنف</th>
+                  <th class="p-2.5 whitespace-nowrap text-center">الكمية / التفاصيل</th>
+                  <th class="p-2.5 whitespace-nowrap text-center">تاريخ الحذف</th>
+                  <th class="p-2.5 whitespace-nowrap text-center">إجراء</th>
                 </tr>
               </thead>
-              <tbody id="records-archive-tbody" class="divide-y divide-slate-100"></tbody>
+              <tbody id="trash-tbody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">سجل المحذوفات فارغ</td></tr>
+              </tbody>
             </table>
-        <div id="pager-records-archive" class="mt-3"></div>
           </div>
         </div>
       </div>
@@ -5205,6 +5248,7 @@
     }
 
     function saveState(next = state) {
+      if (typeof invalidateReconcileCache === 'function') invalidateReconcileCache();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch (e) {}
@@ -6406,7 +6450,32 @@
     }
 
     // ==================== RECONCILIATION TAB ====================
+    var _reconcileCacheKey = '';
+    var _reconcileCacheRows = null;
+    var _reconcileCacheVer = 0;
+    function invalidateReconcileCache() {
+      _reconcileCacheVer++;
+      _reconcileCacheKey = '';
+      _reconcileCacheRows = null;
+    }
+    window.invalidateReconcileCache = invalidateReconcileCache;
+
+    function _computeReconcileSig() {
+      const d = state && state.dictionary ? Object.keys(state.dictionary).length : 0;
+      const a = state && Array.isArray(state.actual) ? state.actual.length : 0;
+      const sy = state && Array.isArray(state.system) ? state.system.length : 0;
+      const sa = state && Array.isArray(state.sales) ? state.sales.length : 0;
+      const o = state && Array.isArray(state.orders) ? state.orders.length : 0;
+      const t = state && Array.isArray(state.transfers) ? state.transfers.length : 0;
+      const dm = state && Array.isArray(state.damaged) ? state.damaged.length : 0;
+      return `${_reconcileCacheVer}|${d}|${a}|${sy}|${sa}|${o}|${t}|${dm}`;
+    }
+
     function buildReconciliationRows() {
+      const sig = _computeReconcileSig();
+      if (_reconcileCacheRows && _reconcileCacheKey === sig) {
+        return _reconcileCacheRows;
+      }
       const map = new Map();
       const getOrCreate = (rawCode, name) => {
         const code = String(rawCode || '').trim();
@@ -6454,12 +6523,15 @@
         }
       });
 
-      return Array.from(map.values()).map(r => {
+      const result = Array.from(map.values()).map(r => {
         const netSystemQty = r.systemQty - r.salesQty + (r.ordersQty || 0) + r.transferNet - r.damagedDeduct;
         const diff = r.actualQty - netSystemQty;
         const status = diff === 0 ? 'match' : (diff < 0 ? 'shortage' : 'surplus');
         return { ...r, netSystemQty, diff, status };
       });
+      _reconcileCacheKey = sig;
+      _reconcileCacheRows = result;
+      return result;
     }
 
     function renderReconcileTab() {
@@ -18644,7 +18716,7 @@ const QRGen = (function() {
       // 3. REGISTER SERVICE WORKER + AUTO-CLEAR STALE CACHES (v23)
       if ('serviceWorker' in navigator) {
         var _reloading = false;
-        var APP_VER = 'v46';
+        var APP_VER = 'v49';
         navigator.serviceWorker.addEventListener('controllerchange', function() {
           if (_reloading) return;
           _reloading = true;
@@ -18655,7 +18727,7 @@ const QRGen = (function() {
             if (window.caches && caches.keys) {
               caches.keys().then(function(keys) {
                 keys.forEach(function(k) {
-                  if (k !== 'pharmacy-pro-v46') caches.delete(k).catch(function(){});
+                  if (k !== 'pharmacy-pro-v49') caches.delete(k).catch(function(){});
                 });
               }).catch(function(){});
             }
@@ -18941,7 +19013,7 @@ const QRGen = (function() {
             { sub: 'expiry', label: '⏳ الصلاحية' },
             { sub: 'search', label: '🔍 بحث' },
             { sub: 'batches', label: '🏷️ الباتش' },
-            { sub: 'archive', label: '📦 الأرشيف' }
+            { sub: 'archive', label: '🗑️ المحذوفات' }
           ]
         },
         {
@@ -18968,7 +19040,12 @@ const QRGen = (function() {
         },
         {
           tab: 'orders', icon: '📦', title: 'الطلبية', color: 'violet',
-          subs: []
+          subs: [
+            { sub: 'new', label: '➕ إضافة' },
+            { sub: 'scan', label: '🧾 مسح فاتورة' },
+            { sub: 'upload', label: '📤 رفع ملف' },
+            { sub: 'log', label: '📋 السجل' }
+          ]
         },
         {
           tab: 'transfers', icon: '🔄', title: 'التحويلات', color: 'cyan',
@@ -20269,7 +20346,8 @@ const QRGen = (function() {
         if (!e.target) return;
         if (e.target.id === 'cc-scan-input') {
           _ccPage = 1;
-          renderCustodyCheck();
+          clearTimeout(window._ccDebV49);
+          window._ccDebV49 = setTimeout(function() { renderCustodyCheck(); }, 180);
           return;
         }
         if (e.target.dataset && e.target.dataset.ccCnt) {
@@ -21062,7 +21140,8 @@ const QRGen = (function() {
       document.addEventListener('input', function(e) {
         if (e.target && e.target.id === 'sc-search-input') {
           _scPage = 1;
-          renderClosingReport();
+          clearTimeout(window._scDebV49);
+          window._scDebV49 = setTimeout(function() { renderClosingReport(); }, 180);
         }
       }, false);
 
@@ -21333,7 +21412,8 @@ const QRGen = (function() {
         if (!e.target) return;
         if (e.target.id === 'ft-search-input') {
           _ftPage = 1;
-          renderFocusTab();
+          clearTimeout(window._ftDebV49);
+          window._ftDebV49 = setTimeout(function() { renderFocusTab(); }, 180);
           return;
         }
         if (e.target.id === 'ft-barcode-input') {
@@ -21577,23 +21657,37 @@ const QRGen = (function() {
       }
 
       function scheduleRefreshAllTabs() {
+        if (typeof invalidateReconcileCache === 'function') invalidateReconcileCache();
         if (_refreshTimer) clearTimeout(_refreshTimer);
         _refreshTimer = setTimeout(function() {
           _refreshTimer = null;
-          var fns = [
-            'renderActualTab', 'renderSystemTab', 'renderSalesTab', 'renderOrdersTab',
-            'renderTransfersTab', 'renderDamagedTab', 'renderExpiryTab', 'renderReconcileTab',
-            'renderRecordsDaily', 'renderRecordsExpiry', 'renderRecordsArchive', 'renderRecordsLatest20',
-            'renderDictionaryTab', 'renderFocusListTab', 'renderRecordsFocusTab',
-            'renderDashboard', 'updateBadges', 'refreshAll',
-            '_renderFocusTabV40', '_renderStocktakeClosingV37', '_renderCustodyCheckV34'
-          ];
+          var visibleId = '';
+          var panels = document.querySelectorAll('.main-tab-panel');
+          for (var i = 0; i < panels.length; i++) {
+            if (!panels[i].classList.contains('hidden')) { visibleId = panels[i].id; break; }
+          }
+          var tabMap = {
+            'tab-actual': ['renderActualTab'],
+            'tab-system': ['renderSystemTab'],
+            'tab-sales': ['renderSalesTab'],
+            'tab-orders': ['renderOrdersTab'],
+            'tab-transfers': ['renderTransfersTab'],
+            'tab-damaged': ['renderDamagedTab'],
+            'tab-expiry': ['renderExpiryTab'],
+            'tab-reconcile': ['renderReconcileTab'],
+            'tab-records': ['renderRecordsLatest20', 'renderRecordsDaily', 'renderRecordsExpiry', 'renderRecordsArchive'],
+            'tab-dictionary': ['renderDictionaryTab'],
+            'tab-focus': ['renderFocusListTab', '_renderFocusTabV40'],
+            'tab-dashboard': ['renderDashboard'],
+            'tab-followup': ['_renderStocktakeClosingV37', '_renderCustodyCheckV34']
+          };
+          var fns = (tabMap[visibleId] || []).concat(['updateBadges']);
           fns.forEach(function(fn) {
             try {
-              if (typeof window[fn] === 'function' && fn !== 'refreshAll') window[fn]();
+              if (typeof window[fn] === 'function') window[fn]();
             } catch (_e) {}
           });
-        }, 120);
+        }, 140);
       }
 
       // Sync a single GTIN across ALL tabs instantly
@@ -22088,7 +22182,7 @@ const QRGen = (function() {
           var id = delBtn.dataset.sysDelId;
           var idx = (state.system || []).findIndex(function(x) { return String(x.id) === String(id); });
           if (idx !== -1) {
-            var removed = state.system.splice(idx, 1)[0];
+            var removed = state.system.splice(idx, 1)[0]; if (typeof window.pushToTrash === 'function') window.pushToTrash('system', removed);
             if (typeof saveState === 'function') saveState();
             if (typeof renderSystemTab === 'function') try { renderSystemTab(); } catch (_e) {}
             if (typeof window._renderSysLast5ActualV43 === 'function') try { window._renderSysLast5ActualV43(); } catch (_e) {}
@@ -22207,5 +22301,331 @@ const QRGen = (function() {
     })();
   </script>
 
+
+  <script>
+    // ==================== v47: RECYCLE BIN (🗑️ سجل المحذوفات) ====================
+    (function() {
+      var SRC_LABELS = {
+        actual: '📦 الفعلي',
+        system: '💻 السيستم',
+        sales: '🛒 المبيعات',
+        orders: '📦 الطلبية',
+        transfers: '🔄 التحويلات',
+        damaged: '🗑️ التالف',
+        dictionary: '📚 القاموس'
+      };
+      var TRACKED_KEYS = ['actual', 'system', 'sales', 'orders', 'transfers', 'damaged', 'dictionary'];
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function fmtDateTime(ts) {
+        var d = new Date(ts || Date.now());
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+          + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function ensureBin() {
+        if (typeof state === 'undefined' || !state) return;
+        if (!Array.isArray(state.recycleBin)) state.recycleBin = [];
+      }
+
+      function pushToTrash(source, item) {
+        if (!source || !item || typeof state === 'undefined' || !state) return;
+        ensureBin();
+        var copy = JSON.parse(JSON.stringify(item));
+        // Deduplicate immediate double-captures (within 1.5s for same source+id/barcode)
+        var now = Date.now();
+        var dup = state.recycleBin[0];
+        if (dup && dup.source === source && (now - (dup.deletedAt || 0)) < 1500) {
+          if ((copy.id && dup.item && dup.item.id === copy.id) || (copy.barcode && dup.item && dup.item.barcode === copy.barcode && copy.qty === dup.item.qty)) {
+            return;
+          }
+        }
+        state.recycleBin.unshift({
+          trashId: 'tr_' + now + '_' + Math.random().toString(36).slice(2, 6),
+          source: source,
+          sourceLabel: SRC_LABELS[source] || source,
+          item: copy,
+          deletedAt: now
+        });
+        if (state.recycleBin.length > 500) state.recycleBin = state.recycleBin.slice(0, 500);
+        updateTrashBadge();
+        renderRecycleBin();
+      }
+
+      function updateTrashBadge() {
+        ensureBin();
+        var el = document.getElementById('records-trash-pill-count');
+        if (el) el.textContent = String((state.recycleBin || []).length);
+      }
+
+      function renderRecycleBin() {
+        ensureBin();
+        updateTrashBadge();
+        var tbody = document.getElementById('trash-tbody');
+        if (!tbody) return;
+        var q = (document.getElementById('trash-search-input')?.value || '').trim().toLowerCase();
+        var src = document.getElementById('trash-source-sel')?.value || '__ALL__';
+        var list = (state.recycleBin || []).filter(function(entry) {
+          if (src !== '__ALL__' && entry.source !== src) return false;
+          if (!q) return true;
+          var it = entry.item || {};
+          return [it.barcode, it.name, it.batch, it.reason, entry.sourceLabel].filter(Boolean).join(' ').toLowerCase().includes(q);
+        });
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">سجل المحذوفات فارغ</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(function(entry) {
+          var it = entry.item || {};
+          var details = [];
+          if (it.qty !== undefined && it.qty !== null && entry.source !== 'dictionary') details.push('كمية: ' + it.qty);
+          if (it.expiryDate && !it.noExpiry) details.push('صلاحية: ' + it.expiryDate);
+          if (it.noExpiry) details.push('بدون صلاحية');
+          if (it.batch) details.push('باتش: ' + it.batch);
+          if (it.price) details.push(Number(it.price).toFixed(2) + ' ر.س');
+          return '<tr class="hover:bg-rose-50/30">'
+            + '<td class="p-2 whitespace-nowrap font-bold">' + esc(entry.sourceLabel || entry.source) + '</td>'
+            + '<td class="p-2 font-mono font-bold whitespace-nowrap">' + esc(it.barcode || '—') + '</td>'
+            + '<td class="p-2 font-semibold text-slate-800">' + esc(it.name || '—') + '</td>'
+            + '<td class="p-2 text-center text-[11px] font-bold text-slate-600">' + esc(details.join(' • ') || '—') + '</td>'
+            + '<td class="p-2 text-center font-mono text-[10px] text-slate-500 whitespace-nowrap">' + esc(fmtDateTime(entry.deletedAt)) + '</td>'
+            + '<td class="p-2 text-center whitespace-nowrap">'
+            +   '<div class="inline-flex items-center gap-1">'
+            +     '<button type="button" data-trash-restore="' + esc(entry.trashId) + '" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-[10px] font-extrabold">↩️ استرجاع</button>'
+            +     '<button type="button" data-trash-purge="' + esc(entry.trashId) + '" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-[10px] font-extrabold" title="حذف نهائي">✕ نهائي</button>'
+            +   '</div>'
+            + '</td>'
+            + '</tr>';
+        }).join('');
+      }
+
+      // Wrap deleteRecordById / state deletions via lightweight snapshot hook when user clicks row delete buttons
+      var _lastSnapshot = null;
+      function takeLightSnapshot() {
+        if (typeof state === 'undefined' || !state) return null;
+        var snap = {};
+        TRACKED_KEYS.forEach(function(k) {
+          if (Array.isArray(state[k])) snap[k] = state[k].slice();
+        });
+        return snap;
+      }
+
+      document.addEventListener('click', function(e) {
+        var t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+        // Capture snapshot BEFORE any row delete button executes
+        if (t.closest('[data-delete-id], .delete-btn, [data-action="delete"], [data-del-id], [data-dict-del], [data-inc-del]')) {
+          _lastSnapshot = takeLightSnapshot();
+          setTimeout(function() {
+            if (!_lastSnapshot) return;
+            TRACKED_KEYS.forEach(function(k) {
+              var before = _lastSnapshot[k] || [];
+              var after = Array.isArray(state[k]) ? state[k] : [];
+              if (after.length < before.length && (before.length - after.length) <= 5) {
+                var afterSet = new Set(after);
+                before.forEach(function(item) {
+                  if (!afterSet.has(item)) pushToTrash(k, item);
+                });
+              }
+            });
+            _lastSnapshot = null;
+            if (typeof saveState === 'function') saveState();
+          }, 120);
+        }
+
+        // Restore single item
+        var rBtn = t.closest('[data-trash-restore]');
+        if (rBtn) {
+          ensureBin();
+          var tid = rBtn.dataset.trashRestore;
+          var idx = state.recycleBin.findIndex(function(x) { return x.trashId === tid; });
+          if (idx === -1) return;
+          var entry = state.recycleBin.splice(idx, 1)[0];
+          if (!Array.isArray(state[entry.source])) state[entry.source] = [];
+          state[entry.source].unshift(entry.item);
+          if (typeof invalidateDictIndex === 'function' && entry.source === 'dictionary') invalidateDictIndex();
+          if (typeof saveState === 'function') saveState();
+          if (typeof refreshAll === 'function') try { refreshAll(); } catch (_e) {}
+          if (typeof window._renderSysLast5ActualV43 === 'function') try { window._renderSysLast5ActualV43(); } catch (_e) {}
+          renderRecycleBin();
+          if (typeof showToast === 'function') showToast('↩️ تم استرجاع الصنف إلى ' + (entry.sourceLabel || entry.source), 'success');
+          return;
+        }
+
+        // Permanent delete single item
+        var pBtn = t.closest('[data-trash-purge]');
+        if (pBtn) {
+          ensureBin();
+          var pid = pBtn.dataset.trashPurge;
+          var pidx = state.recycleBin.findIndex(function(x) { return x.trashId === pid; });
+          if (pidx === -1) return;
+          state.recycleBin.splice(pidx, 1);
+          if (typeof saveState === 'function') saveState();
+          renderRecycleBin();
+          if (typeof showToast === 'function') showToast('تم الحذف النهائي من سجل المحذوفات', 'info');
+          return;
+        }
+
+        // Restore ALL items
+        if (t.closest('#trash-restore-all-btn')) {
+          ensureBin();
+          if (!state.recycleBin.length) return;
+          if (!window.confirm('استرجاع كل العناصر (' + state.recycleBin.length + ') إلى أقسامها الأصلية؟')) return;
+          var restored = state.recycleBin.length;
+          state.recycleBin.forEach(function(entry) {
+            if (!Array.isArray(state[entry.source])) state[entry.source] = [];
+            state[entry.source].unshift(entry.item);
+          });
+          state.recycleBin = [];
+          if (typeof invalidateDictIndex === 'function') invalidateDictIndex();
+          if (typeof saveState === 'function') saveState();
+          if (typeof refreshAll === 'function') try { refreshAll(); } catch (_e) {}
+          renderRecycleBin();
+          if (typeof showToast === 'function') showToast('↩️ تم استرجاع ' + restored + ' عنصر بنجاح', 'success');
+          return;
+        }
+
+        // Empty entire Recycle Bin permanently
+        if (t.closest('#trash-empty-btn')) {
+          ensureBin();
+          if (!state.recycleBin.length) return;
+          if (!window.confirm('هل أنت متأكد من إفراغ سجل المحذوفات نهائياً؟ لا يمكن التراجع بعد ذلك.')) return;
+          state.recycleBin = [];
+          if (typeof saveState === 'function') saveState();
+          renderRecycleBin();
+          if (typeof showToast === 'function') showToast('تم إفراغ سجل المحذوفات نهائياً', 'info');
+          return;
+        }
+
+        // Refresh when switching to records -> archive (المحذوفات)
+        if (t.closest('[data-sub-target="records"][data-sub="archive"]') || t.closest('[data-main-tab="records"]')) {
+          setTimeout(renderRecycleBin, 50);
+        }
+      }, true);
+
+      document.addEventListener('input', function(e) {
+        if (e.target && e.target.id === 'trash-search-input') {
+          clearTimeout(window._trDebV49);
+          window._trDebV49 = setTimeout(function() { renderRecycleBin(); }, 180);
+        }
+      }, false);
+      document.addEventListener('change', function(e) {
+        if (e.target && e.target.id === 'trash-source-sel') renderRecycleBin();
+      }, false);
+
+      window.pushToTrash = pushToTrash;
+      window._renderRecycleBinV47 = renderRecycleBin;
+      setTimeout(renderRecycleBin, 400);
+    })();
+  </script>
+
+
+  <script>
+    // ==================== v49: ORDERS SUB-TABS + CLEANUP ====================
+    (function() {
+      function switchOrdersSub(sub) {
+        ['new', 'scan', 'upload', 'log'].forEach(function(k) {
+          var p = document.getElementById('ord-pane-' + k);
+          if (p) p.classList.toggle('hidden', k !== sub);
+        });
+        document.querySelectorAll('[data-ord-sub]').forEach(function(btn) {
+          var active = btn.dataset.ordSub === sub;
+          btn.classList.toggle('bg-violet-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-xs', active);
+          btn.classList.toggle('bg-slate-100', !active);
+          btn.classList.toggle('text-slate-700', !active);
+        });
+        if (sub === 'log' && typeof renderOrdersTab === 'function') {
+          try { renderOrdersTab(); } catch (_e) {}
+        }
+      }
+
+      document.addEventListener('click', function(e) {
+        var t = e.target && e.target.closest ? e.target : null;
+        if (!t) return;
+        var b = t.closest('[data-ord-sub]');
+        if (b) {
+          switchOrdersSub(b.dataset.ordSub);
+          return;
+        }
+        // Catalog jump compatibility for orders sub-tabs
+        var catJump = t.closest('[data-cat-tab="orders"][data-cat-sub]');
+        if (catJump) {
+          var sub = catJump.dataset.catSub;
+          setTimeout(function() { switchOrdersSub(sub); }, 80);
+        }
+      }, false);
+
+      window._switchOrdersSubV48 = switchOrdersSub;
+    })();
+  </script>
+
+
+<!-- v49: Mobile Shelf-Side Mode + Overflow Polish -->
+<style id="v49-mobile-polish">
+  .main-tab-panel { overflow-x: clip; }
+  body.v49-shelf-compact .v49-optional-field { display: none !important; }
+  @media (max-width: 640px) {
+    .main-tab-panel input, .main-tab-panel select { max-width: 100%; }
+  }
+</style>
+<script id="v49-shelf-mode-script">
+(function() {
+  var LS_KEY = 'pharmacy_pro_shelf_mode_v49';
+  function markOptionalFields() {
+    ['actual-is-focus', 'system-is-focus'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var wrap = el.closest('label');
+      if (wrap) wrap.classList.add('v49-optional-field');
+    });
+    ['actual-batch', 'system-batch'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var wrap = el.parentElement;
+      if (wrap && !wrap.classList.contains('v49-optional-field')) wrap.classList.add('v49-optional-field');
+    });
+  }
+  function updateBtns() {
+    var on = document.body.classList.contains('v49-shelf-compact');
+    document.querySelectorAll('.v49-shelf-toggle-btn').forEach(function(btn) {
+      btn.textContent = on ? '⚡ وضع الرف السريع: مفعّل (إظهار الكل)' : '⚡ وضع الرف السريع (إخفاء الاختياري)';
+      btn.className = 'v49-shelf-toggle-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition ' +
+        (on ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200');
+    });
+  }
+  function injectToggleBtns() {
+    ['actual-form', 'system-form'].forEach(function(fid) {
+      var form = document.getElementById(fid);
+      if (!form || form.querySelector('.v49-shelf-toggle-btn')) return;
+      var bar = document.createElement('div');
+      bar.className = 'flex items-center justify-between gap-2 pb-1 border-b border-slate-100';
+      bar.innerHTML = '<span class="text-[11px] font-bold text-slate-500">📱 وضع الجرد عند الرف</span>' +
+        '<button type="button" class="v49-shelf-toggle-btn"></button>';
+      bar.querySelector('button').addEventListener('click', function() {
+        var next = !document.body.classList.contains('v49-shelf-compact');
+        document.body.classList.toggle('v49-shelf-compact', next);
+        try { localStorage.setItem(LS_KEY, next ? '1' : '0'); } catch (_e) {}
+        updateBtns();
+      });
+      form.insertBefore(bar, form.firstChild);
+    });
+    updateBtns();
+  }
+  function initV49() {
+    markOptionalFields();
+    try {
+      if (localStorage.getItem(LS_KEY) === '1') document.body.classList.add('v49-shelf-compact');
+    } catch (_e) {}
+    injectToggleBtns();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV49);
+  else initV49();
+})();
+</script>
 </body>
 </html>
